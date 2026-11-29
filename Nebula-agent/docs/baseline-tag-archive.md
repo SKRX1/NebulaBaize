@@ -1311,3 +1311,11 @@ git tag -a v-baseline-2026-11-29-d dddda7c6e52c3b8fdd1d87bd33379289642ced0a -F <
 - commit `7e439b4`（fix(schedule)）：servers\schedule_server.py 的 list 工具去掉对 task 的展示层截断 `"task": (e.get("task") or "")[:80]` → 返回完整 task。
 - 现象与根因据实区分：主人报"定时任务编辑弹窗任务内容显示不全"。读实 config\mcp_servers.json 存储里三条 task 本就完整（每日代码备份 364 / 记忆库体积守护 VACUUM 82 / 记忆库周复盘摘要 132，皆 >80），"不全"源于 list 工具把 task 截到 80 字符，前端 openSchedModal 用截断值回填、保存又原样写回 → 曾在弹窗点保存即把完整 task 永久截成 80（真·往返数据损坏）。修复后读写往返无损。
 - 实测：去 [:80] 后 py_compile OK、bare_lf 0（零 CRLF 污染）、numstat==--ignore-cr-at-eol==1/1（纯单行替换）；契约测试 task 用短串不受影响；全套 quick 回归 ALL GREEN（RC=0）；分离重启 8099 加载新码生效，实测 list 返回完整 task、弹窗回填完整。
+
+## 2026-11-29 当日补充说明（非 baseline：bundle 文件名前缀 strata-bundle -> 星云白泽-bundle）
+
+本节记录第三个**非 baseline 回滚点**的当日改动（命名统一运维改动）。账本正式章节仅登记 baseline 命名 tag；此处按主人许可作**可选补充说明**——本改动**不打 baseline tag、不改速览"最新回滚点"语义**（最新 baseline 仍为 `v-baseline-2026-11-29-d`）。
+
+- commit `04046e5`（chore(backup)）：tools\backup-bundle.py 生成 bundle 文件名前缀由 `strata-bundle-` 改为 `星云白泽-bundle-`，与备份目录 `星云白泽备份` 命名彻底统一；docstring 顶部 "the Strata repo" 同步改为 "the 星云白泽 (Nebula Baize) repo"，文档与实现一致。
+- 改前缀关键隐患据实封堵：prune_old 的 glob 若只匹配新前缀，E/F 两盘现存各 14 个旧 `strata-bundle-*` 会永久漏出 keep-14 窗口致目录膨胀。故 prune 合并匹配旧 `strata-bundle-*.bundle` 与新 `星云白泽-bundle-*.bundle` 两 glob 后合并排序，旧残留纳入裁剪逐步滚掉（临时目录前缀 `strata_restore_` 不在备份目录、用户不可见，未在拍板范围故未动）。
+- 实测：端到端真跑一次 backup-bundle.py --keep 14 ALL GREEN——新前缀 `星云白泽-bundle-20261129-144037.bundle` 落 E+F 双盘、HEAD e012761/1008 commit/125 tag/main 可达四计数全对、镜像 MD5 一致；prune 合并 glob 坐实生效（成功裁掉 1 个旧 `strata-bundle-20261129-111747`）。全套 quick 回归 ALL GREEN（RC=0/REALFAIL=0）；py_compile OK、bare_lf 0 零 CRLF 污染；无任何测试引用旧 bundle 前缀（改前缀不破门禁）。
