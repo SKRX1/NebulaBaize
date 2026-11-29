@@ -8828,6 +8828,8 @@ if ($("sched-task")) {
   const _stSched = $("sched-task");
   _stSched.addEventListener("input", () => autosize(_stSched));
   _stSched.addEventListener("compositionend", () => autosize(_stSched));
+  // 2026-12: paste a single web-page link -> colored clickable URL chip (same as the composer).
+  _stSched.addEventListener("paste", (e) => pasteLinkOnlyIfNeeded(e, _stSched));
 }
 // IME / paste do not always fire a standard "input" event the instant text lands (a known gap for
 // CJK input). Bind compositionend + paste so the send label & custom preview refresh on commit.
@@ -11636,7 +11638,7 @@ initSessionStream();
 let schedEditing = null;
 function schedResetForm() {
   schedEditing = null;
-  $("sched-name").value = ""; $("sched-task").value = ""; $("sched-value").value = "";
+  $("sched-name").value = ""; $("sched-task").innerHTML = ""; $("sched-value").value = "";
   $("sched-mode").value = "every_minutes";
   $("sched-workspace").value = ""; $("sched-perm").value = "auto"; $("sched-model").value = ""; $("sched-deliver").value = "";
   schedFillSelectors();
@@ -11724,7 +11726,7 @@ async function openSchedModal(name) {
     const e = (await schedEntries()).find((x) => x.name === name);
     if (!e) return;
     $("sched-name").value = e.name || "";
-    $("sched-task").value = e.task || "";
+    $("sched-task").textContent = e.task || "";
     autosize($("sched-task"));
     const modeMap = {every_minutes: "every_minutes", every_hours: "every_hours", daily_at: "daily_at", at: "at", weekly_at: "weekly_at", monthly_at: "monthly_at", yearly_at: "yearly_at"};
     const parts = (e.trigger || "").split(" ");
@@ -11781,7 +11783,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sche
 
 $("sched-apply").onclick = async () => {
   const name = $("sched-name").value.trim();
-  const task = $("sched-task").value.trim();
+  const task = ceText($("sched-task")).trim();
   const mode = $("sched-mode").value;
   const value = $("sched-value").value.trim();
   if (!name || !task || !value) { toast("warn", t("toast.fillall.title"), t("toast.fillall.msg")); return; }
