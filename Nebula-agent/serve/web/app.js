@@ -1098,7 +1098,7 @@ function blocks(text, inlineFlow) {
   // Non-inlineFlow callers (every other path) stay on the old <p>-block layout.
   const wrapP = (inner) => (inlineFlow ? inner : `<p>${inner}</p>`);
   const flushPara = () => { if (para.length) out.push(wrapP(para.map(inline).join("<br>"))); para = []; };
-  const flushList = () => { if (list) out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join("")}</${list.tag}>`); list = null; };
+  const flushList = () => { if (list) out.push(`<${list.tag}>${list.items.map((it) => `<li${it.n ? ` value="${it.n}"` : ""}>${inline(it.c)}</li>`).join("")}</${list.tag}>`); list = null; };
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
     let m;
@@ -1120,10 +1120,10 @@ function blocks(text, inlineFlow) {
       flushPara();
       const tag = m[1] ? "ol" : "ul";
       if (!list || list.tag !== tag) { flushList(); list = {tag, items: []}; }
-      list.items.push(m[2]);
+      list.items.push({c: m[2], n: m[1]});
       continue;
     }
-    if (list && /^\s{2,}\S/.test(l)) { list.items[list.items.length - 1] += " " + l.trim(); continue; }
+    if (list && /^\s{2,}\S/.test(l)) { list.items[list.items.length - 1].c += " " + l.trim(); continue; }
     flushList();
     para.push(l);
   }
