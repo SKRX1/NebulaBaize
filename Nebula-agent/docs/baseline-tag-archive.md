@@ -1303,3 +1303,11 @@ git tag -a v-baseline-2026-11-29-d dddda7c6e52c3b8fdd1d87bd33379289642ced0a -F <
 - 与 .bat 旧病差异据实区分：.bat 旧版是 `ping -n 4` 实测 18.81s（病态盲等）；.sh 旧版 `sleep 3` 不病态（3s 已覆盖常规冷启动 bind），但属盲等——慢盘/首次冷启动若 bind 晚于 3s 会弹空/拒连页且不重试。本移植真正价值是**鲁棒性（防慢机弹空页）**，非单纯提速。
 - 实测（Win11 用 .venv python 验跨平台 socket 逻辑）：活端口 8099 = 0.11s 立即弹 exit 0（旧固定 3s 盲等）；死端口 59999 = 0.72s 烧完 timeout 后兜底开浏览器 exit 0 不挂死。全套 quick 回归 ALL GREEN（RC=0）；.sh 行尾保 LF（crlf=0）。
 - bash -n 本机无 bash 未跑（.sh 在 Linux/macOS 运行，语法检查到真 POSIX 环境再补）。
+
+## 2026-11-29 当日补充说明（非 baseline：schedule list 去 task[:80] 展示层截断）
+
+本节记录第二个**非 baseline 回滚点**的当日改动（同日于 .sh 修复之后的运维面板修复）。账本正式章节仅登记 baseline 命名 tag；此处按主人许可作**可选补充说明**——本改动**不打 baseline tag、不改速览"最新回滚点"语义**（最新 baseline 仍为 `v-baseline-2026-11-29-d`）。
+
+- commit `7e439b4`（fix(schedule)）：servers\schedule_server.py 的 list 工具去掉对 task 的展示层截断 `"task": (e.get("task") or "")[:80]` → 返回完整 task。
+- 现象与根因据实区分：主人报"定时任务编辑弹窗任务内容显示不全"。读实 config\mcp_servers.json 存储里三条 task 本就完整（每日代码备份 364 / 记忆库体积守护 VACUUM 82 / 记忆库周复盘摘要 132，皆 >80），"不全"源于 list 工具把 task 截到 80 字符，前端 openSchedModal 用截断值回填、保存又原样写回 → 曾在弹窗点保存即把完整 task 永久截成 80（真·往返数据损坏）。修复后读写往返无损。
+- 实测：去 [:80] 后 py_compile OK、bare_lf 0（零 CRLF 污染）、numstat==--ignore-cr-at-eol==1/1（纯单行替换）；契约测试 task 用短串不受影响；全套 quick 回归 ALL GREEN（RC=0）；分离重启 8099 加载新码生效，实测 list 返回完整 task、弹窗回填完整。
