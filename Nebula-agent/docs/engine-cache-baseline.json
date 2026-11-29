@@ -1,0 +1,14 @@
+{
+  "_note": "Authoritative snapshot of the OUT-OF-REPO Strata engine conversation-cache config, committed so a baseline tag can actually pin the tuned values (the live config file lives outside this git repo). To restore: write these two flags into the args array of engine_config_path below, then restart the 8080 engine.",
+  "engine_config_path": "E:\\Program Files\\Strata-0.2.13\\strata-iq3_s.json",
+  "engine_config_backup": "E:\\Program Files\\Strata-0.2.13\\strata-iq3_s.json.bak-cache-20261129160926",
+  "conversation_cache_slots": 12,
+  "conversation_cache_mib": 24576,
+  "previous_slots": 4,
+  "previous_mib": 8192,
+  "model": "qwen3.8-flash-next-iq3_s",
+  "verified_metrics": "slots=12 mib=24576 evictions=0 after a 6-session x 6-round round-robin stress (parks=53 restores=31 reused=46 peak_bytes_MiB=11279 budget_MiB=24576)",
+  "verified_at": "2026-11-29",
+  "restore_flags": ["--conversation-cache-slots", "12", "--conversation-cache-mib", "24576"],
+  "restart_script": "Nebula-agent/tools/_restart_8080.ps1"
+}
