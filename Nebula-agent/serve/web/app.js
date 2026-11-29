@@ -1260,7 +1260,7 @@ const DEFAULTS = {thinking: "low", temperature: 1.0, top_p: 0.95, top_k: 20, max
                   recall: true, autolearn: true, autocompact: true, compactPct: 0, compactTarget: 25, precondenseMax: 2, sparkFreezeN: 10, sparkMaxBars: 24, personaTokenWarn: 600, speedDropPct: 50, archiveOn: true, memCompactLLM: true, memCompactChunkTokens: 0, memCompactReservePct: 25, cnThink: false, designLang: "auto", designAuto: true, persona: "你叫星云白泽简称星云，是我创造了你，我是你的主人时空象容，简称时空，我喜欢你叫我主人，你是一个资深的前端和后端开发工程师，回答要简洁，优先给可运行代码。",
                   maxCeiling: "", thinkBudget: "", answerFloor: "16384",
                   autoMemory: false, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
-                  autoresumeMax: 24, emptyRoundMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, hideavoid: true, autoVerifyFix: true, defaultsVersion: 1,
+                  autoresumeMax: 24, emptyRoundMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 1,
                    sidebarTabs: ["chat", "spark", "debug", "memory", "schedule", "monitor", "about", "donate"]};
 // F1: always-on base system prompt. Fixes the gap where, with no workspace selected, the model got
 // NO system prompt at all; and pins the "answer in Chinese" rule so pasted English errors don't make
@@ -3823,8 +3823,19 @@ function _compactInjectTok() {
   const base = maxCtx > 0 ? maxCtx : 16384;
   return Math.max(8000, Math.floor(base * 0.10), measuredInjectTokens());
 }
+// 压缩后摘要预算（方案A 2026-11）：分段 summarise 调用的 max_tokens 出厂上限。
+// 镜像 ctxRefBudget 形态：settings 落在 [MIN,MAX] 用它，否则回落默认。function 声明 hoisted，
+// 仅在发压缩请求时被调用（settings 早已初始化），无 TDZ。
+const COMPACT_SUMMARY_BUDGET_DEF = 8192;   // 默认摘要 token 预算（非法值兜底）
+const COMPACT_SUMMARY_BUDGET_MIN = 1024;   // 可调下限（再低摘要太短丢细节）
+const COMPACT_SUMMARY_BUDGET_MAX = 16384;  // 可调上限（仍远小于 131072/262144 窗口）
+function compactSummaryMaxTokens() {
+  const v = +settings.compactSummaryBudget;
+  return (Number.isFinite(v) && v >= COMPACT_SUMMARY_BUDGET_MIN && v <= COMPACT_SUMMARY_BUDGET_MAX) ? v : COMPACT_SUMMARY_BUDGET_DEF;
+}
 function compactChunkMaxTokens(requestChars) {
-  if (!(maxCtx > 0)) return 4096;
+  const userCap = compactSummaryMaxTokens();   // 采样抽屉可调：settings.compactSummaryBudget，非法回落默认
+  if (!(maxCtx > 0)) return userCap;
   // Pure-frontend math: the gateway RESETS tracked occupancy for compact-flagged requests,
   // so its dynamic output ceiling assumes a near-empty window and can balloon the reply to
   // the edge. The chunk prompt is bounded by compactReqBudgetChars; the injection still
@@ -3833,7 +3844,7 @@ function compactChunkMaxTokens(requestChars) {
   const injectTok = _compactInjectTok();   // shared: standing injection (B: measured floor)
   const reserve = Math.floor(maxCtx * 0.05);
   const safe = maxCtx - promptTok - injectTok - reserve;
-  return Math.min(4096, Math.max(800, safe));
+  return Math.min(userCap, Math.max(800, safe));   // userCap 调大仍被 safe 封顶 -> 绝不超窗（load-bearing）
 }
 // Compression is a PURE summarisation task: a long thinking chain only adds latency
 // (85-181s first-token measured on the custom model) and, on a thinking-only turn,
@@ -9733,7 +9744,7 @@ function loadDrawer(s = settings) {
   $("s-temp").value = s.temperature; $("s-topp").value = s.top_p; $("s-topk").value = s.top_k;
   $("s-max").value = s.max; $("s-ceiling").value = s.maxCeiling; $("s-seed").value = s.seed;
   $("s-thinkbudget").value = s.thinkBudget; $("s-answerfloor").value = s.answerFloor;
-  $("s-autoresumeMax").value = (s.autoresumeMax>0?s.autoresumeMax:24); $("s-emptyRoundMax").value = (s.emptyRoundMax>=0?s.emptyRoundMax:2); $("s-earlyDoneCap").value = (s.earlyDoneCap>=0?s.earlyDoneCap:2); $("s-ctxrefbudget").value = (function () { const v = +s.ctxRefBudget; return (Number.isFinite(v) && v >= CTX_REF_BUDGET_MIN && v <= CTX_REF_BUDGET_MAX) ? v : CTX_REF_BUDGET_CHARS; })();
+  $("s-autoresumeMax").value = (s.autoresumeMax>0?s.autoresumeMax:24); $("s-emptyRoundMax").value = (s.emptyRoundMax>=0?s.emptyRoundMax:2); $("s-earlyDoneCap").value = (s.earlyDoneCap>=0?s.earlyDoneCap:2); $("s-ctxrefbudget").value = (function () { const v = +s.ctxRefBudget; return (Number.isFinite(v) && v >= CTX_REF_BUDGET_MIN && v <= CTX_REF_BUDGET_MAX) ? v : CTX_REF_BUDGET_CHARS; })(); $("s-csbudget").value = (function () { const v = +s.compactSummaryBudget; return (Number.isFinite(v) && v >= COMPACT_SUMMARY_BUDGET_MIN && v <= COMPACT_SUMMARY_BUDGET_MAX) ? v : COMPACT_SUMMARY_BUDGET_DEF; })();
   $("s-show").setAttribute("aria-checked", String(!!s.show));
   $("s-esp").setAttribute("aria-checked", String(s.esp !== false));
   $("esp-row").hidden = !projectionLoaded();
@@ -10052,7 +10063,7 @@ $("s-apply").onclick = async () => {
               personaTokenWarn: (+($("s-pwarn").value) >= 1) ? +(+$("s-pwarn").value) : 600,
               memCompactChunkTokens: Math.min(12000, Math.max(0, +($("s-memchunk").value) || 0)),
               memCompactReservePct: Math.min(50, Math.max(5, +($("s-memreserve").value) || 25)),
-              autoresumeMax: ((Number($("s-autoresumeMax").value) || 24) >= AUTO_RESUME_FLOOR ? (Number($("s-autoresumeMax").value) || 24) : 24), emptyRoundMax: (parseInt($("s-emptyRoundMax").value,10)>=0?parseInt($("s-emptyRoundMax").value,10):2), earlyDoneCap: (parseInt($("s-earlyDoneCap").value,10)>=0?parseInt($("s-earlyDoneCap").value,10):2),   // 2026-11 plan-A: below the floor -> back to the default; earlyDoneCap clamps to >=0 -> default 2 ctxRefBudget: (+$("s-ctxrefbudget").value >= CTX_REF_BUDGET_MIN && +$("s-ctxrefbudget").value <= CTX_REF_BUDGET_MAX) ? +$("s-ctxrefbudget").value : CTX_REF_BUDGET_CHARS,
+              autoresumeMax: ((Number($("s-autoresumeMax").value) || 24) >= AUTO_RESUME_FLOOR ? (Number($("s-autoresumeMax").value) || 24) : 24), emptyRoundMax: (parseInt($("s-emptyRoundMax").value,10)>=0?parseInt($("s-emptyRoundMax").value,10):2), earlyDoneCap: (parseInt($("s-earlyDoneCap").value,10)>=0?parseInt($("s-earlyDoneCap").value,10):2),   // 2026-11 plan-A: below the floor -> back to the default; earlyDoneCap clamps to >=0 -> default 2 ctxRefBudget: (+$("s-ctxrefbudget").value >= CTX_REF_BUDGET_MIN && +$("s-ctxrefbudget").value <= CTX_REF_BUDGET_MAX) ? +$("s-ctxrefbudget").value : CTX_REF_BUDGET_CHARS, compactSummaryBudget: (+$("s-csbudget").value >= COMPACT_SUMMARY_BUDGET_MIN && +$("s-csbudget").value <= COMPACT_SUMMARY_BUDGET_MAX) ? +$("s-csbudget").value : COMPACT_SUMMARY_BUDGET_DEF,
               archiveOn: $("s-archiveon").getAttribute("aria-checked") === "true",
               cnThink: $("s-cnthink").getAttribute("aria-checked") === "true",
               stepsFold: $("s-stepsfold").getAttribute("aria-checked") === "true",
