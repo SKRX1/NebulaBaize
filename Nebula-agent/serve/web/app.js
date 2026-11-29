@@ -128,7 +128,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("strata." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) {
     try {
-      localStorage.setItem("strata." + k, JSON.stringify(v));
+      const payload = JSON.stringify(v);
+      localStorage.setItem("strata." + k, payload);
+      _uiEnqueue(k, payload);   // 方案A 双写：1.5s debounce 增量 POST 到 /api/store
       return true;
     } catch (e) {
       // Swallowing every error hid the worst one: once the ~5 MB quota is reached
@@ -143,6 +145,99 @@ const store = {
     }
   },
 };
+
+// ================================================================== [方案A 2026-11-29] 后端权威 KV
+// 前端 UI 状态（工作区/会话/任务/采样设置/便签…）落后端 data/ui_state.json（gitignore，含 apikey 也不进 git）。
+// 动机：这些原本只在浏览器 localStorage，重装系统清 profile 即全丢。localStorage 降为离线镜像，后端文件成权威——
+// 重装后只要工作区还在，双击启动器打开 8099，uiStateBoot() 的 GET 就把状态回填回来（server wins，仿 promptbookBoot）。
+// 写侧：store.set 每次 localStorage 写后把该键塞进 pending，debounce 1.5s 一次性 POST 增量 merge。
+// 读侧：uiStateBoot() 在 boot 拉一次，命中键覆盖 localStorage，再重载内存态并重渲染。
+const SESSION_STORE_KEEP = 50;   // sessions 上报到后端时保完整 messages 的最近条数，超出只存摘要
+const UI_KEYS = ["sessions", "session.active", "workspaces", "ws.order.default", "chat", "branches",
+  "liveMessages", "activeBranch", "spark", "spark_memory", "spark.sortMode", "spark.groups",
+  "sampling", "sampling.default", "sampling.dv", "apikey", "sidebar.tabs", "side.loose.collapsed",
+  "side.collapsed", "inspector.open", "ins.collapsed", "lastSeed", "recycle.ws", "recycle.retention",
+  "recycle.cats", "theme"];
+const _uiPending = new Map();          // 待上报的 key -> 已序列化字符串（同一轮多次 set 合并成一次 POST）
+// sessions 上报前裁剪：最近 50 条保完整 messages，更老的只留元字段 + 一句摘要（护磁盘体积 +
+// 恢复态即「超出只存摘要」）。localStorage 仍全量，用户当前体验不受影响；只有写后端文件时裁。
+function _truncateSessionsForStore(arr) {
+  if (!Array.isArray(arr) || arr.length <= SESSION_STORE_KEEP) return arr;
+  const withTs = arr.map((s, i) => [s, s && typeof s.updatedAt === "number" ? s.updatedAt : 0, i]);
+  withTs.sort((a, b) => b[1] - a[1] || a[2] - b[2]);          // 最近 updatedAt 在前，时间戳相同保原序
+  const recent = new Set(withTs.slice(0, SESSION_STORE_KEEP).map((x) => x[2]));
+  return arr.map((s, i) => {
+    if (recent.has(i)) return s;                              // 最近 50：原样（含完整 messages）
+    const msgs = Array.isArray(s.messages) ? s.messages : [];
+    let summary = "";
+    for (let j = msgs.length - 1; j >= 0; j--) {              // 取最后一条文本作摘要锚
+      const m = msgs[j];
+      if (m && (m.text || m.content)) { summary = String(m.text || m.content).slice(0, 200); break; }
+    }
+    return Object.assign({}, s, { messages: [], _truncated: true, _summary: summary });
+  });
+}
+function _uiFlush() {
+  if (_uiPending.size === 0) return;
+  const batch = {};
+  for (const [k, s] of _uiPending) { try { batch[k] = JSON.parse(s); } catch (e) { batch[k] = null; } }
+  if (Array.isArray(batch.sessions)) batch.sessions = _truncateSessionsForStore(batch.sessions);
+  _uiPending.clear();
+  try {
+    fetch("api/store", { method: "POST", headers: headers(true), body: JSON.stringify(batch) })
+      .catch(() => { /* 网关不在/离线：localStorage 镜像已写，下次再补 */ });
+  } catch (e) { /* fetch 本身不可用：忽略 */ }
+}
+const _uiEnqueue = (k, s) => {
+  if (UI_KEYS.indexOf(k) < 0) return;            // 不在权威名单的键不上报（如纯 UI 临时键）
+  _uiPending.set(k, s);
+  _uiDebounced();
+};
+const _uiDebounced = debounce(_uiFlush, 1500);   // app.js 顶部的 debounce(fn, ms)
+// 页面关闭前把未 flush 的改动尽量送达（keepalive 让请求在导航离开后仍能完成）。
+window.addEventListener("beforeunload", () => {
+  if (_uiPending.size === 0) return;
+  const batch = {};
+  for (const [k, s] of _uiPending) { try { batch[k] = JSON.parse(s); } catch (e) { continue; } }
+  _uiPending.clear();
+  try {
+    fetch("api/store", { method: "POST", headers: headers(true), body: JSON.stringify(batch), keepalive: true });
+  } catch (e) { /* ignore */ }
+});
+async function uiStateBoot() {
+  let doc = null;
+  try { const r = await fetch("api/store", { headers: headers() }); if (r.ok) doc = (await r.json()).state; } catch (e) { return; }
+  if (!doc || typeof doc !== "object") return;
+  let restored = 0;
+  for (const k of UI_KEYS) {
+    if (!(k in doc)) continue;
+    try { localStorage.setItem("strata." + k, JSON.stringify(doc[k])); restored++; } catch (e) {}
+  }
+  if (!restored) return;                          // 后端还没有任何状态（首次运行）：保持 localStorage 现值
+  _uiReload();                                    // 把覆盖后的 localStorage 重新读回内存并渲染
+}
+function _uiReload() {
+  // 重新同步读取权威 localStorage 回内存变量（这些都是顶层 let，闭包内可直接赋值）。
+  try {
+    settings = Object.assign({}, DEFAULTS, store.get("sampling", {}));
+    settings.sidebarTabs = Array.isArray(store.get("sidebar.tabs", null)) ? store.get("sidebar.tabs") : DEFAULTS.sidebarTabs.slice();
+    messages = store.get("chat", []);
+    branches = store.get("branches", []);
+    branchSeq = branches.reduce((m, b) => Math.max(m, b.id || 0), 0);
+    liveMessages = null;
+    activeBranchId = store.get("activeBranch", null);
+    sessions = store.get("sessions", []);
+    activeId = store.get("session.active", null);
+    workspaces = store.get("workspaces", []);
+    looseCollapsed = store.get("side.loose.collapsed", false);
+    inspectorOpen = store.get("inspector.open", true);
+    if (!findSession(activeId) && sessions.length) { activeId = sessions[0].id; messages = sessions[0].messages || []; }
+    const themeSaved = store.get("theme", null); if (themeSaved) setTheme(themeSaved, false);
+    applyInspector();
+    renderSessions(); renderChat(); syncPermSelect();
+    try { loadMemoryState(activeSession() ? activeSession().workspace : ""); } catch (e) {}
+  } catch (e) { /* 回填后刷新内存态失败不影响：localStorage 已更新，下次刷新即一致 */ }
+}
 
 // ------------------------------------------------------------------ toasts
 function toast(kind, title, text = "", ms = 3500, action = null) {
@@ -10827,6 +10922,7 @@ if ($("img-promptbook")) $("img-promptbook").onclick = async (e) => {
   else if (p.sampling || p.eta) promptbookApplyParams(p);   // only the new-control fields set: apply quietly
 };
 promptbookBoot();
+uiStateBoot();   // [方案A 2026-11-29] 从后端 data/ui_state.json 回填 UI 状态（fire-and-forget；server wins）
 
 // ─────────────────────────────────────────────────────────────────────────────────
 // [img gallery 2026-11-15] the image tab's browsable gallery: view stage (current

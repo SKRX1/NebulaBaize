@@ -303,6 +303,14 @@ SAMPLING_DEFAULTS = os.environ.get("STRATA_SAMPLING_DEFAULTS",
                                   os.path.join(ROOT, "data", "sampling_defaults.json"))
 SAMPLING_DEFAULTS_FALLBACK = {"sampling": "euler_a", "scheduler": "simple"}
 
+# 方案A（2026-11-29）：前端 UI 状态（工作区/会话/任务/采样设置等）的后端权威副本，
+# 落 data/ui_state.json（data/ 被 gitignore，含 apikey 也不进 git）。重装系统清浏览器
+# profile 后，只要工作区还在，打开 8099 仍能 GET 回填恢复。Override with STRATA_UI_STATE
+#（tests 隔离）。前端 store.set 走 debounce 1.5s 增量 POST，boot 时 GET 回填覆盖 localStorage。
+UI_STATE = os.environ.get("STRATA_UI_STATE",
+                        os.path.join(ROOT, "data", "ui_state.json"))
+_UI_STATE_LOCK = threading.Lock()   # serialises the read-merge-write so two tabs' POSTs never clobber each other
+
 # Per-ROUND output cap sent to the engine. It used to be a hardcoded 4096 that ALSO ignored the
 # composer's own max_tokens, so one long reasoning round (or a whole file written inside a single
 # tool call) ran out of budget mid-way: the round ended with finish_reason="length", no answer text
@@ -2104,6 +2112,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path.rstrip("/") == "/api/sampling-defaults":
             self._api_sampling_defaults(method)   # [方案A 2026-11-28] 默认采样方法/调度器落盘
             return True
+        if path.rstrip("/") == "/api/store":
+            self._api_store(method)   # [方案A 2026-11-29] UI 状态 KV 落 data/ui_state.json
+            return True
         if path.rstrip("/") == "/api/version":
             # the web app's brand badge: single-source VERSION file (ROOT/VERSION) + the
             # last commit's short sha and date (git runs with cwd=ROOT). On any failure the
@@ -3015,6 +3026,56 @@ class GatewayHandler(BaseHTTPRequestHandler):
             print("[sampling-snapshot] read failed: %s" % e, file=sys.stderr)
             data = {}
         self._json(200, {"ok": True, "path": path, "settings": data})
+
+    def _api_store(self, method: str):
+        """方案A：前端 UI 状态通用 KV。GET 返回全部；POST 增量 merge（{"k":v,...}），
+        值为 null 即删除该键。带写锁串行 read-merge-write，两个标签页并发 POST 不互覆盖。"""
+        path = UI_STATE
+        if method == "POST":
+            body = self._read_json()
+            if not isinstance(body, dict):
+                self._json(400, {"error": {"type": "invalid_request",
+                                       "message": "object required"}})
+                return
+            with _UI_STATE_LOCK:
+                try:
+                    with io.open(path, encoding="utf-8") as fh:
+                        doc = json.load(fh)
+                except (OSError, ValueError):
+                    doc = {}
+                if not isinstance(doc, dict):
+                    doc = {}
+                for k, v in body.items():
+                    if v is None:
+                        doc.pop(k, None)        # null 值 = 删除哨兵
+                    else:
+                        doc[k] = v
+                try:
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    tmp = path + ".tmp"
+                    with io.open(tmp, "w", encoding="utf-8") as fh:
+                        json.dump(doc, fh, ensure_ascii=False)
+                        fh.flush()
+                    os.replace(tmp, path)       # atomic: readers never see a half-written file
+                except OSError as e:
+                    print("[ui-store] write failed: %s" % e, file=sys.stderr)
+                    self._json(500, {"error": {"type": "internal",
+                                        "message": f"cannot write ui_state: {e}"}})
+                    return
+            self._json(200, {"ok": True, "path": path})
+            return
+        if method != "GET":
+            self._json(405, {"error": {"type": "method_not_allowed",
+                                     "message": f"{method} not allowed"}})
+            return
+        try:
+            with io.open(path, encoding="utf-8") as fh:
+                doc = json.load(fh)
+        except (OSError, ValueError):
+            doc = {}                              # no file yet is a normal first-run state
+        if not isinstance(doc, dict):
+            doc = {}
+        self._json(200, {"ok": True, "path": path, "state": doc})
 
     def _api_sampling_defaults(self, method: str):
         """方案A：GET 读生图默认采样方法/调度器（缺字段填兜底）；POST 写用户「设为默认」。
