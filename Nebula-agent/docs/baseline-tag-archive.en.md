@@ -1094,3 +1094,12 @@ Verified: open_when_up.ps1 full run (incl powershell cold-start + port probe + o
 ```bat
 git tag -a v-baseline-2026-11-29-d dddda7c6e52c3b8fdd1d87bd33379289642ced0a -F <msg-file>
 ```
+
+## 2026-11-29 same-day note (non-baseline: run_standalone.sh launcher syncs the slow-open fix)
+
+This section records a **non-baseline** same-day change. The ledger's formal sections register only named baseline tags; per the owner's go-ahead this is an **optional supplementary note** -- this round's .sh symmetric fix is **not cut as a baseline tag and does not change the overview "latest rollback point" semantics** (the latest baseline remains `v-baseline-2026-11-29-d`).
+
+- commit `40c6ee8` (fix(sh)): run_standalone.sh's first-start browser launch switched from a fixed `sleep 3` blind wait to the new tools\open_when_up.py (the POSIX counterpart of open_when_up.ps1: a socket dial of $PORT that opens the instant the port accepts; browser fallback chain xdg-open -> open -> webbrowser; worst-case 12s backstop, always exits 0, never hangs).
+- Honest contrast with the .bat bug: the .bat's old form was `ping -n 4` measured at 18.81s (a pathological blind wait); the .sh's old `sleep 3` was NOT pathological (3s already covers a normal cold-start bind) but was still a blind wait -- on a slow disk / first cold-start, if bind came later than 3s it would pop an empty / connection-refused page with no retry. The real value of this port is **robustness (preventing an empty page on a slow cold-start)**, not raw speed.
+- Measured (on Win11 via .venv python to verify the cross-platform socket logic): live port 8099 = 0.11s open, exit 0 (vs the old fixed 3s blind wait); dead port 59999 = 0.72s, burns the timeout then opens best-effort, exit 0, never hangs. Full quick suite ALL GREEN (RC=0); .sh keeps LF endings (crlf=0).
+- bash -n not run locally (no bash on this Win11 box; .sh runs on Linux/macOS, syntax check deferred to a real POSIX environment).

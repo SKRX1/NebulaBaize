@@ -1294,3 +1294,12 @@ git tag -a v-baseline-2026-11-29-c 6cc48caea59e38226686b0feaf3c031ef0a5dad3 -F <
 ```bat
 git tag -a v-baseline-2026-11-29-d dddda7c6e52c3b8fdd1d87bd33379289642ced0a -F <msg-file>
 ```
+
+## 2026-11-29 当日补充说明（非 baseline：run_standalone.sh 对等启动脚本同步打开慢修复）
+
+本节记录一个**非 baseline 回滚点**的当日改动。账本正式章节仅登记 baseline 命名 tag；此处按主人许可作**可选补充说明**——本轮 .sh 对称修复**不打 baseline tag、不改速览"最新回滚点"语义**（最新 baseline 仍为 `v-baseline-2026-11-29-d`）。
+
+- commit `40c6ee8`（fix(sh)）：POSIX 对等启动脚本 run_standalone.sh 首启弹浏览器的固定 `sleep 3` 盲等，换成新增 tools\open_when_up.py（open_when_up.ps1 的 POSIX 对等版：socket 连 $PORT，端口一 accept 即弹；浏览器三级回退 xdg-open→open→webbrowser；最坏 12s 兜底、exit 0 永不挂死）。
+- 与 .bat 旧病差异据实区分：.bat 旧版是 `ping -n 4` 实测 18.81s（病态盲等）；.sh 旧版 `sleep 3` 不病态（3s 已覆盖常规冷启动 bind），但属盲等——慢盘/首次冷启动若 bind 晚于 3s 会弹空/拒连页且不重试。本移植真正价值是**鲁棒性（防慢机弹空页）**，非单纯提速。
+- 实测（Win11 用 .venv python 验跨平台 socket 逻辑）：活端口 8099 = 0.11s 立即弹 exit 0（旧固定 3s 盲等）；死端口 59999 = 0.72s 烧完 timeout 后兜底开浏览器 exit 0 不挂死。全套 quick 回归 ALL GREEN（RC=0）；.sh 行尾保 LF（crlf=0）。
+- bash -n 本机无 bash 未跑（.sh 在 Linux/macOS 运行，语法检查到真 POSIX 环境再补）。
