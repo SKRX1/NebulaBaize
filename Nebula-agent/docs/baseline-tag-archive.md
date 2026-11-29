@@ -9,9 +9,9 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-29-g`
-> （commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`，修打开 8099 慢：run_standalone.bat 浏览器弹出延时由 ping -n 4（实测回环 ping 18.81s）换端口就绪探针 tools\open_when_up.ps1（TcpClient 连 %PORT%，端口一 accept 即弹，实测整链路 0.08s）；并含 selfcheck 探活 0.5s→0.2s；后端实测非瓶颈（冷启动 bind 0.36s、首屏/API 全 ms 级）；本轮 push main 同步远端至 dddda7c，`-d` 本轮经主人授权单推 origin 上远端（peel 坐实 dddda7c）并由 E/F 双盘 bundle 兜底。）
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-g）为准。
+> 当前最新回滚点 = `v-baseline-2026-11-29-h`
+> （commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`，8080 引擎停放对话缓存升档 conversation-cache-slots 12→20（主人授权）：仓库外活配置 E:\Program Files\Strata-0.2.13\strata-iq3_s.json 的 args 里 --conversation-cache-slots 12→20（仅改 slots 一处、mib 仍 24576、max-context 131072 未误动、LF 不变；备份 .bak-cache-20261129181135），仓库内权威快照 docs/engine-cache-baseline.json 同步更新（slots=20 / previous_slots=12 / restore_flags 含 20）；经 _restart_8080.ps1 自愈拉起，netstat 坐实 listener 换血 15660→10676、/metrics 实测 slots=20 mib=24576；全套 run_tests --full ALL GREEN（含 post-green，120.5s）；本轮 push main 同步远端至 894ddfe，baseline tag -h 按惯例本地保留、E/F 双盘 bundle 兜底。另含别线 RULES.md 三条 chore 落账 b4d63ad）。
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g/h … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-h）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1382,4 +1382,21 @@ git tag -a v-baseline-2026-11-29-f 13de01d554a93a608b162e870012fe548353264f -F <
 
 ```bat
 git tag -a v-baseline-2026-11-29-g 0aa2b3b8bbd68999da8e315a2df6a05f29d9f30f -F <msg-file>
+```
+
+
+## 2026-11-29 系列（继）：当前最新回滚点升级为 h（保留）
+
+本轮在 commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883` 打命名回滚点 `v-baseline-2026-11-29-h`（**当前最新回滚点**），锁定「8080 引擎停放对话缓存升档 conversation-cache-slots 12→20（主人授权）：仓库外活配置 E:\Program Files\Strata-0.2.13\strata-iq3_s.json 的 args 里 --conversation-cache-slots 12→20（仅改 slots 一处、mib 仍 24576、max-context 131072 未误动、LF 行尾不变；备份 `.bak-cache-20261129181135`），仓库内权威快照 `docs/engine-cache-baseline.json` 同步更新（slots=20 / previous_slots=12 / restore_flags 含 20）」——经 `_restart_8080.ps1` 自愈拉起，netstat 坐实 listener 换血 `15660→10676`、`/metrics` 实测 `slots=20 mib=24576`（新 config 真加载，推翻重启脚本报告里 new-listener 空的滞后空行）；全套 `run_tests.py --full` **REGRESSION ALL GREEN（含 post-green，120.5s）**。
+
+较 `-g`（0aa2b3b）领先 3 个 commit：`b4d63ad`（chore 别线 RULES.md 三条落账）、`894ddfe`（feat 引擎 slots 12→20 + 快照同步）。本轮 push `origin/main` 快进同步至 `894ddfe`（push 前 behind=0、push 后 refetch `0 0`）。baseline tag -h 按近几天惯例**本地保留、不推 origin**，由 E/F 双盘 bundle 兜底。
+
+| v-baseline-2026-11-29-h | `894ddfec15fdcb8dd5477f8dd7012e0ebd671883` | 8080 引擎 conversation-cache-slots 升档 12→20（netstat+metrics 实测 slots=20）+ 仓库内快照同步 + 全套 --full ALL GREEN + 别线 RULES.md chore 落账 |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-29-h）；远端 origin/main 已同步至 894ddfe。
+
+### 重建命令（如需精确恢复当前回滚点 h）
+
+```bat
+git tag -a v-baseline-2026-11-29-h 894ddfec15fdcb8dd5477f8dd7012e0ebd671883 -F <msg-file>
 ```

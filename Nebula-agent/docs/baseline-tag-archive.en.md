@@ -12,9 +12,9 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-29-g`
-> (commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`, fix for slow 8099 page open: run_standalone.bat gated the browser launch behind `ping -n 4` (a loopback ping measured to take 18.81s here) and now opens via a port-readiness probe tools\open_when_up.ps1 (a PowerShell TcpClient dialing %PORT%, opens the instant the port accepts, measured 0.08s end-to-end); this round also includes selfcheck probe timeout 0.5s -> 0.2s; the backend is measured NOT to be the bottleneck (cold-start bind 0.36s, first paint / all APIs in ms); this round pushed origin main to sync the remote at dddda7c, `-d` pushed to origin this round on the owner's go-ahead (peel-verified dddda7c) and backed by the E/F dual-disk bundles.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-g) section wins.
+> Current latest rollback point = `v-baseline-2026-11-29-h`
+> (commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`, bump the 8080 engine parked-conversation cache slots 12 -> 20 (on the owner's go-ahead): the out-of-repo live config E:\Program Files\Strata-0.2.13\strata-iq3_s.json args entry --conversation-cache-slots 12 -> 20 (only that one slot value touched; mib still 24576, max-context 131072 untouched, LF line endings preserved; backed up as .bak-cache-20261129181135), and the in-repo authoritative snapshot docs/engine-cache-baseline.json updated in lockstep (slots=20 / previous_slots=12 / restore_flags now 20); restarted via _restart_8080.ps1 self-respawn, netstat confirms the listener swapped 15660 -> 10676 and /metrics live-measures slots=20 mib=24576; the full run_tests --full is ALL GREEN (incl post-green, 120.5s); this round pushed origin main fast-forward to 894ddfe; baseline tag -h is kept local per recent convention (not pushed), backed by the E/F dual-disk bundles. Also includes a separate-line RULES.md three-entry chore commit b4d63ad.)
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-h) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1182,4 +1182,21 @@ It is 2 commits ahead of `-f` (13de01d): `a785fbd` (docs register -f), `0aa2b3b`
 
 ```bat
 git tag -a v-baseline-2026-11-29-g 0aa2b3b8bbd68999da8e315a2df6a05f29d9f30f -F <msg-file>
+```
+
+
+## 2026-11-29 series (cont.): current rollback point upgraded to h (keep)
+
+This round cut the named rollback point `v-baseline-2026-11-29-h` at commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883` (**current latest rollback point**), locking in "bump the 8080 engine parked-conversation cache slots 12 -> 20 (on the owner's go-ahead): the out-of-repo live config E:\Program Files\Strata-0.2.13\strata-iq3_s.json args entry --conversation-cache-slots 12 -> 20 (only that slot value touched, mib still 24576, max-context 131072 untouched, LF preserved; backup .bak-cache-20261129181135) and the in-repo authoritative snapshot docs/engine-cache-baseline.json updated in lockstep (slots=20 / previous_slots=12 / restore_flags 20)" — restarted via `_restart_8080.ps1` self-respawn, netstat confirms the listener swapped `15660 -> 10676` and `/metrics` live-measures `slots=20 mib=24576` (new config really loaded, refuting the restart script report's lagging empty new-listener line); the full `run_tests.py --full` is **REGRESSION ALL GREEN (incl post-green, 120.5s)**.
+
+It is 3 commits ahead of `-g` (0aa2b3b): `b4d63ad` (chore separate-line RULES.md three entries), `894ddfe` (feat engine slots 12->20 + snapshot in lockstep). This round pushed `origin/main` fast-forward to `894ddfe` (pre-push behind=0, post-push refetch `0 0`). baseline tag -h is kept **local, not pushed to origin** per recent convention, backed by the E/F dual-disk bundles.
+
+| v-baseline-2026-11-29-h | `894ddfec15fdcb8dd5477f8dd7012e0ebd671883` | bump 8080 engine conversation-cache-slots 12->20 (netstat+metrics live slots=20) + in-repo snapshot in lockstep + full --full ALL GREEN + separate-line RULES.md chore |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-29-h); origin/main is synced to 894ddfe.
+
+### Rebuild command (to restore the current rollback point h exactly)
+
+```bat
+git tag -a v-baseline-2026-11-29-h 894ddfec15fdcb8dd5477f8dd7012e0ebd671883 -F <msg-file>
 ```
