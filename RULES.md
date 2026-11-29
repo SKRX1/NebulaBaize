@@ -314,3 +314,6 @@ compactChunkMaxTokens 这类"分段/压缩调用的 max_tokens 上限"做成可�
 本仓库存在外部 watcher 会回滚部分磁盘写盘（实测 app.js/index.html/i18n.js/测试文件均出现过写后被还原）。改这些文件必须：同进程 patch→f.flush()+os.fsync()→立即 readback 断言 True→紧接着 git add+commit（git 不受 watcher 影响，落账即冻结）。commit 脚本里也要带四文件 readback 防回滚断言。
 中文 commit message 用 git commit -F <UTF-8文件>，禁止用 \uXXXX 转义拼中文（我本轮把 \u7b97「算」误写成 \u7b57「筗」致标题错别字，amend 才修回）；直接在 io.open(encoding='utf-8') 里写真实汉字。
 bundle 必须固化「最终权威 HEAD」：若 bundle 之后又产生了新 commit（如本轮项4 在项2 之后落账），须先 push 新 HEAD 再重做一次 backup-bundle --keep 14，让 E/F 双盘 bundle 含全部改动，不能停在中间 HEAD。
+共享 UI 组件每新增一个渲染分支（如 askConfirm 的 opts.checkbox），必须在同一次改动里补该分支的 DOM 渲染门禁锁（断言分支产出的文字/节点真的进了可见 DOM 树），不能只锁既有分支——否则旧测试全绿仍会放过"节点进了 DOM 却被 appendChild 移出可见子树"这类静默丢字 bug
+带文字标签的可交互控件（勾选框/单选框）必须 append 包装父元素（<label>）而非裸 input：appendChild 一个节点的子节点不会带上它的兄弟，文字 textNode 若只挂在未入树的 label 上即永不渲染；门禁须断言 label 节点 isConnected 且含预期文字文本
+参考会话下拉(#ctx-ref-select)是同工作区会话列表的投影，必须在 renderSessions() 末尾调 fillCtxRefSelect() 同源刷新；任何改变会话集合的路径(删除/移动/新建/归档)都调 renderSessions()，故并入此处即一次性根治"删后残留失效选项"，勿在 deleteTask/batchDelete 各删路径单独补刷新
