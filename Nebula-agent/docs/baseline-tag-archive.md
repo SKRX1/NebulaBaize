@@ -9,9 +9,9 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-28-g`
-> （commit `b3e6899f39d830e2c26c7712c05944b15cd64c21`，native_picker py3.14 GetOpenFileNameW lpstrFile cast 修复 + 两框取证坐实：py3.14 把 ctypes LPWSTR 收紧为 c_wchar_p，原 `cast(buf, POINTER(c_wchar))` 产 LP_c_wchar 报 TypeError 回退 _pick_tk，改 `cast(buf, c_wchar_p)`（round-trip 坐实字段指针==addressof(buf)、原生写入后 buf.value 可读回）；实测文件框真走原生 #32770（非 tk 回退）、failed 噪音消除，两框同属 Win32 通用对话框家族 #32770 视觉协调；同步补 docs/native-picker-dialog-fixes(.en).md 取证小节；quick 全套 REGRESSION ALL GREEN、三文件 numstat==--ignore-cr-at-eol 零行尾污染；-g 本轮 push main 后单独推该 tag。g 较 -f（395a625）领先 5 个 commit：98f1b5f/1e3a3ec/8c6a77e/ebda411/b3e6899。）
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-28-g）为准。
+> 当前最新回滚点 = `v-baseline-2026-11-29-a`
+> （commit `ce64f4020fb35ec51feac56e99ea0c649d7ba498`，方案A 跨任务上下文只读注入：同工作区选定另一会话的近程 user/assistant 文本压成一条摘要，发往上游时仅注入一条 system 块（按 CTX_REF_BUDGET_CHARS 截断、跳过工具行），参考会话不被写回·不被渲染故称只读；jsdom 差分锁单变量 ctxRefId：armed→比对照多且仅多一条 system 块、空→不注入，跨工作区·自指·失效 id 被 gated 返回 ""；change 处理器写入+持久化+回显；本轮 push main 后单独推该 tag。）
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-a）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1220,4 +1220,23 @@ git tag -a v-baseline-2026-11-28-f 395a6253f9aeb5ceb03d7c5f816271e25d9f5520 -m "
 
 ```bat
 git tag -a v-baseline-2026-11-28-g b3e6899f39d830e2c26c7712c05944b15cd64c21 -m "baseline 2026-11-28-g: native_picker py3.14 GetOpenFileNameW lpstrFile cast fix (LPWSTR tightened to c_wchar_p; cast(buf, c_wchar_p), round-trip verified writable) + both-dialog #32770 forensic consistency + picker cheatsheet backfill; quick regression ALL GREEN, zero line-ending churn."
+```
+
+
+## 2026-11-29 系列：当前最新回滚点升级到 a（方案A 跨任务上下文只读注入 + 方案B/C 共享显存池争用退避与池满软提醒）
+
+本轮在 commit `ce64f4020fb35ec51feac56e99ea0c649d7ba498` 打命名回滚点 `v-baseline-2026-11-29-a`（**当前最新回滚点**），锁定「方案A 跨任务上下文只读注入（同工作区选定会话历史摘要）+ 方案B 共享显存池争用退避 + 方案C 池满软提醒」。较 `-g`（b3e6899）领先 2 个 commit：`1b18b9c`（feat contest 共享显存池争用退避+池满软提醒）、`ce64f40`（feat ctxref 方案A 跨任务上下文只读注入）。
+
+已实测：全套 quick 回归 `REGRESSION ALL GREEN`（returncode 0）；tag deref == `ce64f4020fb35ec51feac56e99ea0c649d7ba498`；远端 main 已含 ce64f40、远端 tag -a 已存在（ls-remote 命中）。
+
+| tag | commit | 性质 |
+|---|---|---|
+| v-baseline-2026-11-29-a | `ce64f4020fb35ec51feac56e99ea0c649d7ba498` | 方案A 跨任务上下文只读注入 + 方案B/C 共享显存池争用退避与池满软提醒（quick 全套 ALL GREEN） |
+
+**是否已在远端**：`-a` 为 annotated tag，已在远端（ls-remote 命中 refs/tags/v-baseline-2026-11-29-a，远端 main 已含 ce64f40）。
+
+### 重建命令（如需恢复命名回滚点 a）
+
+```bat
+git tag -a v-baseline-2026-11-29-a ce64f4020fb35ec51feac56e99ea0c649d7ba498 -m "baseline 2026-11-29-a: Plan A cross-task read-only context injection + shared-VRAM-pool contention backoff + pool-full soft reminder"
 ```

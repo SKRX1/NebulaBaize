@@ -12,9 +12,9 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-28-g`
-> (commit `b3e6899f39d830e2c26c7712c05944b15cd64c21`, native_picker py3.14 GetOpenFileNameW lpstrFile cast fix + both-dialog forensic confirmation: on py3.14 ctypes `wintypes.LPWSTR` is tightened to `c_wchar_p` (no longer `POINTER(c_wchar)`), so the old `ofn.lpstrFile = cast(buf, POINTER(c_wchar))` produced an `LP_c_wchar` incompatible with the field, native file dialog creation threw TypeError and fell back to `_pick_tk` (visual unchanged but an extra hop + stderr noise). Fixed to `cast(buf, c_wchar_p)`; round-trip verified the field pointer == `addressof(buf)` and buf.value reads back correctly after a simulated native write (buffer stays writable). Real test: after the fix the file dialog is genuinely native `class=#32770` (not the tk fallback), `NATIVE_FAILED_LINE=False` (noise gone); both dialogs belong to the same Win32 common-dialog family `#32770`, visually consistent. Backfilled a forensic section into docs/native-picker-dialog-fixes(.en).md; full quick suite REGRESSION ALL GREEN, three files numstat == --ignore-cr-at-eol zero line-ending churn; -g pushed to main then the tag pushed alone. -g is 5 commits ahead of -f (395a625): 98f1b5f/1e3a3ec/8c6a77e/ebda411/b3e6899.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-28-g) section wins.
+> Current latest rollback point = `v-baseline-2026-11-29-a`
+> (commit `ce64f4020fb35ec51feac56e99ea0c649d7ba498`, Plan A cross-task read-only context injection: picking another session in the same workspace compresses its recent user/assistant text into one digest injected as a SINGLE system block on the way upstream (truncated to CTX_REF_BUDGET_CHARS, tool rows skipped), while the referenced session is never written back or rendered — hence read-only; jsdom differential on the single variable ctxRefId: armed → exactly one more system block than control and no more, empty → no inject, cross-workspace / self / stale id gated to ""; the change handler writes + persists + echoes the label; this round pushed origin main then pushed the tag alone.)
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-a) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1020,4 +1020,23 @@ Verified: full quick suite `REGRESSION ALL GREEN` (returncode 0); three files `n
 
 ```bat
 git tag -a v-baseline-2026-11-28-g b3e6899f39d830e2c26c7712c05944b15cd64c21 -m "baseline 2026-11-28-g: native_picker py3.14 GetOpenFileNameW lpstrFile cast fix (LPWSTR tightened to c_wchar_p; cast(buf, c_wchar_p), round-trip verified writable) + both-dialog #32770 forensic consistency + picker cheatsheet backfill; quick regression ALL GREEN, zero line-ending churn."
+```
+
+
+## 2026-11-29 series: current latest rollback point upgraded to a (Plan A cross-task read-only context injection + shared-VRAM-pool contention backoff and pool-full soft reminder)
+
+This round cuts named rollback point `v-baseline-2026-11-29-a` (**the current latest rollback point**) at commit `ce64f4020fb35ec51feac56e99ea0c649d7ba498`, locking in "Plan A cross-task read-only context injection (same-workspace selected-session history digest) + Plan B shared-VRAM-pool contention backoff + Plan C pool-full soft reminder". It is 2 commits ahead of `-g` (b3e6899): `1b18b9c` (feat contest shared-VRAM-pool contention backoff + pool-full soft reminder), `ce64f40` (feat ctxref Plan A cross-task read-only context injection).
+
+Verified: full quick suite `REGRESSION ALL GREEN` (returncode 0); tag deref == `ce64f4020fb35ec51feac56e99ea0c649d7ba498`; remote main already contains ce64f40 and the remote tag -a already exists (ls-remote hits it).
+
+| tag | commit | nature |
+|---|---|---|
+| v-baseline-2026-11-29-a | `ce64f4020fb35ec51feac56e99ea0c649d7ba498` | Plan A cross-task read-only context injection + shared-VRAM-pool contention backoff + pool-full soft reminder (quick suite ALL GREEN) |
+
+**Already on remote?**: `-a` is an annotated tag, already on the remote (ls-remote hits refs/tags/v-baseline-2026-11-29-a; remote main already contains ce64f40).
+
+### Rebuild command (to restore named rollback point a)
+
+```bat
+git tag -a v-baseline-2026-11-29-a ce64f4020fb35ec51feac56e99ea0c649d7ba498 -m "baseline 2026-11-29-a: Plan A cross-task read-only context injection + shared-VRAM-pool contention backoff + pool-full soft reminder"
 ```
