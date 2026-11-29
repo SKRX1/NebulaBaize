@@ -307,8 +307,31 @@ SAMPLING_DEFAULTS_FALLBACK = {"sampling": "euler_a", "scheduler": "simple"}
 # 落 data/ui_state.json（data/ 被 gitignore，含 apikey 也不进 git）。重装系统清浏览器
 # profile 后，只要工作区还在，打开 8099 仍能 GET 回填恢复。Override with STRATA_UI_STATE
 #（tests 隔离）。前端 store.set 走 debounce 1.5s 增量 POST，boot 时 GET 回填覆盖 localStorage。
-UI_STATE = os.environ.get("STRATA_UI_STATE",
-                        os.path.join(ROOT, "data", "ui_state.json"))
+UI_STATE_DIR = os.environ.get("STRATA_UI_STATE_DIR", os.path.join(ROOT, "data"))
+# The location file sits in the DEFAULT data/ dir (gitignored, survives reinstall with
+# the workspace). It records the user-chosen ui_state.json location so a moved path
+# still resolves after a restart. env > location file > default (see _resolve below).
+UI_STATE_LOCATION = os.environ.get(
+    "STRATA_UI_STATE_LOCATION", os.path.join(os.path.join(ROOT, "data"), "ui_state_location.json"))
+
+def _resolve_ui_state_path():
+    """Pick the authoritative ui_state.json path: STRATA_UI_STATE env wins (tests /
+    explicit override), else the path recorded by the sidebar "change storage path" move
+    (UI_STATE_LOCATION json, validated), else the default data/ui_state.json."""
+    env = (os.environ.get("STRATA_UI_STATE") or "").strip()
+    if env:
+        return env
+    try:
+        with io.open(UI_STATE_LOCATION, encoding="utf-8") as fh:
+            loc = json.load(fh)
+        p = str((loc or {}).get("path") or "").strip()
+        if p and os.path.isdir(os.path.dirname(p)):
+            return p
+    except (OSError, ValueError):
+        pass
+    return os.path.join(UI_STATE_DIR, "ui_state.json")
+
+UI_STATE = _resolve_ui_state_path()
 _UI_STATE_LOCK = threading.Lock()   # serialises the read-merge-write so two tabs' POSTs never clobber each other
 
 # Per-ROUND output cap sent to the engine. It used to be a hardcoded 4096 that ALSO ignored the
@@ -2115,6 +2138,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path.rstrip("/") == "/api/store":
             self._api_store(method)   # [方案A 2026-11-29] UI 状态 KV 落 data/ui_state.json
             return True
+        if path.rstrip("/") == "/api/store/move":
+            self._api_store_move()   # [存储路径切换 2026-11-30] 浏览文件夹选择其他目录改变 ui_state.json 落点
+            return True
         if path.rstrip("/") == "/api/version":
             # the web app's brand badge: single-source VERSION file (ROOT/VERSION) + the
             # last commit's short sha and date (git runs with cwd=ROOT). On any failure the
@@ -3076,6 +3102,58 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if not isinstance(doc, dict):
             doc = {}
         self._json(200, {"ok": True, "path": path, "state": doc})
+
+    def _api_store_move(self):
+        """POST /api/store/move {dir}: relocate the authoritative ui_state.json into a
+        user-chosen folder (A semantics: copy current -> new AND keep the old file as a
+        rollback backup). Then record the new absolute path in the location file so the
+        moved path still resolves after a restart, and hot-swap the in-process UI_STATE
+        global so this run immediately reads/writes the new location. The folder is chosen
+        with the OS-native dialog (/api/pick kind=folder) on the front end."""
+        global UI_STATE
+        body = self._read_json()
+        raw_dir = str((body or {}).get("dir") or "").strip()
+        if not raw_dir:
+            self._json(400, {"error": {"type": "invalid_request", "message": "dir required"}})
+            return
+        try:
+            new_dir = os.path.abspath(raw_dir)
+        except (OSError, ValueError) as e:
+            self._json(400, {"error": {"type": "invalid_request", "message": str(e)}})
+            return
+        if not os.path.isdir(new_dir):
+            self._json(400, {"error": {"type": "invalid_request", "message": "not an existing folder"}})
+            return
+        if not os.access(new_dir, os.W_OK):
+            self._json(400, {"error": {"type": "invalid_request", "message": "folder is not writable"}})
+            return
+        new_path = os.path.join(new_dir, "ui_state.json")
+        old_path = UI_STATE
+        if os.path.abspath(old_path) == os.path.abspath(new_path):
+            self._json(200, {"ok": True, "path": new_path, "moved": False, "old_path": old_path})
+            return
+        with _UI_STATE_LOCK:
+            try:
+                if os.path.isfile(old_path):
+                    shutil.copyfile(old_path, new_path)   # keep the old file: rollback stays possible
+                else:
+                    with io.open(new_path, "w", encoding="utf-8") as fh:
+                        json.dump({}, fh, ensure_ascii=False)
+            except OSError as e:
+                self._json(500, {"error": {"type": "internal", "message": "copy failed: %s" % e}})
+                return
+            try:
+                os.makedirs(os.path.dirname(UI_STATE_LOCATION), exist_ok=True)
+                tmp = UI_STATE_LOCATION + ".tmp"
+                with io.open(tmp, "w", encoding="utf-8") as fh:
+                    json.dump({"path": new_path}, fh, ensure_ascii=False)
+                    fh.flush()
+                os.replace(tmp, UI_STATE_LOCATION)        # atomic: never a half-written locator
+            except OSError as e:
+                self._json(500, {"error": {"type": "internal", "message": "location write failed: %s" % e}})
+                return
+            UI_STATE = new_path                            # hot-swap: _api_store reads the global per call
+        self._json(200, {"ok": True, "path": new_path, "moved": True, "old_path": old_path})
 
     def _api_sampling_defaults(self, method: str):
         """方案A：GET 读生图默认采样方法/调度器（缺字段填兜底）；POST 写用户「设为默认」。

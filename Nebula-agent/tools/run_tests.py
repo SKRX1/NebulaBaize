@@ -288,6 +288,8 @@ SUITES = [
     "tests/test_store_endpoint.py",   # 2026-11-29 /api/store KV GET-empty/POST-merge/null-delete/non-dict-400/bad-method-405/atomic-write-no-tmp, fake-self direct-call, STRATA_UI_STATE env-isolated
     "tests/test_store_wiring.mjs",   # 2026-11-29 方案A UI-state dual-write wiring: _truncateSessionsForStore real-run (51->recent50+oldest-summary, <=50 untouched), store.set->enqueue, uiStateBoot def+boot call, beforeunload keepalive, front/back api/store match, write-lock+null-delete+atomic-replace locks; 3 decoy diffs prove load-bearing
     "tests/test_uistate_migrate_jsdom.mjs",   # 2026-11-30 first-run full migration: uiStateBoot sees empty backend + browser has data -> one api/store POST moving localStorage sessions/workspaces (M1), true first run moves NO user data (M2), server-wins never reverse-migrates (M3 DECOY), migration POST truncates >KEEP sessions like _uiFlush (M4), static wiring lock (M5); jsdom real-boot gate
+    "tests/test_store_move_endpoint.py",   # 2026-11-30 storage-path MOVE endpoint: fake-self direct _api_store_move, A-semantics copy old->new keeps old file (rollback), location file records new path, hot-swaps UI_STATE global (load-bearing: POST after move hits NEW path, OLD untouched), non-existent folder 400, same-location moved:false, missing-dir 400, GET path reflects moved location
+    "tests/test_store_path_settings.mjs",   # 2026-11-30 sidebar settings storage-path row (jsdom real-run): renderStorePath fills #store-path-val from GET /api/store path; moveStorePath asks OS-native folder dialog (/api/pick kind=folder) + confirm -> POST /api/store/move {dir}; cancelled/unavailable/confirm-declined all move nothing; static wiring locks + DECOY strip browse wiring
 
     "tests/test_stream_done.mjs",
 

@@ -1572,6 +1572,14 @@
       <div class="toggle-row"><span data-i18n="tab.about">关于</span><button class="st-toggle" data-sidevis="about" role="switch" aria-checked="true"></button></div>
       <div class="toggle-row"><span data-i18n="tab.donate">捐助</span><button class="st-toggle" data-sidevis="donate" role="switch" aria-checked="true"></button></div>
     </div>
+    <div class="st-storepath">
+      <div class="st-storepath__title" data-i18n="sidebar.settings.storepath">存储位置</div>
+      <p class="muted small" data-i18n="sidebar.settings.storepath.hint">UI 状态（工作区/会话/便签等）保存到此路径；重装系统后只要此文件夹还在，打开即回填。</p>
+      <div class="st-storepath__row">
+        <code class="st-storepath__val" id="store-path-val" title="">data/ui_state.json</code>
+        <button class="st-btn st-btn--ghost" id="store-path-browse" data-i18n="sidebar.settings.storepath.browse">浏览…</button>
+      </div>
+    </div>
     <div class="st-modal__actions">
       <button class="st-btn st-btn--ghost" id="sidevis-all" data-i18n="sidebar.settings.showall">全部显示</button>
       <button class="st-btn st-btn--ghost" id="sidevis-none" data-i18n="sidebar.settings.hideall">全部隐藏</button>

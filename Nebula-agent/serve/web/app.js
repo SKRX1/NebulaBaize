@@ -355,6 +355,7 @@ function sidebarVisSave() { store.set("sidebar.tabs", settings.sidebarTabs); }
 function openSidebarSettings() {
   const modal = $("sidebar-modal"); if (!modal) return;
   renderSidebarSettings();
+  renderStorePath();          // [存储路径 2026-11-30] 打开弹窗时拉后端真实落盘路径
   modal.hidden = false;
 }
 function closeSidebarSettings() { const m = $("sidebar-modal"); if (m) m.hidden = true; }
@@ -386,6 +387,49 @@ function bindSidebarSettings() {
     settings.sidebarTabs = DEFAULTS.sidebarTabs.slice(); sidebarVisSave(); renderSidebarSettings(); sidebarVisApply(tab); };
   const wsReset = $("ws-order-reset"); if (wsReset) wsReset.onclick = () => {
     resetWorkspaceOrder(); toast("success", t("toast.wsorder.title"), t("toast.wsorder.msg"), 3000); };
+  const spBrowse = $("store-path-browse"); if (spBrowse) spBrowse.onclick = moveStorePath;   // [存储路径 2026-11-30]
+}
+// [存储路径 2026-11-30] 侧栏弹窗展示并切换 ui_state.json 落盘位置。独立走
+// /api/store（读路径）+ /api/pick kind=folder（系统原生浏览文件夹）+ /api/store/move
+// （后端拷贝旧→新保留旧文件+写定位文件+热切 UI_STATE），不碰既有浏览填值机。
+async function renderStorePath() {
+  try {
+    const r = await fetch("api/store", { headers: headers() });
+    if (!r.ok) return;
+    const j = await r.json();
+    const el = $("store-path-val"); if (!el) return;
+    const p = (j && j.path) || "";
+    el.textContent = p || "data/ui_state.json";
+    el.title = p; el.dataset.path = p;
+  } catch (e) { /* gateway offline: keep the placeholder */ }
+}
+async function moveStorePath() {
+  let res;
+  const start = ($("store-path-val") || {}).dataset ? ($("store-path-val").dataset.path || "") : "";
+  try {
+    const r = await fetch("api/pick", { method: "POST", headers: headers(),
+      body: JSON.stringify({ kind: "folder", title: t("sidebar.settings.storepath.browse"), start }) });
+    res = await r.json();
+  } catch (e) { res = { status: "unavailable" }; }
+  if (!res || res.status === "cancelled") return;                 // 用户取消了系统对话框
+  if (res.status !== "native" || !res.path) {
+    toast("warn", t("sidebar.settings.storepath"), t("toast.storepath.unavailable"), 6000); return;
+  }
+  const dir = res.path;
+  if (!confirm(t("sidebar.settings.storepath.move.confirm", { dir }))) return;
+  let mv;
+  try {
+    const r = await fetch("api/store/move", { method: "POST", headers: headers(true),
+      body: JSON.stringify({ dir }) });
+    mv = await r.json();
+  } catch (e) { toast("error", t("toast.storepath.title"), t("toast.storepath.failed", { msg: String(e) }), 6000); return; }
+  if (!mv || !mv.ok) {
+    toast("error", t("toast.storepath.title"), t("toast.storepath.failed", { msg: (mv && mv.error && mv.error.message) || "unknown" }), 6000);
+    return;
+  }
+  if (mv.moved === false) toast("info", t("toast.storepath.title"), t("toast.storepath.same"), 3500);
+  else toast("success", t("toast.storepath.title"), t("toast.storepath.moved", { dir: mv.path }), 5000);
+  renderStorePath();
 }
 const ALL_TABS = ["chat", "images", "spark", "debug", "tools", "memory", "schedule", "monitor", "about", "donate"];
 bindSidebarSettings();

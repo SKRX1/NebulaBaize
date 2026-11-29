@@ -544,6 +544,11 @@ main { flex: 1; min-height: 0; display: flex; }
 .toggle-row--sub { padding-left: var(--st-s-3); }
 .sidebar-settings__list { max-height: 50vh; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: var(--st-s-2); }
 .sidebar-settings__list .toggle-row { font-size: var(--st-fs-base); }
+.st-storepath { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--st-line); }
+.st-storepath__title { font: 600 var(--st-fs-sm) var(--st-font-sans, inherit); color: var(--st-ink); margin-bottom: 4px; }
+.st-storepath__row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.st-storepath__val { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font: 400 12px var(--st-font-mono); color: var(--st-ink-muted); background: var(--st-bg-raised, transparent); border: 1px solid var(--st-line); border-radius: 6px; padding: 6px 8px; }
+.st-storepath__row .st-btn { flex: 0 0 auto; }
 .st-check { display: inline-flex; align-items: center; gap: 6px; font-size: var(--st-fs-sm); color: var(--st-ink-soft); cursor: pointer; }
 .st-check input { accent-color: var(--st-accent); }
 .st-textarea { width: 100%; min-height: 56px; resize: vertical; line-height: 1.5; font: 400 var(--st-fs-sm)/1.5 var(--st-font);
