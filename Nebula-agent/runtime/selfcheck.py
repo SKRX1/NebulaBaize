@@ -115,7 +115,7 @@ def check_upstream(upstream_url: Optional[str], require: bool = False) -> dict:
     except Exception as e:
         return _check("upstream_reach", False, f"cannot parse upstream url: {e}")
     try:
-        s = socket.create_connection((host, port), timeout=0.5)
+        s = socket.create_connection((host, port), timeout=0.2)
         s.close()
         return _check("upstream_reach", True, f"tcp ok {host}:{port}", level="INFO")
     except Exception as e:
@@ -249,7 +249,7 @@ def check_proxy_config(config_path: Optional[str]) -> dict:
     else:
         port = 1080  # socks default
     try:
-        s = socket.create_connection((host, port), timeout=0.5)
+        s = socket.create_connection((host, port), timeout=0.2)
         s.close()
         return _check("proxy_reach", True, f"tcp ok {host}:{port} (STRATA_PROXY)", level="INFO")
     except Exception as e:
