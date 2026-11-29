@@ -3276,6 +3276,23 @@ async function continueTask(btn) {
   if (m && m.notice && m.notice.code === "context_contention") {
     toast("info", t("chat.resume.contention.backoff"), String(RESIGHT_BACKOFF[0]));
     await sleep(RESIGHT_BACKOFF[0]);   // give the pool time to free before re-issuing
+    // Adaptive two-stage ladder (no occupancy threshold -- 2026-11, owner-picked): a shared-KV-pool
+    // refusal is mostly OTHER live sessions crowding the pool, so this session's own occupancy % is an
+    // unreliable predictor (we have seen refusals at ~50%). The OLD behaviour re-sent once and stopped,
+    // leaving the user to press Continue into the same wall again. Now: after the backoff resend we
+    // inspect the fresh turn; if it was STILL refused for contention, compact the history (which both
+    // shrinks THIS session's prompt AND frees KV for the others) and auto-resume via the proven overflow
+    // chain. Reacts to the ACTUAL refusal, never a guessed threshold, so it is correct at 50% or 98%.
+    ceSetText($("input"), t("chat.resume.cmd.context_contention"));
+    await send();
+    const after = [...messages].reverse().find((x) => x.role === "assistant");
+    if (after && after.notice && after.notice.code === "context_contention") {
+      toast("info", t("chat.resume.contention.compact"), null);
+      resumeSnapshot = taskResumeSnapshot() || {leftItems: null};   // force-arm so it resumes after compacting
+      continueRequested = true;   // A: asked for by the Continue button -> must not be deferred
+      compactConversation(true);
+    }
+    return;
   }
   // Resume command must name the REAL reason this turn stopped (not a hardcoded one) --
   // a gateway-restart stop must not be told it was a tool-round limit. Key is built from the
