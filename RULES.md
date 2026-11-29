@@ -318,3 +318,7 @@ bundle 必须固化「最终权威 HEAD」：若 bundle 之后又产生了新 co
 带文字标签的可交互控件（勾选框/单选框）必须 append 包装父元素（<label>）而非裸 input：appendChild 一个节点的子节点不会带上它的兄弟，文字 textNode 若只挂在未入树的 label 上即永不渲染；门禁须断言 label 节点 isConnected 且含预期文字文本
 参考会话下拉(#ctx-ref-select)是同工作区会话列表的投影，必须在 renderSessions() 末尾调 fillCtxRefSelect() 同源刷新；任何改变会话集合的路径(删除/移动/新建/归档)都调 renderSessions()，故并入此处即一次性根治"删后残留失效选项"，勿在 deleteTask/batchDelete 各删路径单独补刷新
 遇到 `upstream error: <urlopen error [WinError 10061] 由于目标计算机积极拒绝连接>` 一律先解读为"网关连上游推理引擎端口被拒=上游实例未起/正在重启加载"，不是 8080 引擎本身损坏也不是 8099 故障；回复时必须主动澄清这一点（点明它来自 http_server 网关转发段、10061=端口无监听），勿让用户误读成引擎报错
+改 CSS 用 Python bytes 替换：含中文的 CSS 注释段须用 str 拼接后 .encode('utf-8')，不可写进 b'...' 字面量（bytes literal 仅 ASCII）
+前端 CSS 视觉改动须 browser__screenshot 截图实测真实像素定稿，WCAG 对比脚本只作前置代理，二者缺一不可
+git 提交前用 git diff --cached --numstat 对比 --ignore-cr-at-eol 版，两数相等才=零行尾污染，方可 commit
+输入框「粘贴单条网页链接只留 URL 且彩色可点」是一套统一机制，新增输入框直接复用勿另造轮子：输入侧由 app.js 的 pasteLinkOnlyIfNeeded(e, editable) 承载（composer / bugbox-am-desc / sched-task 三框各 addEventListener("paste") 调它：剪贴板恰含一条外链时折叠成只含 URL 的原子彩色 chip，image-paste、散文包裹或含多条链接不劫持）；渲染侧把消息里的裸 http(s)/mailto 转彩色可点 <a target=_blank> 由 linkifyUrls(raw) 承载（esc 一次后包链，防双重转义）。新输入框要同款体验 = 挂 paste 监听调前者，新渲染文本要裸链可点 = 走后者。
