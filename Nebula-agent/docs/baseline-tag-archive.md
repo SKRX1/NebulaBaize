@@ -1389,7 +1389,7 @@ git tag -a v-baseline-2026-11-29-g 0aa2b3b8bbd68999da8e315a2df6a05f29d9f30f -F <
 
 本轮在 commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883` 打命名回滚点 `v-baseline-2026-11-29-h`（**当前最新回滚点**），锁定「8080 引擎停放对话缓存升档 conversation-cache-slots 12→20（主人授权）：仓库外活配置 E:\Program Files\Strata-0.2.13\strata-iq3_s.json 的 args 里 --conversation-cache-slots 12→20（仅改 slots 一处、mib 仍 24576、max-context 131072 未误动、LF 行尾不变；备份 `.bak-cache-20261129181135`），仓库内权威快照 `docs/engine-cache-baseline.json` 同步更新（slots=20 / previous_slots=12 / restore_flags 含 20）」——经 `_restart_8080.ps1` 自愈拉起，netstat 坐实 listener 换血 `15660→10676`、`/metrics` 实测 `slots=20 mib=24576`（新 config 真加载，推翻重启脚本报告里 new-listener 空的滞后空行）；全套 `run_tests.py --full` **REGRESSION ALL GREEN（含 post-green，120.5s）**。
 
-较 `-g`（0aa2b3b）领先 3 个 commit：`b4d63ad`（chore 别线 RULES.md 三条落账）、`894ddfe`（feat 引擎 slots 12→20 + 快照同步）。本轮 push `origin/main` 快进同步至 `894ddfe`（push 前 behind=0、push 后 refetch `0 0`）。baseline tag -h 按近几天惯例**本地保留、不推 origin**，由 E/F 双盘 bundle 兜底。
+较 `-g`（0aa2b3b）领先 3 个 commit：`b4d63ad`（chore 别线 RULES.md 三条落账）、`894ddfe`（feat 引擎 slots 12→20 + 快照同步）。本轮 push `origin/main` 快进同步至 `894ddfe`（push 前 behind=0、push 后 refetch `0 0`）。baseline tag -h 按近几天惯例**本地保留、不推 origin**，由 E/F 双盘 bundle 兜底（最新 bundle `星云白泽-bundle-20261129-182653.bundle`，E/F 字节一致 md5 前缀 372652de，clone 预演复现 OK，固化最终权威 HEAD `c8f63aa`）。
 
 | v-baseline-2026-11-29-h | `894ddfec15fdcb8dd5477f8dd7012e0ebd671883` | 8080 引擎 conversation-cache-slots 升档 12→20（netstat+metrics 实测 slots=20）+ 仓库内快照同步 + 全套 --full ALL GREEN + 别线 RULES.md chore 落账 |
 
