@@ -287,6 +287,7 @@ SUITES = [
     "tests/test_sampling_defaults_endpoint.py",   # 2026-11-30 /api/sampling-defaults GET/POST: roundtrip persist to STRATA_SAMPLING_DEFAULTS, non-dict body rejected, missing->defaults, load_sampling_defaults None-on-missing, fake-self direct-call, env-isolated
     "tests/test_store_endpoint.py",   # 2026-11-29 /api/store KV GET-empty/POST-merge/null-delete/non-dict-400/bad-method-405/atomic-write-no-tmp, fake-self direct-call, STRATA_UI_STATE env-isolated
     "tests/test_store_wiring.mjs",   # 2026-11-29 方案A UI-state dual-write wiring: _truncateSessionsForStore real-run (51->recent50+oldest-summary, <=50 untouched), store.set->enqueue, uiStateBoot def+boot call, beforeunload keepalive, front/back api/store match, write-lock+null-delete+atomic-replace locks; 3 decoy diffs prove load-bearing
+    "tests/test_uistate_migrate_jsdom.mjs",   # 2026-11-30 first-run full migration: uiStateBoot sees empty backend + browser has data -> one api/store POST moving localStorage sessions/workspaces (M1), true first run moves NO user data (M2), server-wins never reverse-migrates (M3 DECOY), migration POST truncates >KEEP sessions like _uiFlush (M4), static wiring lock (M5); jsdom real-boot gate
 
     "tests/test_stream_done.mjs",
 

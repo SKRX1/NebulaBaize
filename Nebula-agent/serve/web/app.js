@@ -213,8 +213,27 @@ async function uiStateBoot() {
     if (!(k in doc)) continue;
     try { localStorage.setItem("strata." + k, JSON.stringify(doc[k])); restored++; } catch (e) {}
   }
-  if (!restored) return;                          // 后端还没有任何状态（首次运行）：保持 localStorage 现值
+  if (!restored) { _uiMigrateFromLocal(); return; }  // 后端还没有任何状态（首次运行）：尝试把浏览器现有数据全量迁进后端
   _uiReload();                                    // 把覆盖后的 localStorage 重新读回内存并渲染
+}
+// 首次全量迁移：uStateBoot 发现后端 ui_state.json 尚空（restored==0）但浏览器 localStorage 里
+// 已有历史数据（机制上线前从未上报）时，把这些键全量 POST 回后端，让“重装后双击
+// 8099 自动回填”这条闭环真正生效。仅在后端确为空时触发一次，不覆盖已有后端
+// 权威态（server wins）；浏览器也空则真正首次运行，不动后端。
+function _uiMigrateFromLocal() {
+  const batch = {};
+  let n = 0;
+  for (const k of UI_KEYS) {
+    let raw; try { raw = localStorage.getItem("strata." + k); } catch (e) { continue; }
+    if (raw === null) continue;
+    try { batch[k] = JSON.parse(raw); n++; } catch (e) {}
+  }
+  if (!n) return;                                 // 浏览器也没有数据：真正首次运行，不动后端
+  if (Array.isArray(batch.sessions)) batch.sessions = _truncateSessionsForStore(batch.sessions);
+  try {
+    fetch("api/store", { method: "POST", headers: headers(true), body: JSON.stringify(batch) })
+      .catch(() => { /* 网关不在：下次 boot 再试 */ });
+  } catch (e) { /* fetch 不可用：忽略 */ }
 }
 function _uiReload() {
   // 重新同步读取权威 localStorage 回内存变量（这些都是顶层 let，闭包内可直接赋值）。
