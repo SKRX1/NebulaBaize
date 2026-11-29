@@ -9929,11 +9929,14 @@ function outputs() {
   var mrV = +$("s-memreserve").value;
   $("o-memreserve").textContent = (mrV >= 5 ? mrV : 25) + "%";
   $("o-pwarn").textContent = (+$("s-pwarn").value >= 1 ? +$("s-pwarn").value : 600) + " tok";
+  var csv = +$("s-csbudget").value; var csOk = (csv >= COMPACT_SUMMARY_BUDGET_MIN && csv <= COMPACT_SUMMARY_BUDGET_MAX) ? csv : COMPACT_SUMMARY_BUDGET_DEF;
+  $("o-csbudget").textContent = csOk + " tok \u2248 " + (csOk * 2) + " \u5b57";  // 1 token \u2248 2 chars
   $("s-memreserve").disabled = mcV > 0;   // reserve only feeds the AUTO budget; a pinned chunk bypasses it   // pinned threshold = pure window rule, speed channel sleeps
   renderPersonaCount();
 }
 for (const b of $("s-thinking").children) b.onclick = () => { for (const x of $("s-thinking").children) x.setAttribute("aria-checked", String(x === b)); outputs(); };
 for (const id of ["s-temp", "s-topp", "s-topk", "s-compactpct", "s-targetpct", "s-speeddrop", "s-precondmax", "s-sparkfreeze", "s-sparkmax", "s-memchunk", "s-memreserve", "s-pwarn"]) $(id).oninput = outputs;
+$("s-csbudget").oninput = outputs;   // number box (NOT a range slider): bind directly so the live hint refreshes; the slider-output-binding lock keeps its whitelist == range sliders only
 $("s-show").onclick = () => $("s-show").setAttribute("aria-checked", String($("s-show").getAttribute("aria-checked") !== "true"));
 $("s-esp").onclick = () => $("s-esp").setAttribute("aria-checked", String($("s-esp").getAttribute("aria-checked") !== "true"));
 $("s-mcp").onclick = () => $("s-mcp").setAttribute("aria-checked", String($("s-mcp").getAttribute("aria-checked") !== "true"));
@@ -9973,6 +9976,7 @@ for (const _mk of Object.keys(MEM_FIELD_SPECS)) {
   const _sp = MEM_FIELD_SPECS[_mk];
   bindNumGuard(_sp.inputId, _sp.warnId, _sp.min, _sp.max, _sp.def, _sp.rangeKey);
 }
+bindNumGuard("s-csbudget", "s-csbudget-warn", COMPACT_SUMMARY_BUDGET_MIN, COMPACT_SUMMARY_BUDGET_MAX, COMPACT_SUMMARY_BUDGET_DEF, "drawer.csbudget.range");
 $("s-autorules").onclick = () => { const on = $("s-autorules").getAttribute("aria-checked") !== "true"; $("s-autorules").setAttribute("aria-checked", String(on)); settings.autoRulesMemory = on; store.set("sampling", settings); };
 $("s-memcompact").onclick = () => $("s-memcompact").setAttribute("aria-checked", String($("s-memcompact").getAttribute("aria-checked") !== "true"));
 $("s-autocompact").onclick = () => $("s-autocompact").setAttribute("aria-checked", String($("s-autocompact").getAttribute("aria-checked") !== "true"));

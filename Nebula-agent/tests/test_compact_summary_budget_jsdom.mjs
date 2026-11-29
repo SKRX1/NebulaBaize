@@ -9,12 +9,21 @@ Math.min(compactSummaryMaxTokens(), safe) so this gate locks both halves.
       increasing) -- without this the field would be decorative.
   S2  the safety cap is load-bearing: on a small window (safe < budget) the reply is clamped to
       the 800-token floor NO MATTER how large the field is set -> raising it cannot overflow.
-      This is the WITH-CAP / NO-CAP differential: dropping Math.min(userCap, safe) would let the
-      small-window branch balloon past the window.
   S3  an out-of-range / non-numeric stored value falls back to the factory default 8192
       (old saves / bad input keep prior behaviour; the module constant is the safety net).
+  S4  bindNumGuard on s-csbudget is load-bearing (D3, 2026-11 follow-up): on BLUR an out-of-range
+      entry is snapped back to 8192 AND the range warning is shown; a valid entry is left verbatim
+      and the warning stays hidden. DECOY: a value inside [MIN,MAX] must NOT be rewritten.
+  S5  the live "\u2248 char count" hint follows typing (oninput -> outputs()): after setting a
+      valid value and firing input, o-csbudget shows "<N> tok" and the token*2 char approximation;
+      an out-of-range entry falls back to the 8192 approximation (D differential with S4's snap).
+  S6  the field is wired into the double-layer default baseline (项3): loadDrawer hydrates
+      #s-csbudget, collectSettings writes compactSummaryBudget, and s-setdefault snapshots the
+      WHOLE settings object (sampling.default = JSON of settings) -- so compactSummaryBudget rides
+      the same "set-default / reset" baseline as ctxRefBudget with no per-field special case.
 
-Asserts use pure-ASCII words / numbers only (Chinese is display-only, per the test rule).
+Asserts use pure-ASCII words / numbers only (Chinese is display-only, per the test rule; the
+Chinese 字 in o-csbudget is matched via \u5b57).
 Run: node tests/test_compact_summary_budget_jsdom.mjs
 */
 import fs from "fs";
@@ -54,8 +63,10 @@ win.eval(appCode + `
   compactSummaryMaxTokens,
   setMaxCtx: (v) => { maxCtx = v; },
   setBudget: (v) => { settings.compactSummaryBudget = v; },
+  MIN: COMPACT_SUMMARY_BUDGET_MIN, MAX: COMPACT_SUMMARY_BUDGET_MAX, DEF: COMPACT_SUMMARY_BUDGET_DEF,
 };`);
 const api = win.__api;
+const $ = (id) => win.document.getElementById(id);
 
 console.log("COMPACTION DIGEST BUDGET (differential):");
 
@@ -96,6 +107,66 @@ check("empty/zero budget falls back to 8192", api.compactSummaryMaxTokens() === 
 api.setBudget("abc");   // non-numeric
 check("non-numeric budget falls back to 8192", api.compactSummaryMaxTokens() === 8192,
       String(api.compactSummaryMaxTokens()));
+
+// --- S4: bindNumGuard on #s-csbudget snaps out-of-range to DEF + shows the warn;
+//     a valid value is left verbatim and the warn stays hidden (CONTROL/DECOY single variable).
+const csInp = $("s-csbudget");
+const csWarn = $("s-csbudget-warn");
+check("S4.0 the field + warn elements ship in index.html", !!csInp && !!csWarn);
+if (csInp && csWarn) {
+  csWarn.hidden = true;
+  csInp.value = "99999";                                   // above MAX
+  csInp.dispatchEvent(new win.Event("blur"));
+  check("S4.1 over-range blur snaps back to 8192", csInp.value === String(api.DEF), "value=" + csInp.value);
+  check("S4.2 over-range blur shows the range warn", csWarn.hidden === false);
+
+  csWarn.hidden = true;
+  csInp.value = "7";                                       // below MIN
+  csInp.dispatchEvent(new win.Event("blur"));
+  check("S4.3 under-range blur snaps back to 8192", csInp.value === String(api.DEF), "value=" + csInp.value);
+  check("S4.4 under-range blur shows the warn", csWarn.hidden === false);
+
+  csWarn.hidden = true;
+  csInp.value = "4096";                                    // DECOY: a VALID value inside [MIN,MAX]
+  csInp.dispatchEvent(new win.Event("blur"));
+  check("S4.5 valid value is NOT rewritten (guard is load-bearing)", csInp.value === "4096", "value=" + csInp.value);
+  check("S4.6 valid value keeps the warn hidden", csWarn.hidden === true);
+}
+
+// --- S5: the live "≈ char count" hint follows typing (oninput -> outputs()).
+if (csInp) {
+  const oCs = $("o-csbudget");
+  check("S5.0 an #o-csbudget output element ships", !!oCs);
+  if (oCs) {
+    csInp.value = "4096";
+    csInp.dispatchEvent(new win.Event("input"));           // triggers oninput = outputs()
+    const txt = oCs.textContent;
+    // 4096 tok -> 4096*2 = 8192 chars approximation (1 token ~ 2 chars).
+    check("S5.1 valid 4096 shows its token value + doubled char hint",
+          txt.indexOf("4096") >= 0 && txt.indexOf("8192") >= 0 && txt.indexOf("\u5b57") >= 0,
+          "txt=" + JSON.stringify(txt));
+    csInp.value = "99999";                                 // out of range -> falls back to 8192 hint
+    csInp.dispatchEvent(new win.Event("input"));
+    const txt2 = oCs.textContent;
+    check("S5.2 out-of-range shows the 8192/16384-char fallback hint, not 99999",
+          txt2.indexOf("99999") < 0 && txt2.indexOf("8192") >= 0, "txt=" + JSON.stringify(txt2));
+  }
+}
+
+// --- S6: static wiring lock -- the field rides the double-layer default baseline (项3).
+// loadDrawer hydrates #s-csbudget; collectSettings writes compactSummaryBudget; and
+// s-setdefault snapshots the WHOLE settings object into sampling.default (a full JSON of
+// settings) -- so no per-field special case is needed; removing any link breaks the baseline.
+check("S6.1 loadDrawer hydrates #s-csbudget",
+      appCode.indexOf('$("s-csbudget").value') >= 0);
+check("S6.2 collectSettings writes compactSummaryBudget",
+      appCode.indexOf('compactSummaryBudget: (+$("s-csbudget").value') >= 0);
+check("S6.3 s-setdefault snapshots the whole settings into sampling.default (double-layer baseline)",
+      appCode.indexOf('store.set("sampling.default", JSON.parse(JSON.stringify(settings)))') >= 0);
+// DECOY proof the hydrate/collect are real wiring (not decorative): a field with NEITHER link
+// would never persist. We assert the hydrate substring exists (a renamed field -> red).
+check("S6.4 the factory default is 8192 in DEFAULTS",
+      appCode.indexOf("compactSummaryBudget: 8192") >= 0);
 
 console.log("\nCOMPACT-SUMMARY-BUDGET: " + (FAILURES.length ? "FAILURES: " + FAILURES.join(", ") : "ALL PASSED"));
 process.exit(FAILURES.length ? 1 : 0);
