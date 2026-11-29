@@ -62,6 +62,7 @@ code += `
   ctxRefSummaryText: (s) => ctxRefSummaryText(s),
   ctxRefForSession: (s) => ctxRefForSession(s),
   fillCtxRefSelect: () => fillCtxRefSelect(),
+  renderSessions: () => renderSessions(),
   syncCtxRefLabel: () => syncCtxRefLabel(),
   apiMessages: () => apiMessages(),
   CTX_REF_BUDGET: () => CTX_REF_BUDGET_CHARS,
@@ -223,6 +224,31 @@ console.log("\n=== T6: bindNumGuard on #s-ctxrefbudget snaps out-of-range on blu
     check("T6.5 valid value is NOT rewritten (guard is load-bearing)", inp.value === "10000", "value=" + inp.value);
     check("T6.6 valid value keeps the warn hidden", warn.hidden === true);
   }
+}
+
+console.log("\n=== T7: renderSessions() refreshes the #ctx-ref-select (delete-sync load-bearing) ===");
+{
+  // Root-cause fix: BOTH delete paths (deleteTask / batchDelete) refresh the sidebar via
+  // renderSessions(); the reference dropdown is a projection of that same session list, so
+  // renderSessions() must also re-run fillCtxRefSelect() -- otherwise a just-deleted sibling
+  // lingers as a stale option in the dropdown.
+  const active = {id: "act7", workspace: wsA, title: "ACTIVE7", messages: [], ctxRefId: ""};
+  const sib = {id: "sib7", workspace: wsA, title: "SIBLING7", messages: []};
+  api.setSessions([active, sib]);
+  api.setActiveId("act7");
+  api.setMessages(active.messages);
+  api.fillCtxRefSelect();
+  const sel = $("ctx-ref-select");
+  const before = [...sel.querySelectorAll("option")].map((o) => o.value);
+  check("T7.0 dropdown lists the sibling before the delete", before.includes("sib7"), JSON.stringify(before));
+  // simulate the delete: drop sib7 from the session list, then refresh via renderSessions()
+  api.setSessions([active]);
+  api.renderSessions();
+  const after = [...sel.querySelectorAll("option")].map((o) => o.value);
+  check("T7.1 after delete, renderSessions() drops the dead sibling (load-bearing)", !after.includes("sib7"), JSON.stringify(after));
+  check("T7.2 the empty (none) option survives the refresh", after.includes(""), JSON.stringify(after));
+  // differential: the option set must actually change after the refresh (else fix is cosmetic)
+  check("T7.3 differential: the refresh actually rewrote the option set", JSON.stringify(before) !== JSON.stringify(after), before + " vs " + after);
 }
 
 console.log("");

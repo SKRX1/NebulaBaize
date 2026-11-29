@@ -1514,6 +1514,7 @@ function renderSessions() {
   $("workspace-name").title = (s && s.workspace) || "";
   const on = list.querySelector(".st-session.on");
   if (on && on.scrollIntoView) { try { on.scrollIntoView({block: "nearest"}); } catch (e) { /* jsdom */ } }
+  fillCtxRefSelect();   // 删除/移动/新建会话后同步参考下拉：下拉是会话列表的投影，与会话列表同源刷新
 }
 function renderBatchBar() {
   const bar = $("batch-bar");
