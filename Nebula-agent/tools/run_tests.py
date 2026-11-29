@@ -352,6 +352,9 @@ SUITES = [
 
     "tests/test_gateway_http.py",
 
+    # 2026-11-29: upstream 10061/ConnectionRefusedError -> human-readable notice (engine not listening, not a crash); pure-carve helper, runs in quick.
+    "tests/test_upstream_conn_refused_text.py",
+
     # 2026-11-26: static lock -- the 8080 engine /web/ branch must answer 200 with ETag + Last-Modified
     # and honour If-None-Match / If-Modified-Since with 304, mirroring the 8099 gateway _serve_static
     # (commit 3699074) so a frontend edit needs no hard-refresh on either instance.

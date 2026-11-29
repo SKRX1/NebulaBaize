@@ -103,6 +103,33 @@ DEFAULT_NEGATIVE = "lowres, blurry, deformed, extra limbs, malformed hands, bad 
 # 轨迹走完。实测坐实（tools/_q_ab.py，真实 strength0.45+hires 链路）：lapvar 163.9→146.9，比
 # txt2img 基准(148.6)更平滑；与现状 Pearson 0.947（仅去高频、不改结构/人脸）。strength<=0 或
 # steps<2 返回 None 交引擎自选，保持旧行为。
+def _upstream_conn_refused_text(exc, raw):
+    """Map a connection-refused / port-not-listening failure to a human-readable upstream notice.
+    WinError 10061 (target machine actively refused) means the upstream inference engine's port has
+    NO listener yet (the instance is not started or is still loading), NOT that the engine crashed.
+    Surfacing the raw `upstream error: <urlopen error [WinError 10061]>` string reads as an engine
+    fault and misleads users, so rewrite it into plain wording while keeping the original in parens.
+    Returns the rewritten message, or None so the caller still emits `upstream error: <raw str>` for
+    every other exception kind."""
+    refused = False
+    if isinstance(exc, urllib.error.URLError):
+        rsn = getattr(exc, "reason", None)
+        if isinstance(rsn, ConnectionRefusedError):
+            refused = True
+        elif getattr(rsn, "errno", None) == 10061 or getattr(exc, "errno", None) == 10061:
+            refused = True
+    if not refused and (isinstance(exc, ConnectionRefusedError) or getattr(exc, "winerror", None) == 10061):
+        refused = True
+    if not refused:
+        t = str(exc)
+        if "10061" in t or "actively refused" in t.lower() or "ConnectionRefused" in t:
+            refused = True
+    if not refused:
+        return None
+    return ("upstream error: 上游推理引擎未就绪/正在启动（端口无监听，连接被拒绝），"
+            "请稍候重试，或确认上游模型实例已启动（原始: %s）" % (raw,))
+
+
 def i2i_sigmas(strength, steps):
     """flow-matching img2img/edit 的「σ 末端归 0」表；None = 不注入（保持引擎自选）。"""
     try:
@@ -4078,7 +4105,8 @@ class GatewayHandler(BaseHTTPRequestHandler):
                         messages = _degrade_image_blocks(messages)
                         vision_degraded = True
                         continue                 # [VISION-DEGRADE] re-send once, image blocks now text
-                    sse({"error": {"message": f"upstream error: {e}"}})
+                    _refused = _upstream_conn_refused_text(e, msg)
+                    sse({"error": {"message": _refused or f"upstream error: {e}"}})
                     break
 
                 if cancel.is_set():
