@@ -167,6 +167,26 @@ check("S6.3 s-setdefault snapshots the whole settings into sampling.default (dou
 // would never persist. We assert the hydrate substring exists (a renamed field -> red).
 check("S6.4 the factory default is 8192 in DEFAULTS",
       appCode.indexOf("compactSummaryBudget: 8192") >= 0);
+// --- S7: the 'approx char count' hint ratio is a single-source constant (item4, 2026-11 follow-up).
+//     The char-approximation multiplier was hard-coded as (csOk * 2) inside outputs(); it is now the
+//     named constant TOKEN_CHARS_PER_TOKEN (default 2, matching drawer.ctxrefbudget.tip 'roughly 2 chars per token').
+//     DECOY: a stale literal (csOk * 2) would mean the ratio is no longer single-source -- a future edit
+//     to the constant could silently diverge from the shown hint, so locking the constant is load-bearing.
+check("S7.1 outputs() derives the char hint from TOKEN_CHARS_PER_TOKEN, not a literal 2",
+      appCode.indexOf("(csOk * TOKEN_CHARS_PER_TOKEN)") >= 0
+      && appCode.indexOf("(csOk * 2)") < 0);
+check("S7.2 the ratio constant ships with the documented default 2",
+      appCode.indexOf("const TOKEN_CHARS_PER_TOKEN = 2;") >= 0);
+// behaviour differential: the live hint equals token * the constant (2) -- 4096 -> 8192 chars.
+if (csInp) {
+  const oCs7 = $("o-csbudget");
+  csInp.value = "4096";
+  csInp.dispatchEvent(new win.Event("input"));
+  const t7 = oCs7 ? oCs7.textContent : '';
+  check("S7.3 live hint = token value + token*2 char approximation (the ratio is wired)",
+        t7.indexOf("4096") >= 0 && t7.indexOf("8192") >= 0, "txt=" + JSON.stringify(t7));
+}
+
 
 console.log("\nCOMPACT-SUMMARY-BUDGET: " + (FAILURES.length ? "FAILURES: " + FAILURES.join(", ") : "ALL PASSED"));
 process.exit(FAILURES.length ? 1 : 0);

@@ -3828,7 +3828,10 @@ function _compactInjectTok() {
 // 仅在发压缩请求时被调用（settings 早已初始化），无 TDZ。
 const COMPACT_SUMMARY_BUDGET_DEF = 8192;   // 默认摘要 token 预算（非法值兜底）
 const COMPACT_SUMMARY_BUDGET_MIN = 1024;   // 可调下限（再低摘要太短丢细节）
-const COMPACT_SUMMARY_BUDGET_MAX = 16384;  // 可调上限（仍远小于 131072/262144 窗口）
+const COMPACT_SUMMARY_BUDGET_MAX = 16384;
+// ≈字数换算系数（可配点）：抽尉询的「≈N字」提示把 token 换算为字符数。默认 2（与 drawer.ctxrefbudget.tip「约每 2 字符≈ 1 token」口径一致）；
+// 将来要调系数或接到抽尉 UI 只改这一处即全局生效（单一来源）。
+const TOKEN_CHARS_PER_TOKEN = 2;  // 可调上限（仍远小于 131072/262144 窗口）
 function compactSummaryMaxTokens() {
   const v = +settings.compactSummaryBudget;
   return (Number.isFinite(v) && v >= COMPACT_SUMMARY_BUDGET_MIN && v <= COMPACT_SUMMARY_BUDGET_MAX) ? v : COMPACT_SUMMARY_BUDGET_DEF;
@@ -9930,7 +9933,7 @@ function outputs() {
   $("o-memreserve").textContent = (mrV >= 5 ? mrV : 25) + "%";
   $("o-pwarn").textContent = (+$("s-pwarn").value >= 1 ? +$("s-pwarn").value : 600) + " tok";
   var csv = +$("s-csbudget").value; var csOk = (csv >= COMPACT_SUMMARY_BUDGET_MIN && csv <= COMPACT_SUMMARY_BUDGET_MAX) ? csv : COMPACT_SUMMARY_BUDGET_DEF;
-  $("o-csbudget").textContent = csOk + " tok \u2248 " + (csOk * 2) + " \u5b57";  // 1 token \u2248 2 chars
+  $("o-csbudget").textContent = csOk + " tok \u2248 " + (csOk * TOKEN_CHARS_PER_TOKEN) + " \u5b57";  // 1 token \u2248 2 chars
   $("s-memreserve").disabled = mcV > 0;   // reserve only feeds the AUTO budget; a pinned chunk bypasses it   // pinned threshold = pure window rule, speed channel sleeps
   renderPersonaCount();
 }
