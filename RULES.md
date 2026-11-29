@@ -317,3 +317,4 @@ bundle 必须固化「最终权威 HEAD」：若 bundle 之后又产生了新 co
 共享 UI 组件每新增一个渲染分支（如 askConfirm 的 opts.checkbox），必须在同一次改动里补该分支的 DOM 渲染门禁锁（断言分支产出的文字/节点真的进了可见 DOM 树），不能只锁既有分支——否则旧测试全绿仍会放过"节点进了 DOM 却被 appendChild 移出可见子树"这类静默丢字 bug
 带文字标签的可交互控件（勾选框/单选框）必须 append 包装父元素（<label>）而非裸 input：appendChild 一个节点的子节点不会带上它的兄弟，文字 textNode 若只挂在未入树的 label 上即永不渲染；门禁须断言 label 节点 isConnected 且含预期文字文本
 参考会话下拉(#ctx-ref-select)是同工作区会话列表的投影，必须在 renderSessions() 末尾调 fillCtxRefSelect() 同源刷新；任何改变会话集合的路径(删除/移动/新建/归档)都调 renderSessions()，故并入此处即一次性根治"删后残留失效选项"，勿在 deleteTask/batchDelete 各删路径单独补刷新
+遇到 `upstream error: <urlopen error [WinError 10061] 由于目标计算机积极拒绝连接>` 一律先解读为"网关连上游推理引擎端口被拒=上游实例未起/正在重启加载"，不是 8080 引擎本身损坏也不是 8099 故障；回复时必须主动澄清这一点（点明它来自 http_server 网关转发段、10061=端口无监听），勿让用户误读成引擎报错
