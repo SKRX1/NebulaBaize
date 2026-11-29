@@ -72,6 +72,10 @@ def main():
     bat = rd(BAT)
     ps1 = rd(PS1)
     launcher = rd(LAUNCHER)
+    rsh      = rd(os.path.join(ROOT, "run_standalone.sh"))          # POSIX 重启循环
+    rpy      = rd(os.path.join(os.path.join(ROOT, "tools"), "open_when_up.py"))  # POSIX 弹页脚本
+    rlaunch  = rd(os.path.join(REPO, "星云白泽.sh"))                   # POSIX 冷启动入口
+
 
     # ── A. bat 守卫是磁盘哨兵，且不再是进程局部 GW_STARTED 判定 ───────────
     ck("A1 run_standalone.bat guard uses the disk sentinel (not exist .gw_opened.flag)",
@@ -103,6 +107,44 @@ def main():
     launcher_noclear = re.sub(r'(?im)^\s*del\s+".*' + re.escape(SENTINEL) + r'[^\n]*\n?', '', launcher)
     ck("D4 MUTATION: dropping the cold-boot del turns C1 RED",
        launcher_clears_flag(launcher) and not launcher_clears_flag(launcher_noclear))
+
+    # ── E. POSIX run_standalone.sh 守卫是磁盘哨兵，不再是 shell 局部 GW_STARTED ───
+    import re as _re
+    rsh_new = 'if [ ! -e "$ROOT/' + SENTINEL + '" ]; then'
+    rsh_old = r'if \[ "\$GW_STARTED" = "0" \]'
+    ck("E1 run_standalone.sh guard uses the disk sentinel (POSIX twin of A1)",
+       rsh_new in rsh)
+    ck("E2 run_standalone.sh has NO shell-local $GW_STARTED guard left (no regression)",
+       not _re.search(rsh_old, rsh), "saw local GW_STARTED guard = %s" % bool(_re.search(rsh_old, rsh)))
+
+    # ── F. open_when_up.py 写该 flag（否则 E1 守卫永不弹） ───────────────
+    ck("F1 open_when_up.py writes the sentinel after opening the page (POSIX twin of B1)",
+       (SENTINEL in rpy) and ("open(os.path.join" in rpy))
+
+    # ── G. 星云白泽.sh 冷启动删 flag，且 rm 必须在 AGENT_DIR 赋值之后（防误删根级） ──
+    rm_ok = bool(_re.search(r'(?im)^\s*rm\s+-f\s+".*' + _re.escape(SENTINEL), rlaunch))
+    idx_assign = rlaunch.find('AGENT_DIR="$(cd')
+    rm_lit = "rm -f \"$AGENT_DIR/" + SENTINEL
+    idx_rm = rlaunch.find(rm_lit)
+    ck("G1 星云白泽.sh cold-boot entry rm -f the sentinel (POSIX twin of C1)", rm_ok)
+    ck("G2 星云白泽.sh rm runs AFTER AGENT_DIR is set (load-bearing: a swap deletes the root flag)",
+       idx_assign >= 0 and idx_rm > idx_assign, "assign@%s rm@%s" % (idx_assign, idx_rm))
+
+    # ── H. POSIX 变异差分：改回旧形态必须翻红，证明 E/F/G load-bearing ─────
+    rsh_rev = rsh.replace(rsh_new, 'if [ "$GW_STARTED" = "0" ]; then', 1)
+    ck("H1 MUTATION: reverting the .sh guard to $GW_STARTED turns E1 RED",
+       (rsh_new in rsh) and (rsh_new not in rsh_rev))
+    ck("H2 MUTATION: that revert re-introduces the local-var guard and turns E2 RED",
+       (not _re.search(rsh_old, rsh)) and bool(_re.search(rsh_old, rsh_rev)))
+    rpy_noflag = rpy.replace(SENTINEL, "NOPE", 1)
+    ck("H3 MUTATION: stripping the flag write from open_when_up.py turns F1 RED",
+       (SENTINEL in rpy) and (SENTINEL not in rpy_noflag))
+    swapped = rlaunch.replace(rm_lit, "__RM__", 1)
+    swapped = swapped.replace('AGENT_DIR="$(cd', rm_lit, 1)
+    swapped = swapped.replace("__RM__", 'AGENT_DIR="$(cd', 1)
+    ck("H4 MUTATION: swapping rm before AGENT_DIR assignment turns G2 RED",
+       (idx_rm > idx_assign) and (swapped.find(rm_lit) < swapped.find('AGENT_DIR="$(cd')))
+
 
     print("\nGWTAB-GATE:", "ALL GREEN" if not FAILS else "RED: " + ", ".join(FAILS))
     sys.exit(0 if not FAILS else 1)

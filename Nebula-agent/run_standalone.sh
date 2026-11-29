@@ -45,7 +45,6 @@ STOP_FLAG="$ROOT/.gw_stop.flag"
 MAX_FAILS="${MAX_FAILS:-5}"
 DELAY="${DELAY:-3}"
 FAILS=0
-GW_STARTED=0
 
 echo "========================================"
 echo " Nebula Agent - Standalone"
@@ -72,9 +71,13 @@ while true; do
     # accepts (worst-case 12s backstop), replacing the old fixed `sleep 3`
     # which blind-waited 3s and could pop an empty page on a slow cold-start.
     # POSIX counterpart of run_standalone.bat's open_when_up.ps1.
-    if [ "$GW_STARTED" = "0" ]; then
+    # 2026-11-29: guard with a disk sentinel .gw_opened.flag (NOT the shell-local
+    # GW_STARTED, which resets when gw_watchdog re-spawns this whole cmd -> double tab,
+    # the POSIX twin of run_standalone.bat). open_when_up.py writes the flag after it
+    # opens the page; 星云白泽.sh clears it on cold boot so a user launch pops once and
+    # every later watchdog/crash relaunch pops zero.
+    if [ ! -e "$ROOT/.gw_opened.flag" ]; then
         ( "$PYTHON" "$ROOT/tools/open_when_up.py" "$PORT" >/dev/null 2>&1 ) &
-        GW_STARTED=1
     fi
 
     echo "[$(date '+%H:%M:%S')] 启动网关（失败计数 $FAILS/$MAX_FAILS）..."

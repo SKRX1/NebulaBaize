@@ -49,6 +49,17 @@ def main(argv):
             time.sleep(0.1)
     # best-effort: open the browser even on timeout (never block the launcher)
     open_browser(url)
+    # 2026-11-29: write a sentry flag next to Nebula-agent/ so run_standalone.sh knows
+    # "a page was already opened this cold-boot cycle" and will NOT pop again on any later
+    # watchdog/crash relaunch (the POSIX twin of open_when_up.ps1). The flag survives
+    # process re-spawns, unlike the old shell-local GW_STARTED.
+    try:
+        _root = os.path.dirname(os.path.abspath(__file__))
+        _root = os.path.dirname(_root)  # tools/ -> Nebula-agent/
+        with open(os.path.join(_root, ".gw_opened.flag"), "w", encoding="ascii") as fh:
+            fh.write(str(int(time.time())))
+    except Exception:
+        pass
     return 0
 
 

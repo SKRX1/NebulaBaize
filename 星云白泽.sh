@@ -10,6 +10,10 @@
 #  Works on Linux and macOS (Win11 uses 星云白泽.bat).
 # ============================================================
 AGENT_DIR="$(cd "$(dirname "$0")/Nebula-agent" && pwd)"
+# 2026-11-29 cold-boot clear of the browser sentry: a user double-click / launch wants a
+# page = pop once. Clearing .gw_opened.flag makes run_standalone.sh pop exactly once, and
+# later background self-heal / crash / restart stays silent (POSIX twin of 星云白泽.bat).
+rm -f "$AGENT_DIR/.gw_opened.flag" 2>/dev/null || true
 
 echo "==================================================="
 echo " Nebula Agent 一键启动（看门狗守护 8099）"
