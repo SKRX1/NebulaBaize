@@ -11803,9 +11803,9 @@ function askConfirm(message, opts) {
     head.appendChild(ttl);
     const desc = document.createElement("div");
     desc.textContent = message;
-    let box = null;
+    let box = null, lab = null;
     if (opts.checkbox) {
-      const lab = document.createElement("label");
+      lab = document.createElement("label");
       lab.className = "ask-confirm__check";
       box = document.createElement("input");
       box.type = "checkbox";
@@ -11826,7 +11826,7 @@ function askConfirm(message, opts) {
     ok.className = "st-btn st-btn--primary st-btn--sm";
     ok.textContent = opts.okText || t("common.ok");
     actions.append(spacer, cancel, ok);
-    card.append(head, desc); if (box) card.appendChild(box); card.append(actions);
+    card.append(head, desc); if (lab) card.appendChild(lab); card.append(actions);
     overlay.appendChild(card);
     document.body.appendChild(overlay);
     // emit() honors the checkbox contract: no checkbox -> resolve(bool), the
