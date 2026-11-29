@@ -13,7 +13,7 @@ cloning an old bundle can also restore them.
 ## Current rollback point (overview · this section is authoritative)
 
 > Current latest rollback point = `v-baseline-2026-11-29-d`
-> (commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`, fix for slow 8099 page open: run_standalone.bat gated the browser launch behind `ping -n 4` (a loopback ping measured to take 18.81s here) and now opens via a port-readiness probe tools\open_when_up.ps1 (a PowerShell TcpClient dialing %PORT%, opens the instant the port accepts, measured 0.08s end-to-end); this round also includes selfcheck probe timeout 0.5s -> 0.2s; the backend is measured NOT to be the bottleneck (cold-start bind 0.36s, first paint / all APIs in ms); this round pushed origin main to sync the remote at dddda7c, `-d` kept local-only per convention backed by the E/F dual-disk bundles.)
+> (commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`, fix for slow 8099 page open: run_standalone.bat gated the browser launch behind `ping -n 4` (a loopback ping measured to take 18.81s here) and now opens via a port-readiness probe tools\open_when_up.ps1 (a PowerShell TcpClient dialing %PORT%, opens the instant the port accepts, measured 0.08s end-to-end); this round also includes selfcheck probe timeout 0.5s -> 0.2s; the backend is measured NOT to be the bottleneck (cold-start bind 0.36s, first paint / all APIs in ms); this round pushed origin main to sync the remote at dddda7c, `-d` pushed to origin this round on the owner's go-ahead (peel-verified dddda7c) and backed by the E/F dual-disk bundles.)
 > The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-d) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
@@ -1087,7 +1087,7 @@ Verified: open_when_up.ps1 full run (incl powershell cold-start + port probe + o
 |---|---|---|
 | v-baseline-2026-11-29-d | `dddda7c6e52c3b8fdd1d87bd33379289642ced0a` | fix slow 8099 open: ping delay swapped for a port-readiness probe (measured 18.8s -> 0.08s) (quick suite ALL GREEN) |
 
-**Already on remote?**: local tag, per convention not pushed, pending decision (ls-remote is empty refs/tags/v-baseline-2026-11-29-d).
+**Already on remote?**: on remote (pushed to origin this round on the owner's go-ahead via a single-tag push; ls-remote refs/tags/v-baseline-2026-11-29-d^{} peels to dddda7c, annotated tag object 2eba962).
 
 ### Rebuild command (to restore named rollback point d)
 

@@ -10,7 +10,7 @@
 ## 当前回滚点（速览 · 以本节为准）
 
 > 当前最新回滚点 = `v-baseline-2026-11-29-d`
-> （commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`，修打开 8099 慢：run_standalone.bat 浏览器弹出延时由 ping -n 4（实测回环 ping 18.81s）换端口就绪探针 tools\open_when_up.ps1（TcpClient 连 %PORT%，端口一 accept 即弹，实测整链路 0.08s）；并含 selfcheck 探活 0.5s→0.2s；后端实测非瓶颈（冷启动 bind 0.36s、首屏/API 全 ms 级）；本轮 push main 同步远端至 dddda7c，`-d` 按惯例仅本地保留由 E/F 双盘 bundle 兜底。）
+> （commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`，修打开 8099 慢：run_standalone.bat 浏览器弹出延时由 ping -n 4（实测回环 ping 18.81s）换端口就绪探针 tools\open_when_up.ps1（TcpClient 连 %PORT%，端口一 accept 即弹，实测整链路 0.08s）；并含 selfcheck 探活 0.5s→0.2s；后端实测非瓶颈（冷启动 bind 0.36s、首屏/API 全 ms 级）；本轮 push main 同步远端至 dddda7c，`-d` 本轮经主人授权单推 origin 上远端（peel 坐实 dddda7c）并由 E/F 双盘 bundle 兜底。）
 > 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-d）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
@@ -1287,7 +1287,7 @@ git tag -a v-baseline-2026-11-29-c 6cc48caea59e38226686b0feaf3c031ef0a5dad3 -F <
 |---|---|---|
 | v-baseline-2026-11-29-d | `dddda7c6e52c3b8fdd1d87bd33379289642ced0a` | 修打开 8099 慢：ping 延时换端口就绪探针（实测 18.8s→0.08s）（quick 全套 ALL GREEN） |
 
-**是否已在远端**：本地 tag、按惯例未推、留待拍板（ls-remote 为空 refs/tags/v-baseline-2026-11-29-d）。
+**是否已在远端**：已在远端（本轮主人授权对 origin 单推该 tag；ls-remote refs/tags/v-baseline-2026-11-29-d^{} peel = dddda7c，annotated tag 对象 2eba962）。
 
 ### 重建命令（如需恢复命名回滚点 d）
 
