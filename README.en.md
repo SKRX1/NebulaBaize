@@ -169,6 +169,10 @@ git -C restore_dir checkout v-baseline-2026-11-21-j
 git -C restore_dir rev-parse HEAD   :: should print 48c7338935399a3bd4d7eef13a2524706d45802b
 ```
 
+## Preserving Strata performance tuning across engine upgrades
+
+This repo does not bundle the Strata engine. If you configure **conversation-cache tuning** for Strata (e.g. `--conversation-cache-slots 20 --conversation-cache-mib 32768`), those flags get dropped by the fresh out-of-box config that a new version's setup writes on upgrade (unzipping a folder like `Strata-0.2.15`). Put them in the engine config's `user_args` field and they survive upgrades (that field is outside setup's rewrite keys and is authoritatively merged on every launch); mirror them into `args` too so the new engine picks them up on its next start.
+
 ---
 
 *Original application layer © 2026 时空象容 · AGPL-3.0 (dual-licensed). Powered by Strata.*

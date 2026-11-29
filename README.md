@@ -149,6 +149,10 @@ git -C restore_dir checkout v-baseline-2026-11-21-j
 git -C restore_dir rev-parse HEAD   :: 应得 48c7338935399a3bd4d7eef13a2524706d45802b
 ```
 
+## Strata 引擎升级后的性能调优保留
+
+本仓库不自带 Strata 引擎。若你给 Strata 配了**会话缓存调优**（如 `--conversation-cache-slots 20 --conversation-cache-mib 32768`），升级 Strata（解压一个类似 `Strata-0.2.15` 的新版文件夹）时，这些 flag 会被新版 setup 生成的出厂 config 丢掉。把它们写进引擎 config 的 `user_args` 字段即可跨升级保留（该字段不在 setup 的重写键内、每次启动都被权威合并）；在 `args` 里也补一份，可让新版引擎下次启动立即生效。
+
 ---
 
 *原创应用层 © 2026 时空象容 · AGPL-3.0（双许可）。Powered by Strata。*
