@@ -1753,3 +1753,7 @@ audio.md-media { height: 38px; }
 .st-btn--link { background: transparent; border: 0; padding: 2px 4px; color: var(--st-accent);
                font: inherit; font-size: var(--st-fs-xs); cursor: pointer; text-decoration: underline; }
 .st-btn--link:hover { color: var(--st-accent-hover, var(--st-accent)); }
+.st-url { color: var(--st-info-text, var(--st-accent)); cursor: pointer; text-decoration: underline;
+          word-break: break-all; }
+.st-url:hover { color: var(--st-focus, var(--st-info-text, var(--st-accent))); }
+a.st-url[contenteditable="false"] { display: inline; padding: 0 1px; border-radius: 3px; }

@@ -46,7 +46,7 @@ win.fetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
 
 win.eval(fs.readFileSync(path.join(WEB, "i18n.js"), "utf8"));
 const appCode = fs.readFileSync(path.join(WEB, "app.js"), "utf8") + `
-;window.__api = { ceText, ceSetText, isCE, insertPlaceholder, removePlaceholder, attachNextPid, sparkHtmlToText, pasteLinkOnlyIfNeeded };`;
+;window.__api = { ceText, ceSetText, isCE, insertPlaceholder, removePlaceholder, attachNextPid, sparkHtmlToText, pasteLinkOnlyIfNeeded, linkifyUrls };`;
 win.eval(appCode);
 const api = win.__api;
 
@@ -186,8 +186,9 @@ check("N5 in-page #fragment anchor gets NO URL appended (negative control)", (()
 check("P10 sparkHtmlToText keeps the URL of a pasted <a href> (spark push bug; RED pre-fix)", (() => {
   const html = '<div>please read: <a href="https://github.com/Niko1221/Strata/releases/tag/v0.2.17">Release Strata 0.2.17 \u00b7 Niko1221/Strata</a> thanks</div>';
   const out = api.sparkHtmlToText(html);
+  // 2026-12: unified with ceTextFromDom -- spark push now drops the title, keeps ONLY the URL.
   return out.includes("https://github.com/Niko1221/Strata/releases/tag/v0.2.17")
-      && out.includes("Release Strata 0.2.17");
+      && !out.includes("Release Strata");
 })());
 
 check("N6 sparkHtmlToText does NOT duplicate a bare-URL anchor (negative: href == text)", (() => {
@@ -225,6 +226,24 @@ check("N9 a link wrapped in other prose is NOT hijacked (false; native paste han
   const h = '<div>please read <a href="https://example.org/x">my article</a> thanks</div>';
   const handled = api.pasteLinkOnlyIfNeeded(fakePasteEvent(h), inp);
   return handled === false && api.ceText(inp) === "";
+})());
+// ---- linkifyUrls (2026-12): bare URLs in displayed text become clickable colored links.
+//      P12 asserts a lone URL -> <a class="st-url" target=_blank>; prose punctuation stays
+//      OUTSIDE the link; N10 is the XSS guard (raw <script> is escaped, no live tag).
+check("P12 linkifyUrls wraps a bare URL in a clickable new-tab colored link", (() => {
+  const h = api.linkifyUrls("see https://example.org/a for details");
+  return h.includes('<a class="st-url"') && h.includes('href="https://example.org/a"')
+      && h.includes('target="_blank"') && h.includes('rel="noopener noreferrer"')
+      && h.includes(">https://example.org/a</a>") && h.includes("for details");
+})());
+check("P13 trailing punctuation stays OUTSIDE the link (reads correctly)", (() => {
+  const h = api.linkifyUrls("visit https://example.org/a.");
+  // the final "." must land AFTER </a>, and the href must NOT carry the period.
+  return h.includes('<a class="st-url" href="https://example.org/a" ') && h.endsWith("</a>.");
+})());
+check("N10 linkifyUrls escapes raw HTML (XSS guard: a raw <script> stays text, no live tag)", (() => {
+  const h = api.linkifyUrls('<script>alert(1)</script> https://x.org/p');
+  return !h.includes("<script>alert(1)</script>") && h.includes("&lt;script&gt;") && h.includes('<a class="st-url"');
 })());
 console.log("\nCE-TEXT-EXTRACT: " + (FAILURES.length ? "RED — " + FAILURES.join("; ") : "ALL GREEN"));
 process.exit(FAILURES.length ? 1 : 0);

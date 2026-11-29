@@ -2426,7 +2426,9 @@ function msgEl(m, i) {
         _prevSeg = sg;
       }
     } else {
-      b.textContent = m.text;
+      // 2026-12: render bare URLs as clickable colored links (new tab). linkifyUrls escapes
+      // internally, so passing raw m.text is XSS-safe (only its own <a> hits innerHTML).
+      b.innerHTML = linkifyUrls(m.text);
     }
     el.appendChild(b);
     const meta = document.createElement("div");
@@ -6473,7 +6475,9 @@ function sparkHtmlToText(html) {
     const href = n.getAttribute("href") || "";
     const inner = (n.textContent || "").trim();
     const external = /^(https?:|mailto:)/i.test(href);
-    const flat = (external && href !== inner) ? (inner ? inner + " (" + href + ")" : href) : (inner || href);
+    // 2026-12: unified with ceTextFromDom -- an external anchor collapses to JUST the
+    // href (title dropped); a non-external href (#frag / relative) keeps its text.
+    const flat = external ? href : (inner || href);
     n.replaceWith(document.createTextNode(flat));
   });
   d.querySelectorAll("div,p,li").forEach((b) => b.appendChild(document.createTextNode("\n")));
@@ -6664,7 +6668,7 @@ function renderSparkMemory() {
     const m = mem.find((x) => x.id === el.dataset.id);
     if (!m) continue;
     const txtEl = el.querySelector(".spark-item__text");
-    if (m.html) txtEl.innerHTML = m.html; else txtEl.textContent = m.text;
+    if (m.html) txtEl.innerHTML = m.html; else txtEl.innerHTML = linkifyUrls(m.text);   // 2026-12: bare URLs -> clickable colored links
   }
   if (window.i18n) window.i18n.applyI18n(list);
 }
@@ -6948,6 +6952,23 @@ function reorderSpark(dragId, dropId) {
   renderSpark();
 }
 
+// linkifyUrls (2026-12): take RAW display text, escape it ONCE, then wrap bare http(s)/mailto URLs in
+// a clickable colored <a class="st-url"> that opens in a NEW tab. Escaping inside the helper (not on
+// the caller) means the only markup reaching innerHTML is our own <a> -- XSS-safe, no double-escaping.
+// Trailing sentence punctuation (.,;:!?) and a closing )/]/} are kept OUTSIDE the link so prose reads
+// right; newlines become <br> to preserve the line breaks the old textContent= path kept.
+function linkifyUrls(raw) {
+  if (!raw) return "";
+  const esc2 = String(raw).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const urlRe = /(?:https?:\/\/|mailto:)[^\s<>"')\]]+/gi;
+  const html = esc2.replace(urlRe, (u) => {
+    let tail = "";
+    const m = u.match(/[.,;:!?)\]}\"]+$/);            // trailing punctuation that is likely NOT part of the URL
+    if (m) { tail = m[0]; u = u.slice(0, u.length - tail.length); }
+    return '<a class="st-url" href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>' + tail;
+  });
+  return html.replace(/\n/g, "<br>");
+}
 // Paste-a-single-link layer (2026-12): returns true if it handled the event by inserting ONLY the
 // link's href as plain text. Guards: not an image paste, clipboard HTML holds EXACTLY one anchor whose
 // href is external (http/mailto), and removing that anchor leaves no other visible text (so a link
@@ -6973,12 +6994,21 @@ function pasteLinkOnlyIfNeeded(e, editable) {
   const c = box.cloneNode(true); const ca = c.querySelector("a"); if (ca) ca.remove();
   if ((c.textContent || "").trim() !== "") return false;   // a link wrapped in other text -> let native handle
   e.preventDefault();
-  if (document.queryCommandSupported && document.queryCommandSupported("insertText")) {
-    document.execCommand("insertText", false, href);
+  // 2026-12: insert an ATOMIC colored link (contenteditable=false) so the pasted URL shows colored,
+  // is clickable in a new tab, and is bulk-deletable as one chip -- in a real browser via execCommand
+  // insertHTML, under jsdom via DOM append. ceTextFromDom's A branch still emits just the href, so the
+  // SENT text and the bubble stay plain-URL (linkified again at render time); only the editor shows the chip.
+  const linkHtml = '<a class="st-url" contenteditable="false" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(href) + '</a>';
+  if (document.queryCommandSupported && document.queryCommandSupported("insertHTML")) {
+    document.execCommand("insertHTML", false, linkHtml);
   } else {
-    editable.appendChild(document.createTextNode(href));
-    autosize(editable);
+    const a = document.createElement("a");
+    a.className = "st-url"; a.setAttribute("contenteditable", "false");
+    a.setAttribute("href", href); a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer");
+    a.textContent = href;
+    editable.appendChild(a);
   }
+  autosize(editable);
   return true;
 }
 // contenteditable paste: image bytes -> upload to server -> insert <img> at caret; offline
@@ -10256,6 +10286,9 @@ function openAddModalForEdit(ts){
 
 async function _bugboxPasteImg(e){
   const cd=e.clipboardData||window.clipboardData; if(!cd) return;
+  // 2026-12: a pasted web link must collapse to just its URL here too (image paste still
+  // wins inside the helper). Same layer the composer/edit boxes already use.
+  if (pasteLinkOnlyIfNeeded(e, $("bugbox-am-desc"))) return;
   let files=[...(cd.files||[])].filter(f=>f&&f.type&&f.type.startsWith("image/"));
   if(!files.length&&typeof cd.items==="object") files=[...cd.items].filter(it=>it&&it.kind==="file"&&it.type&&it.type.startsWith("image/")).map(it=>(typeof it.getAsFile==="function"?it.getAsFile():null)).filter(Boolean);
   if(!files.length) return; e.preventDefault();
