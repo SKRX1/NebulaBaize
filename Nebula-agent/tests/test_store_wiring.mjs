@@ -66,7 +66,7 @@ lock("S7-beforeunload-keepalive", /window\.addEventListener\("beforeunload"/.tes
 lock("S8-flush-sessions-truncated", /if \(Array\.isArray\(batch\.sessions\)\) batch\.sessions = _truncateSessionsForStore/.test(fe));
 lock("S9-be-api-store-route", be.includes('"/api/store"') && be.includes("self._api_store(method)"));
 lock("S10-be-api-store-def", /def _api_store\(self, method/.test(be));
-lock("S11-be-ui-state-path", be.includes('os.environ.get("STRATA_UI_STATE"') && be.includes('os.path.join(ROOT, "data", "ui_state.json")'));
+lock("S11-be-ui-state-path", be.includes('os.environ.get("STRATA_UI_STATE"') && be.includes('os.path.join(ROOT, "data")'));   // 三级解析后默认落 ROOT/data 仍成立（UI_STATE_DIR 默认）
 lock("S12-be-null-delete", be.includes("doc.pop(k, None)"));
 lock("S13-be-write-lock", be.includes("_UI_STATE_LOCK = threading.Lock()") && be.includes("with _UI_STATE_LOCK:"));
 lock("S14-be-atomic-replace", be.includes("os.replace(tmp, path)"));
