@@ -12,9 +12,9 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-29-e`
+> Current latest rollback point = `v-baseline-2026-11-29-f`
 > (commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`, fix for slow 8099 page open: run_standalone.bat gated the browser launch behind `ping -n 4` (a loopback ping measured to take 18.81s here) and now opens via a port-readiness probe tools\open_when_up.ps1 (a PowerShell TcpClient dialing %PORT%, opens the instant the port accepts, measured 0.08s end-to-end); this round also includes selfcheck probe timeout 0.5s -> 0.2s; the backend is measured NOT to be the bottleneck (cold-start bind 0.36s, first paint / all APIs in ms); this round pushed origin main to sync the remote at dddda7c, `-d` pushed to origin this round on the owner's go-ahead (peel-verified dddda7c) and backed by the E/F dual-disk bundles.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-d) section wins.
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-f) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1150,4 +1150,20 @@ This round cuts named rollback point `v-baseline-2026-11-29-e` (**the current la
 
 ```bat
 git tag -a v-baseline-2026-11-29-e 952c871e6bf15a994a822fe8e65fdad860dc2c82 -F <msg-file>
+```
+
+## 2026-11-29 series (cont.): current latest rollback point upgraded to f (kept)
+
+This round cuts named rollback point `v-baseline-2026-11-29-f` (**the current latest rollback point**) at commit `13de01d554a93a608b162e870012fe548353264f`, locking in "align the chunked-compaction test assertion to app.js plan-A factory summary budget 8192 (the two adaptive max_tokens upper bounds in `test_chunked_compact.mjs` go `<=4096` -> `<=16384`, accommodating the `compactChunkMaxTokens` factory default `COMPACT_SUMMARY_BUDGET_DEF=8192`; the test flips FAIL -> PASS under `--full`), and add the cross-workspace unified entry `tools/_dual_backup.py` thin forwarder (forwards argv + exit code verbatim to the git-tracked `backup-bundle.py`, without touching the body) + its forward-contract test `tests/test_dual_backup_forward.py` (locks argv verbatim / child exit-code verbatim / missing-target returns 2, with a decoy differential proving the rc-propagation line is load-bearing), registered in the `run_tests.py` QUICK backup cluster"
+
+This round pushed `origin/main` fast-forward to `13de01d` (a pre-push fetch proved behind=0, a clean fast-forward; a refetch confirmed `0 0` fully in sync, only main advanced on the remote). It is 3 commits ahead of `-e` (952c871): `8992c39` (docs register -e), `2af9338` (fix compact assertion), `13de01d` (test _dual_backup forward contract + registration). This round re-ran the E/F dual-disk bundle via `_dual_backup.py --keep 14`; list-heads confirms the newest bundle contains main=13de01d + tag `-f`.
+
+| v-baseline-2026-11-29-f | `13de01d554a93a608b162e870012fe548353264f` | align chunked-compaction test assertion to app.js plan-A budget 8192 (FAIL->PASS) + _dual_backup.py cross-workspace forwarder + forward-contract test registered in run_tests |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-29-f); only origin/main is synced to 13de01d.
+
+### Rebuild command (to restore the current rollback point f exactly)
+
+```bat
+git tag -a v-baseline-2026-11-29-f 13de01d554a93a608b162e870012fe548353264f -F <msg-file>
 ```

@@ -9,9 +9,9 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-29-e`
+> 当前最新回滚点 = `v-baseline-2026-11-29-f`
 > （commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`，修打开 8099 慢：run_standalone.bat 浏览器弹出延时由 ping -n 4（实测回环 ping 18.81s）换端口就绪探针 tools\open_when_up.ps1（TcpClient 连 %PORT%，端口一 accept 即弹，实测整链路 0.08s）；并含 selfcheck 探活 0.5s→0.2s；后端实测非瓶颈（冷启动 bind 0.36s、首屏/API 全 ms 级）；本轮 push main 同步远端至 dddda7c，`-d` 本轮经主人授权单推 origin 上远端（peel 坐实 dddda7c）并由 E/F 双盘 bundle 兜底。）
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-e）为准。
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-f）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1350,4 +1350,20 @@ git tag -a v-baseline-2026-11-29-d dddda7c6e52c3b8fdd1d87bd33379289642ced0a -F <
 
 ```bat
 git tag -a v-baseline-2026-11-29-e 952c871e6bf15a994a822fe8e65fdad860dc2c82 -F <msg-file>
+```
+
+## 2026-11-29 系列（继）：当前最新回滚点升级为 f（保留）
+
+本轮在 commit `13de01d554a93a608b162e870012fe548353264f` 打命名回滚点 `v-baseline-2026-11-29-f`（**当前最新回滚点**），锁定「分段压缩测试断言对齐 app.js 方案A 出厂摘要预算 8192（`test_chunked_compact.mjs` 两处 adaptive max_tokens 上限 `<=4096`→`<=16384`，容纳 `compactChunkMaxTokens` 出厂默认 `COMPACT_SUMMARY_BUDGET_DEF=8192`，`--full` 该测试 FAIL 转 PASS），并新增跨工作区统一入口 `tools/_dual_backup.py` 薄封装（透明转发 argv+退出码到 git 跟踪的 `backup-bundle.py`，不改本体）+ 其转发契约测试 `tests/test_dual_backup_forward.py`（锁 argv 逐字透传 / 子进程退出码逐字透传 / 缺目标返 2，附 decoy 差分证退出码透传行 load-bearing）并登记 `run_tests.py` QUICK backup 簇」
+
+本轮 push `origin/main` 快进同步至 `13de01d`（push 前 fetch 坐实 behind=0，纯快进；refetch 坐实 `0 0` 完全一致，远端仅前进 main）。较 `-e`（952c871）领先 3 个 commit：`8992c39`（docs 补登 -e）、`2af9338`（fix compact 断言对齐）、`13de01d`（test _dual_backup 转发契约测试+登记）。本轮经 `_dual_backup.py --keep 14` 重做 E/F 双盘 bundle，list-heads 坐实最新 bundle 含 main=13de01d + tag `-f`。
+
+| v-baseline-2026-11-29-f | `13de01d554a93a608b162e870012fe548353264f` | 分段压缩测试断言对齐 app.js 方案A 预算 8192（FAIL转PASS）+ _dual_backup.py 跨工作区薄封装 + 转发契约测试登记 run_tests |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-29-f）；远端仅 origin/main 已同步至 13de01d。
+
+### 重建命令（如需精确恢复当前回滚点 f）
+
+```bat
+git tag -a v-baseline-2026-11-29-f 13de01d554a93a608b162e870012fe548353264f -F <msg-file>
 ```
