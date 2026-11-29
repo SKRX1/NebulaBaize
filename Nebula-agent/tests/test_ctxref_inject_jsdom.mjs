@@ -1,0 +1,191 @@
+/* Regression gate for 方案A: read-only cross-task context injection (same-workspace selected session).
+ *
+ * The composer carries a #ctx-ref-select that lists ONLY the OTHER sessions in the SAME workspace;
+ * picking one stores its id on activeSession().ctxRefId, and apiMessages() then injects ONE extra
+ * role:"system" block (a truncated history digest of the referenced session) on the way upstream --
+ * WITHOUT writing back to or re-rendering the referenced session ("read-only").
+ *
+ *   T1  ctxRefSummaryText: digests user/assistant text, skips tool rows, truncates to budget
+ *   T2  ctxRefForSession: same-workspace -> digest; cross-workspace / self / stale id -> ""
+ *   T3  apiMessages injects the digest ONLY when ctxRefId is set (load-bearing differential)
+ *   T4  fillCtxRefSelect lists only same-workspace others; stale cross-workspace ref is cleared
+ *   T5  the select change handler writes ctxRefId, persists to the store, and updates the label
+ *
+ * Run: node tests/test_ctxref_inject_jsdom.mjs
+ */
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import { createRequire } from "module";
+
+const require = createRequire("E:/Nebula/NebulaBaize/");
+const { JSDOM } = require("jsdom");
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const WEB = path.join(path.resolve(HERE, ".."), "serve", "web");
+
+const FAILURES = [];
+const check = (label, cond, extra = "") => {
+  console.log("  " + (cond ? "OK   " : "FAIL ") + label + (extra ? "  " + extra : ""));
+  if (!cond) FAILURES.push(label);
+};
+
+const dom = new JSDOM(fs.readFileSync(path.join(WEB, "index.html"), "utf8"),
+                      {url: "http://127.0.0.1/ctxref-test", runScripts: "outside-only"});
+const win = dom.window, doc = win.document;
+win.TextDecoder = TextDecoder;
+win.TextEncoder = TextEncoder;
+win.AbortController = AbortController;
+win.matchMedia = () => ({matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent() { return false; }});
+if (typeof win.requestAnimationFrame !== "function") win.requestAnimationFrame = (cb) => setTimeout(() => cb(win.performance.now()), 0);
+if (!doc.getElementById("toasts")) { const d = doc.createElement("div"); d.id = "toasts"; doc.body.appendChild(d); }
+win.confirm = () => true;
+win.localStorage.setItem("strata.lang", "en");
+
+win.fetch = async () => ({ok: true, status: 200, json: async () => ({})});
+
+win.eval(fs.readFileSync(path.join(WEB, "i18n.js"), "utf8"));
+// taskOrder lives in app_utils.js ("use strict" classic script); strip strict so its top-level
+// function declarations land on window for fillCtxRefSelect to call.
+let utils = fs.readFileSync(path.join(WEB, "app_utils.js"), "utf8").replace(/"use strict";?/, "");
+win.eval(utils);
+
+let code = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
+code += `
+;window.__api = {
+  getSessions: () => sessions,
+  setSessions: (v) => { sessions = v; },
+  getActiveId: () => activeId,
+  setActiveId: (v) => { activeId = v; },
+  setMessages: (v) => { messages = v; },
+  activeSession: () => activeSession(),
+  ctxRefSummaryText: (s) => ctxRefSummaryText(s),
+  ctxRefForSession: (s) => ctxRefForSession(s),
+  fillCtxRefSelect: () => fillCtxRefSelect(),
+  syncCtxRefLabel: () => syncCtxRefLabel(),
+  apiMessages: () => apiMessages(),
+  CTX_REF_BUDGET: () => CTX_REF_BUDGET_CHARS,
+};`;
+win.eval(code);
+const api = win.__api;
+const $ = (id) => doc.getElementById(id);
+
+// ---- fixture: one ACTIVE session in wsA, one referenceable sibling in wsA, one cross-ws decoy ----
+const wsA = "E:/proj/alpha";
+const wsB = "E:/proj/beta";
+function mkMsg(role, text) { return {role, text}; }
+
+console.log("\n=== T1: ctxRefSummaryText digests user/assistant, skips tool rows, truncates ===");
+{
+  const ref = {id: "R", workspace: wsA, title: "ref", messages: [
+    mkMsg("user", "first question"),
+    {role: "assistant", text: "an answer", tools: [{name: "x", round: 1, result: "y"}]},
+    mkMsg("tool", "ignored"),                 // role=tool -> skipped
+    mkMsg("user", "follow-up"),
+  ]};
+  const sum = api.ctxRefSummaryText(ref);
+  check("includes user + assistant text", sum.includes("first question") && sum.includes("an answer") && sum.includes("follow-up"), JSON.stringify(sum.slice(0, 60)));
+  check("skips tool-role rows", !sum.includes("ignored"), JSON.stringify(sum));
+  check("orders chronologically (earliest first)", sum.indexOf("first question") < sum.indexOf("follow-up"));
+  // budget: one huge user message must be truncated to the cap + ellipsis
+  const big = "字".repeat(api.CTX_REF_BUDGET() + 500);
+  const sum2 = api.ctxRefSummaryText({messages: [mkMsg("user", big)]});
+  check("truncates a giant message to the char budget", sum2.length <= api.CTX_REF_BUDGET() + 8 && sum2.includes("\u2026"), "len=" + sum2.length);
+}
+
+console.log("\n=== T2: ctxRefForSession gates by workspace / self / stale id ===");
+{
+  const refA = {id: "refA", workspace: wsA, title: "A-ref", messages: [mkMsg("user", "hello from A")]};
+  const refB = {id: "refB", workspace: wsB, title: "B-ref", messages: [mkMsg("user", "hello from B")]};
+  api.setSessions([{id: "cur", workspace: wsA, title: "cur", messages: [mkMsg("user", "cur turn")], ctxRefId: "refA"}, refA, refB]);
+  // same-workspace
+  const cur = api.getSessions().find((s) => s.id === "cur");
+  const ok = api.ctxRefForSession(cur);
+  check("same-workspace ref yields a labeled digest", ok.includes("hello from A") && ok.includes("A-ref") && /system|\u53ea\u8bfb/.test(ok), JSON.stringify(ok.slice(0, 40)));
+  // cross-workspace
+  const cross = {id: "cur2", workspace: wsA, title: "c2", messages: [], ctxRefId: "refB"};
+  check("cross-workspace ref returns \"\" (load-bearing)", api.ctxRefForSession(cross) === "", JSON.stringify(api.ctxRefForSession(cross)));
+  // self
+  const self = {id: "refA", workspace: wsA, title: "A-ref", messages: [], ctxRefId: "refA"};
+  check("self-reference returns \"\"", api.ctxRefForSession(self) === "");
+  // stale id
+  const stale = {id: "cur3", workspace: wsA, title: "c3", messages: [], ctxRefId: "does-not-exist"};
+  check("stale id returns \"\"", api.ctxRefForSession(stale) === "");
+  // empty
+  const none = {id: "cur4", workspace: wsA, title: "c4", messages: [], ctxRefId: ""};
+  check("empty ctxRefId returns \"\"", api.ctxRefForSession(none) === "");
+}
+
+console.log("\n=== T3: apiMessages injects the digest ONLY when ctxRefId is set (load-bearing differential) ===");
+{
+  const refA = {id: "refA", workspace: wsA, title: "A-ref", messages: [mkMsg("user", "UNIQUE_REF_MARKER_from_A")]};
+  const active = {id: "act", workspace: wsA, title: "active", messages: [mkMsg("user", "my own turn")]};
+  api.setSessions([active, refA]);
+  api.setActiveId("act");
+  api.setMessages(active.messages);
+  // baseline: no ctxRefId -> the marker is absent from the wire
+  active.ctxRefId = "";
+  let msgs = api.apiMessages();
+  check("no ctxRefId -> no injected digest (control)", !JSON.stringify(msgs).includes("UNIQUE_REF_MARKER_from_A"));
+  // arm reference -> marker appears as an extra system block
+  active.ctxRefId = "refA";
+  let msgs2 = api.apiMessages();
+  const injected = msgs2.filter((m) => m.role === "system" && String(m.content).includes("UNIQUE_REF_MARKER_from_A"));
+  check("ctxRefId set -> digest IS injected as a system block (treatment, load-bearing)", injected.length === 1, "count=" + injected.length);
+  check("the injected block is labelled read-only", injected.length === 1 && String(injected[0].content).includes("\u53ea\u8bfb"), JSON.stringify((injected[0]||{}).content||"").slice(0,60));
+  // read-only proof: the referenced session's OWN messages array is untouched by the call
+  check("read-only: referenced session messages NOT mutated", refA.messages.length === 1 && refA.messages[0].role === "user");
+  // count differential: exactly one more system than control
+  const ctrlSys = msgs.filter((m) => m.role === "system").length;
+  const treatSys = msgs2.filter((m) => m.role === "system").length;
+  check("treatment has exactly one more system than control (differential is load-bearing)", treatSys === ctrlSys + 1, `${treatSys} vs ${ctrlSys}`);
+}
+
+console.log("\n=== T4: fillCtxRefSelect lists only same-workspace others; stale ref cleared ===");
+{
+  const active = {id: "act", workspace: wsA, title: "ACTIVE", messages: [], ctxRefId: "refB"};   // stale cross-ws
+  const sib = {id: "sib", workspace: wsA, title: "SIBLING", messages: []};
+  const refB = {id: "refB", workspace: wsB, title: "CROSSWS", messages: []};
+  api.setSessions([active, sib, refB]);
+  api.setActiveId("act");
+  api.setMessages(active.messages);
+  api.fillCtxRefSelect();
+  const sel = $("ctx-ref-select");
+  check("select exists and is enabled", !!sel && sel.disabled === false);
+  const opts = [...sel.querySelectorAll("option")].map((o) => o.value);
+  check("lists the empty option + the same-workspace sibling, NOT self, NOT cross-ws",
+        JSON.stringify(opts) === JSON.stringify(["", "sib"]), JSON.stringify(opts));
+  check("stale cross-workspace ctxRefId was cleared to \"\"", active.ctxRefId === "", JSON.stringify(active.ctxRefId));
+}
+
+console.log("\n=== T5: change handler writes ctxRefId, persists, and updates the label ===");
+{
+  const active = {id: "act", workspace: wsA, title: "ACTIVE", messages: [mkMsg("user","t")], ctxRefId: ""};
+  const sib = {id: "sib", workspace: wsA, title: "SIBLING", messages: [mkMsg("user","s")]};
+  api.setSessions([active, sib]);
+  api.setActiveId("act");
+  api.setMessages(active.messages);
+  api.fillCtxRefSelect();
+  const sel = $("ctx-ref-select");
+  sel.value = "sib";
+  sel.dispatchEvent(new win.Event("change", {bubbles: true}));
+  check("change writes the picked id onto the active session", active.ctxRefId === "sib", JSON.stringify(active.ctxRefId));
+  const persisted = JSON.parse(win.localStorage.getItem("strata.sessions") || "[]");
+  check("and persists to the sessions store", Array.isArray(persisted) && persisted.some((s) => s.id === "act" && s.ctxRefId === "sib"),
+        JSON.stringify(persisted.map((s) => [s.id, s.ctxRefId])));
+  const lab = $("ctx-ref-label");
+  check("the label reveals the referenced session name", lab.hidden === false && String(lab.textContent).includes("SIBLING"), JSON.stringify(lab.textContent));
+  // switching back to none clears label
+  sel.value = "";
+  sel.dispatchEvent(new win.Event("change", {bubbles: true}));
+  check("choosing none clears the ref and hides the label", active.ctxRefId === "" && lab.hidden === true);
+}
+
+console.log("");
+if (FAILURES.length) {
+  console.log(`CTXREF INJECT: ${FAILURES.length} FAILED`);
+  FAILURES.forEach((f) => console.log("  - " + f));
+} else {
+  console.log("CTXREF INJECT: ALL PASSED");
+}
+process.exit(FAILURES.length ? 1 : 0);

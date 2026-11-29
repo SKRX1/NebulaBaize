@@ -1260,6 +1260,12 @@ body.side-collapsed .st-ctx-menu { display: none; }
                   background: var(--st-surface); color: var(--st-ink); cursor: pointer; max-width: 96px; }
 .st-perm-select:hover { border-color: var(--st-accent); }
 .st-composer__bar .st-perm-select { margin-left: 2px; }
+/* 方案A：跨任务上下文只读注入的参考会话选择器 + 回显标签（仅复用主题 token） */
+.st-ctxref-select { max-width: 140px; }
+.st-ctxref-select:disabled { opacity: .45; cursor: default; }
+.st-ctxref-label { font-size: 11px; color: var(--st-ink-muted); max-width: 160px; overflow: hidden;
+                     text-overflow: ellipsis; white-space: nowrap; }
+
 /* the shortcuts "?" trigger keeps the bar tidy; the list itself is a popover (see .kbd-hints) */
 #kbd-help { flex: none; }
 

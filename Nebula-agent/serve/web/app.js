@@ -1636,7 +1636,7 @@ function selectSession(sid) {
   }
   activeId = s.id; messages = s.messages || [];
   loadMemoryState(s.workspace);          // H2: switch the injected rules to this session's workspace
-  saveSessions(); renderSessions(); renderChat(); syncPermSelect(); syncCtxFromSession(); $("input").focus();
+  saveSessions(); renderSessions(); renderChat(); syncPermSelect(); syncCtxFromSession(); fillCtxRefSelect(); $("input").focus();
 }
 function cyclePerm(sid) {
   const s = findSession(sid);
@@ -1673,7 +1673,7 @@ function newTaskInWorkspace(path) {
   sessions.unshift(s);
   activeId = s.id; messages = [];
   loadMemoryState(p);
-  saveSessions(); renderSessions(); renderChat(); syncPermSelect(); syncCtxFromSession(); $("input").focus();
+  saveSessions(); renderSessions(); renderChat(); syncPermSelect(); syncCtxFromSession(); fillCtxRefSelect(); $("input").focus();
 }
 // Reveal a folder in Explorer/Finder. The server owns the actual launch (POST /workspace/open);
 // an older server without that route degrades to "copy the path" instead of failing silently.
@@ -1693,6 +1693,13 @@ async function openFolder(path) {
   }
 }
 // ---- workspace drag-reorder: delegation on #session-list (方案C: pinned+loose = walls) ----
+$("ctx-ref-select").addEventListener("change", (e) => {
+  const act = activeSession();
+  if (!act) return;
+  act.ctxRefId = e.target.value || "";
+  saveSessions();
+  syncCtxRefLabel();
+});
 $("session-list").addEventListener("dragstart", (e) => {
   const ws = e.target.closest(".st-ws[draggable]");
   if (!ws) return;
@@ -4631,6 +4638,62 @@ function workspaceSystem(ws) {
   }
   return txt;
 }
+// ---- 方案A：跨任务上下文只读注入（同工作区选定会话）----
+// 把被参考会话的近程 user/assistant 文本压成一段摘要，仅在发往上游时注入一条 system 块；
+// 参考会话本身不被写回、不被渲染，故称「只读」。预算按字符截断，避免撑爆本会话上下文窗口。
+const CTX_REF_BUDGET_CHARS = 2400;   // 注入摘要的字符预算上限
+function ctxRefSummaryText(s) {
+  const msgs = (s && s.messages) || [];
+  const parts = [];
+  let budget = CTX_REF_BUDGET_CHARS;
+  for (let i = msgs.length - 1; i >= 0 && budget > 0; i--) {
+    const m = msgs[i];
+    if (m.role !== "user" && m.role !== "assistant") continue;
+    let txt = (m.role === "user") ? userText(m) : (m.text || "");
+    txt = String(txt || "").trim();
+    if (!txt) continue;
+    if (txt.length > budget) txt = txt.slice(0, budget) + "\u2026";
+    parts.unshift((m.role === "user" ? "\u7528\u6237: " : "\u52a9\u624b: ") + txt);
+    budget -= txt.length;
+  }
+  return parts.join("\n\n");
+}
+// 返回要注入的参考摘要文本（已带来源标题），无有效参考则返回 ""。
+function ctxRefForSession(sess) {
+  if (!sess || !sess.ctxRefId) return "";
+  const ref = findSession(sess.ctxRefId);
+  if (!ref || ref.id === sess.id) return "";
+  if (wsKey(ref.workspace) !== wsKey(sess.workspace)) return "";   // 仅允许同工作区
+  const sum = ctxRefSummaryText(ref);
+  if (!sum) return "";
+  const title = sessionTitle(ref) || ref.id;
+  return "\u3010\u6765\u81ea\u540c\u5de5\u4f5c\u533a\u4f1a\u8bdd\u300c" + title + "\u300d\u7684\u5386\u53f2\u6458\u8981\uff08\u53ea\u8bfb\u53c2\u8003\uff09\u3011\n" + sum;
+}
+// 填充 composer 里的参考会话选择器：只列同工作区的其他会话（按 taskOrder 排），并回填当前选中项。
+function fillCtxRefSelect() {
+  const sel = $("ctx-ref-select");
+  if (!sel) return;
+  const act = activeSession();
+  if (!act || !act.workspace) { sel.innerHTML = ""; sel.disabled = true; if ($("ctx-ref-label")) $("ctx-ref-label").hidden = true; return; }
+  sel.disabled = false;
+  const others = sessions.filter((s) => s.id !== act.id && wsKey(s.workspace) === wsKey(act.workspace)).sort(taskOrder);
+  let html = '<option value="">' + esc(t("chat.ctxref.none")) + "</option>";
+  for (const s of others) html += `<option value="${esc(s.id)}">${esc(sessionTitle(s) || s.id)}</option>`;
+  sel.innerHTML = html;
+  const cur = act.ctxRefId || "";
+  if (others.some((s) => s.id === cur)) sel.value = cur;
+  else { sel.value = ""; act.ctxRefId = ""; }   // 清掉失效的跨工作区残留
+  syncCtxRefLabel();
+}
+// 选择器旁回显：当前正在参考哪条会话（无则隐藏）。
+function syncCtxRefLabel() {
+  const lab = $("ctx-ref-label");
+  const act = activeSession();
+  if (!lab) return;
+  const ref = act && act.ctxRefId ? findSession(act.ctxRefId) : null;
+  if (ref) { lab.hidden = false; lab.textContent = t("chat.ctxref.on", {name: sessionTitle(ref) || ref.id}); }
+  else { lab.hidden = true; lab.textContent = ""; }
+}
 function apiMessages(targetSession = null) {
   // Owner-binding: the caller's snapshot wins over the global view for persona/workspace lines and
   // the message list, so a cross-session auto-resume prompt is built from ITS task's context.
@@ -4649,6 +4712,9 @@ function apiMessages(targetSession = null) {
   // F3: knowledge retrieved for this turn (empty unless recall returned something useful).
   if (lastRag && lastRag.trim()) out.push({role: "system", content:
     "【已检索到的相关经验知识（仅供参考，若与当前问题无关请忽略）】\n" + lastRag.trim()});
+  // 方案A：同工作区选定会话的历史摘要作为只读上下文注入（参考会话不被写回）。
+  const _ctxRef = ctxRefForSession(_sess);
+  if (_ctxRef) out.push({role: "system", content: _ctxRef});
   for (const m of _msgs) {
     if (m.role === "user") {
       const imgs = (m.images || []).filter((i) => i.url);
