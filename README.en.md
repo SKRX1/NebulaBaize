@@ -79,6 +79,7 @@ A local-first agent you run entirely on your own machine, with the model of your
    and verifies all servers + the gateway import.
 2. Install and run a **Strata** engine (the runtime prerequisite), serving an OpenAI-compatible
    endpoint, e.g. `http://127.0.0.1:8080/v1`.
+   If you have not installed Strata yet, head to the [official Strata repository](https://github.com/Niko1221/Strata) to download and install the engine, and have the matching model (a GGUF pack) ready, then come back to wire it up.
 3. Point this app layer at it via `--url` / model / port (edit `run_standalone.bat`, or pass
    `UPSTREAM_URL=... MODEL=... PORT=... bash Nebula-agent/run_standalone.sh`).
 4. Start it: `星云白泽.bat` (Windows) double-clicks a watchdog that brings up the gateway on demand;
