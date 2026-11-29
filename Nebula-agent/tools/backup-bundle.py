@@ -1,5 +1,5 @@
 """
-Local git-bundle backup for the Strata repo (NO remote, NO open-source, NO upload).
+Local git-bundle backup for the 星云白泽 (Nebula Baize) repo (NO remote, NO open-source, NO upload).
 
 Why: the user keeps the source private (not on GitHub public) and wants a local,
 versioned, fully-restorable backup that supersedes the fragile tools/_backup
@@ -47,7 +47,11 @@ def prune_old(dest, keep):
     if keep <= 0:
         return []
     import glob, re
-    pats = glob.glob(os.path.join(dest, "strata-bundle-*.bundle"))
+    # match BOTH the legacy strata-bundle-* and the new 星云白泽-bundle-* prefixes so a
+    # prefix migration does not strand the old bundles outside the prune (keep-N) window.
+    pats = sorted(
+        glob.glob(os.path.join(dest, "strata-bundle-*.bundle")) +
+        glob.glob(os.path.join(dest, "星云白泽-bundle-*.bundle")))
     # filename carries YYYYMMDD-HHMMSS, so a lexical sort is a chronological sort
     pats.sort()
     doomed = pats[:-keep] if len(pats) > keep else []
@@ -147,7 +151,7 @@ def main():
 
     ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     os.makedirs(dest, exist_ok=True)
-    bundle = os.path.join(dest, "strata-bundle-%s.bundle" % ts)
+    bundle = os.path.join(dest, "星云白泽-bundle-%s.bundle" % ts)
 
     print("repo    :", repo)
     print("HEAD    :", head)
