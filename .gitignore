@@ -183,3 +183,5 @@ Nebula-agent/gateway.dist/
 # covers the un-dotted one. ROOT-anchored so it never matches a same-named subtree.
 /memory/
 /自动
+# sd-cli ascii-staging debug scratch (avoid non-ASCII path); kept empty by cleanup
+Nebula-agent/data/tmp_ascii_stage/
