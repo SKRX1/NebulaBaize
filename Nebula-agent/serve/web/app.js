@@ -4700,7 +4700,11 @@ function fillCtxRefSelect() {
   if (!act || !act.workspace) { sel.innerHTML = ""; sel.disabled = true; if ($("ctx-ref-label")) $("ctx-ref-label").hidden = true; return; }
   sel.disabled = false;
   const others = sessions.filter((s) => s.id !== act.id && wsKey(s.workspace) === wsKey(act.workspace)).sort(taskOrder);
-  let html = '<option value="">' + esc(t("chat.ctxref.none")) + "</option>";
+  // 空值项（value=""）语义是「不参考任何其它会话」：措辞随列表是否有可选项二分——
+  // 有可选项时它是「仅用本会话·不跨会话」这个明确动作；无可选项时才提示「暂无·请先新建」。
+  // 否则有可选会话却仍显示「暂无」会自相矛盾，用户分不清该选哪个（2026-11-29 报告）。
+  const noneKey = others.length ? "chat.ctxref.selfonly" : "chat.ctxref.none";
+  let html = '<option value="">' + esc(t(noneKey)) + "</option>";
   for (const s of others) html += `<option value="${esc(s.id)}">${esc(sessionTitle(s) || s.id)}</option>`;
   sel.innerHTML = html;
   const cur = act.ctxRefId || "";

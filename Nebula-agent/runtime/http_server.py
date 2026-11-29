@@ -4023,12 +4023,16 @@ class GatewayHandler(BaseHTTPRequestHandler):
                         break
                     msg = getattr(e, "detail", None) or str(e)
                     if isinstance(e, UpstreamHTTPError) and e.status == 400 and _is_context_overflow(msg):
-                        if _is_compact:
-                            # The compaction request itself overflowed the model window -- there is no
-                            # smaller prompt that would fit, so re-offering "compact then continue" would
-                            # loop forever. Surface a plain (non-recoverable) error instead.
-                            sse({"error": {"message": f"upstream error: context window exceeded even when compacting"}})
-                            break
+                        # A compact (summarisation) request that the upstream 400s as a context overflow
+                        # is NOT automatically "the window is genuinely full". The chunk being folded is
+                        # already small (splitForCompact bounds it), and on a SHARED engine a low-occupancy
+                        # refusal is resident-KV-pool CONTENTION -- the engine evicting another session's
+                        # slot to admit this one without reserving room for its own output. So a compact
+                        # request now flows into the SAME contention-vs-overflow split below (overflow_action
+                        # + the one quiet resend): a transient refusal clears invisibly, which is exactly the
+                        # "24% occupied yet the compact itself was refused" report. Only a GENUINELY full
+                        # window (this session already at/over the guard line) is non-recoverable for a
+                        # summarisation request; the _act branches below report it as "even when compacting".
                         # ── 2026-10-24: resident-contention vs true-overflow split. ──
                         # A 400 here is NOT always "the window is full". The n_ctx window is
                         # per-conversation and this conversation is often nowhere near it (the panel
@@ -4050,12 +4054,25 @@ class GatewayHandler(BaseHTTPRequestHandler):
                             # Use a DISTINCT code (not context_overflow): the frontend keys context_overflow
                             # on "compact first"; contention must continue in place (compaction is a no-op
                             # against pool pressure) and may auto-resume quietly. See continueTask.
-                            notice("context_contention", text=_CONTENTION_TEXT)
+                            # A COMPACT request has no chat turn to continue in place -- emit an
+                            # exceeded-shaped error so the summariser's own resend budget (llmSummarize
+                            # re-issues an /exceeded/ chunk error, up to 3 backoff retries) keeps trying;
+                            # the transient pool pressure clears on one of those retries. A plain chat
+                            # turn keeps the actionable contention notice.
+                            if _is_compact:
+                                sse({"error": {"message": "upstream error: context window exceeded even when compacting (contention -- retrying)"}})
+                            else:
+                                notice("context_contention", text=_CONTENTION_TEXT)
                             break
                         # "compact": near the ceiling for real -- a resend would 400 again.
-                        notice("context_overflow",
-                               text="上下文已超出模型上下文窗口，上游拒绝生成。"
-                                    "请开启自动压缩或发送 /compact 精简历史后点「继续」。")
+                        if _is_compact:
+                            # genuinely full window: no smaller prompt would fit, so this is the one
+                            # genuinely non-recoverable case for a summarisation request.
+                            sse({"error": {"message": f"upstream error: context window exceeded even when compacting"}})
+                        else:
+                            notice("context_overflow",
+                                   text="上下文已超出模型上下文窗口，上游拒绝生成。"
+                                        "请开启自动压缩或发送 /compact 精简历史后点「继续」。")
                         break
                     if _except_vision_resend(e, msg, not vision_degraded):
                         messages = _degrade_image_blocks(messages)

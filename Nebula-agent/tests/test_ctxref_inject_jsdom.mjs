@@ -251,6 +251,31 @@ console.log("\n=== T7: renderSessions() refreshes the #ctx-ref-select (delete-sy
   check("T7.3 differential: the refresh actually rewrote the option set", JSON.stringify(before) !== JSON.stringify(after), before + " vs " + after);
 }
 
+console.log("\n=== T8: empty-option label is self-only when a sibling exists, else the none hint ===");
+{
+  // 2026-11-29 report: with a referenceable sibling present the value="" option still read
+  // "no other sessions ... create one first", contradicting the real choice. It now reads
+  // "use this session only" when a sibling EXISTS, and only falls back to the none hint when
+  // there is genuinely nothing to reference. Tests assert English words (lang is pinned to en).
+  const act8 = {id: "act8", workspace: wsA, title: "ACT8", messages: [], ctxRefId: ""};
+  api.setSessions([act8, {id: "sib8", workspace: wsA, title: "SIB8", messages: []}]);
+  api.setActiveId("act8");
+  api.setMessages(act8.messages);
+  api.fillCtxRefSelect();
+  const sel8 = $("ctx-ref-select");
+  const optA = [...sel8.querySelectorAll("option")].find((o) => o.value === "");
+  const textA = optA ? optA.textContent : "";
+  check("T8.1 sibling present -> empty option reads self-only", /use this session only/i.test(textA), JSON.stringify(textA));
+  api.setSessions([act8]);
+  api.setActiveId("act8");
+  api.setMessages(act8.messages);
+  api.fillCtxRefSelect();
+  const optB = [...sel8.querySelectorAll("option")].find((o) => o.value === "");
+  const textB = optB ? optB.textContent : "";
+  check("T8.2 no sibling -> empty option reads the none hint", /create one first/i.test(textB), JSON.stringify(textB));
+  check("T8.3 differential: label flips with sibling presence (load-bearing)", textA !== textB, JSON.stringify([textA, textB]));
+}
+
 console.log("");
 if (FAILURES.length) {
   console.log(`CTXREF INJECT: ${FAILURES.length} FAILED`);
