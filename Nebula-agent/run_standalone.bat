@@ -68,9 +68,11 @@ if exist "%STOP_FLAG%" (
 )
 
 REM 仅在首次启动时打开浏览器，避免每次重启都弹新标签页
-if not defined GW_STARTED (
+REM 2026-11-29: 守卫改用磁盘哨兵 .gw_opened.flag(open_when_up.ps1 成功开页后写它),
+REM 根治看门狗重建整链后 cmd 局部变量 GW_STARTED 复位导致的重复弹页; 冷启动入口
+REM 星云白泽.bat 先删该 flag, 保证用户主动启动时仍弹一次页; 之后后台自愈不再弹.
+if not exist "%ROOT%.gw_opened.flag" (
     start /b cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File ""%ROOT%tools\open_when_up.ps1"" %PORT%"
-    set "GW_STARTED=1"
 )
 
 echo [%time%] 启动网关 (失败计数 %FAILS%/%MAX_FAILS%) ...

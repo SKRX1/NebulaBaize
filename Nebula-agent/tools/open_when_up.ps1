@@ -19,4 +19,12 @@ while ((Get-Date) -lt $deadline) {
     }
 }
 try { Start-Process "http://127.0.0.1:$Port" } catch {}
+# 2026-11-29: write a sentry flag next to Nebula-agent\ so run_standalone.bat knows
+# "a page was already opened this cold-boot cycle" and will NOT pop again on any later
+# watchdog/crash relaunch. The flag survives process re-spawns (unlike the old
+# cmd-local GW_STARTED), which is exactly what fixes the double-tab bug.
+try {
+    $root = Split-Path $PSScriptRoot -Parent
+    Set-Content -Path (Join-Path $root ".gw_opened.flag") -Value (Get-Date -Format o) -NoNewline -Encoding ascii
+} catch {}
 # exit 0 even on timeout (the browser open is best-effort, never block the launcher)
