@@ -1,14 +1,19 @@
 {
   "_note": "Authoritative snapshot of the OUT-OF-REPO Strata engine conversation-cache config, committed so a baseline tag can actually pin the tuned values (the live config file lives outside this git repo). To restore: write these two flags into the args array of engine_config_path below, then restart the 8080 engine.",
   "engine_config_path": "E:\\Program Files\\Strata-0.2.13\\strata-iq3_s.json",
-  "engine_config_backup": "E:\\Program Files\\Strata-0.2.13\\strata-iq3_s.json.bak-cache-20261129160926",
+  "engine_config_backup": "E:\\Program Files\\Strata-0.2.13\\strata-iq3_s.json.bak-mib32g-20261129195759",
   "conversation_cache_slots": 20,
-  "conversation_cache_mib": 24576,
-  "previous_slots": 12,
-  "previous_mib": 8192,
+  "conversation_cache_mib": 32768,
+  "previous_slots": 20,
+  "previous_mib": 24576,
   "model": "qwen3.8-flash-next-iq3_s",
-  "verified_metrics": "slots=20 mib=24576 (bumped 12->20 on owner go-ahead; prior verified run had slots=12) evictions=0 after a 6-session x 6-round round-robin stress (parks=53 restores=31 reused=46 peak_bytes_MiB=11279 budget_MiB=24576)",
+  "verified_metrics": "slots=20 mib=32768 (mib bumped 24576->32768 on owner go-ahead to let the 20 slots actually fill; per-session avg ~1.66GiB so 20x~1.66~33GiB needs >=32GiB budget; min_free_mib=2560 + LRU park guard means RAM-tight simply stops parking, never OOM). metrics budget_mib=32768 confirmed on fresh listener PID 22108 after restart.",
   "verified_at": "2026-11-29",
-  "restore_flags": ["--conversation-cache-slots", "20", "--conversation-cache-mib", "24576"],
+  "restore_flags": [
+    "--conversation-cache-slots",
+    "20",
+    "--conversation-cache-mib",
+    "32768"
+  ],
   "restart_script": "Nebula-agent/tools/_restart_8080.ps1"
 }
