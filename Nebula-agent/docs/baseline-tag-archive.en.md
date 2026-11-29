@@ -12,7 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-29-d`
+> Current latest rollback point = `v-baseline-2026-11-29-e`
 > (commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`, fix for slow 8099 page open: run_standalone.bat gated the browser launch behind `ping -n 4` (a loopback ping measured to take 18.81s here) and now opens via a port-readiness probe tools\open_when_up.ps1 (a PowerShell TcpClient dialing %PORT%, opens the instant the port accepts, measured 0.08s end-to-end); this round also includes selfcheck probe timeout 0.5s -> 0.2s; the backend is measured NOT to be the bottleneck (cold-start bind 0.36s, first paint / all APIs in ms); this round pushed origin main to sync the remote at dddda7c, `-d` pushed to origin this round on the owner's go-ahead (peel-verified dddda7c) and backed by the E/F dual-disk bundles.)
 > The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-d) section wins.
 
@@ -1137,3 +1137,17 @@ Fifth **non-baseline** same-day change (front-end render fix). Formal sections r
 - Honest symptom: the owner noted "in the gallery multi/single delete confirm box, a field should show to the LEFT of the checkbox (this box means: ticked = also delete the file from its folder; unticked = index only)" -- but the box's left side had no text. Reading askConfirm's checkbox branch: L11807-11814 appended the text textNode AND box into lab (<label class=ask-confirm__check>), but L11829 actually appended box (card.appendChild(box)) -- appendChild moved box out of lab into card, leaving lab and its text as orphaned nodes that never render (screenshot showed a lone checkbox). The i18n key img.gallery.batch.alsoFile was non-empty (not a missing translation).
 - Fix: widened let box=null to let box=null,lab=null and const lab -> lab= (hoisted to outer scope); L11829 now if(lab) card.appendChild(lab) (box stays inside lab, still in the DOM tree; emit reads box.checked, box.focus, and the Tab ring unshift(box) all keep working). Also reworded to match the owner's intent: zh '同时删除文件夹内的图片文件（送回收站）', en 'Also delete the image file from its folder (to the Recycle Bin)'.
 - Measured: the browser sandbox askConfirm(...{checkbox:{label:...}}) probe returned {labCount:1, labText:..., hasCheckbox:true, checked:true, boxTag:INPUT}, confirming the text really enters the DOM; a real-browser screenshot pixel-confirmed the text renders to the LEFT of the checkbox; no test pins the old wording string (grep tests locks only checked:true / class / structure). Full quick regression ALL GREEN (i18n 1439 keys x2, test_ask_confirm/test_batch_delete/test_img_gallery all PASS); both files bare_lf 0. Front-end refresh only, no gateway restart.
+
+## 2026-11-29 series (cont.): current latest rollback point upgraded to e (kept)
+
+This round cuts named rollback point `v-baseline-2026-11-29-e` (**the current latest rollback point**) at commit `952c871e6bf15a994a822fe8e65fdad860dc2c82`, locking in "raise the parked conversation cache: the out-of-repo engine config goes from slots 4->12 / conversation-cache-mib 8192->24576 (24GB), so long-session parking is no longer thrashed by repeated evictions". Because the file actually changed by the upgrade -- `E:\Program Files\Strata-0.2.13\strata-iq3_s.json` -- lives outside this git repo (a tag cannot pin its parameter values themselves), this round adds an in-repo snapshot `Nebula-agent/docs/engine-cache-baseline.json` (holding the values, backup name, restore_flags and the measured evidence) so the baseline tag genuinely pins the config. `_restart_8080.ps1` also gained a poll-for-self-respawn + metrics-readback verification. Measured: a 6-session x 6-round round-robin switch stress gave parks=53 restores=31 reused=46, evictions stayed 0 throughout, peak 11279MiB < budget 24576MiB. It is 1 commit ahead of `-d` (dddda7c): `952c871` (feat pin the upgrade ps1+json).
+
+| v-baseline-2026-11-29-e | `952c871e6bf15a994a822fe8e65fdad860dc2c82` | raise parked conversation cache slots 4->12/mib 8192->24576 (24GB) + in-repo config snapshot (stress: evictions 0 throughout) |
+
+**Already on remote?**: local tag, per convention not pushed, pending decision (ls-remote is empty refs/tags/v-baseline-2026-11-29-e).
+
+### Rebuild command (to restore the current rollback point e exactly)
+
+```bat
+git tag -a v-baseline-2026-11-29-e 952c871e6bf15a994a822fe8e65fdad860dc2c82 -F <msg-file>
+```

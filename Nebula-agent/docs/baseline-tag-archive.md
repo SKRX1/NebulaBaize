@@ -9,9 +9,9 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-29-d`
+> 当前最新回滚点 = `v-baseline-2026-11-29-e`
 > （commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`，修打开 8099 慢：run_standalone.bat 浏览器弹出延时由 ping -n 4（实测回环 ping 18.81s）换端口就绪探针 tools\open_when_up.ps1（TcpClient 连 %PORT%，端口一 accept 即弹，实测整链路 0.08s）；并含 selfcheck 探活 0.5s→0.2s；后端实测非瓶颈（冷启动 bind 0.36s、首屏/API 全 ms 级）；本轮 push main 同步远端至 dddda7c，`-d` 本轮经主人授权单推 origin 上远端（peel 坐实 dddda7c）并由 E/F 双盘 bundle 兜底。）
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-d）为准。
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-e）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1337,3 +1337,17 @@ git tag -a v-baseline-2026-11-29-d dddda7c6e52c3b8fdd1d87bd33379289642ced0a -F <
 - 现象据实：主人报"图片页多选/单选删除的确认弹窗里，勾选框左边应显示字段（这个框就是：勾了同时删所在文件夹的图片、不勾只删索引）"，但框左边一直没文字。读实 askConfirm 勾选框分支：L11807-11814 把文字 textNode 与 box 一并 append 进 lab(<label class=ask-confirm__check>)，L11829 实际入卡却是 card.appendChild(box) -- appendChild 把 box 从 lab 移到 card，lab 连同文字沦为游离节点永不渲染（截图只剩孤立勾选框）。i18n key img.gallery.batch.alsoFile 值非空（不是缺译）。
 - 修法：把 let box=null 扩成 let box=null,lab=null、const lab 改 lab=（提到外层作用域），L11829 改 if(lab) card.appendChild(lab)（box 仍在 lab 内、仍在 DOM 树，emit 读 box.checked、box.focus、Tab 环 unshift(box) 均照常有效）。顺带改文案更贴主人语义：zh '同时删除文件夹内的图片文件（送回收站）'、en 'Also delete the image file from its folder (to the Recycle Bin)'。
 - 实测：浏览器沙箱 askConfirm(...{checkbox:{label:删除磁盘中的图片}}) 探针 {labCount:1, labText:删除磁盘中的图片, hasCheckbox:true, checked:true, boxTag:INPUT} 坐实文字真进 DOM；真实浏览器截图像素坐实勾选框左侧显示该文字（左框右文字）；无任何测试锁死旧文案字符串（grep tests 仅锁 checked:true/类名/结构）。全套 quick ALL GREEN（i18n 1439 keys ×2、test_ask_confirm/test_batch_delete/test_img_gallery 全 PASS）；两文件 bare_lf 0。前端刷新即生效、无需重启网关。
+
+## 2026-11-29 系列（继）：当前最新回滚点升级为 e（保留）
+
+本轮在 commit `952c871e6bf15a994a822fe8e65fdad860dc2c82` 打命名回滚点 `v-baseline-2026-11-29-e`（**当前最新回滚点**），锁定「升档停放对话缓存：把 git 仓库外的引擎 config 从 slots 4->12 / conversation-cache-mib 8192->24576(24GB)，长会话停放不再被反复 evict 抖动」。因升档真正改的文件 `E:\Program Files\Strata-0.2.13\strata-iq3_s.json` 在本 git 仓库之外（tag 锁不住其参数值本身），本轮新增仓库内快照 `Nebula-agent/docs/engine-cache-baseline.json`（含参数值、备份名、restore_flags、实测证据）使 baseline tag 真正固化配置。另 `_restart_8080.ps1` 补轮询自愈+metrics 读回验证。实测坐实：6 会话 x 6 轮 round-robin 来回切换压测 parks=53 restores=31 reused=46、evictions 全程 0、peak 11279MiB < budget 24576MiB。较 `-d`（dddda7c）领先 1 个 commit：`952c871`（feat 升档固化 ps1+json）。
+
+| v-baseline-2026-11-29-e | `952c871e6bf15a994a822fe8e65fdad860dc2c82` | 升档停放对话缓存 slots 4->12/mib 8192->24576(24GB) + 仓库内配置快照（压测 evictions 全程 0） |
+
+**是否已在远端**：本地 tag、按惯例未推、留待拍板（ls-remote 为空 refs/tags/v-baseline-2026-11-29-e）。
+
+### 重建命令（如需精确恢复当前回滚点 e）
+
+```bat
+git tag -a v-baseline-2026-11-29-e 952c871e6bf15a994a822fe8e65fdad860dc2c82 -F <msg-file>
+```
