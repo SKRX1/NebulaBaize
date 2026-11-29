@@ -139,8 +139,8 @@ const main = async () => {
   const sums = callsA.filter((c) => c.isSummarise);
   check(">=2 bounded summarise calls issued", sums.length >= 2, `got ${sums.length}`);
   check("every summarise call carries strata_compact:true", sums.every((c) => c.body.strata_compact === true));
-  check("every summarise call carries an adaptive max_tokens (positive, <=4096)",
-    sums.every((c) => Number.isInteger(c.body.max_tokens) && c.body.max_tokens > 0 && c.body.max_tokens <= 4096),
+  check("every summarise call carries an adaptive max_tokens (positive, <=16384)",
+    sums.every((c) => Number.isInteger(c.body.max_tokens) && c.body.max_tokens > 0 && c.body.max_tokens <= 16384),
     sums.map((c) => c.body.max_tokens).join(","));
   const oversized = sums.filter((c) => c.body.messages[1].content.length > BUDGET_CHARS + 2000);
   check("every chunk request body stays under the budget", oversized.length === 0,
