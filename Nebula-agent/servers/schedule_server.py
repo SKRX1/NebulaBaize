@@ -198,7 +198,7 @@ class ScheduleServer(McpServerBase):
                 lr = last_run.get(e.get("name", ""))
                 out.append(json.dumps({
                     "name": e.get("name", ""), "trigger": _trigger_label(e),
-                    "next": _next_fire(e), "task": (e.get("task") or "")[:80],
+                    "next": _next_fire(e), "task": (e.get("task") or ""),
                     "last_run": lr, "consumed": e.get("name", "") in state.get("consumed_oneshots", []),
                     "roots": e.get("roots") or [], "approval": e.get("approval") or "review",
                     "model": e.get("model") or "", "deliver": e.get("deliver") or ""},
