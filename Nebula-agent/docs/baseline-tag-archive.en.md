@@ -12,9 +12,9 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-29-b`
-> (commit `fb9f14b3443befab9fb34862a334b45a2db6cb0e`, CTX_REF_BUDGET cross-task context reference summary budget made tunable in the sampling drawer (default 6000) + post-compaction summary budget settings.compactSummaryBudget tunable + s-csbudget/s-ctxrefbudget live feedback + the char-to-token conversion factor collapsed to a single-source constant TOKEN_CHARS_PER_TOKEN + two-tier default baseline lock + RULES.md cross-line distilled entries chore backfill; this round pushed origin main to sync the remote, `-b` kept local-only per convention backed by the E/F dual-disk bundles.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-b) section wins.
+> Current latest rollback point = `v-baseline-2026-11-29-c`
+> (commit `6cc48caea59e38226686b0feaf3c031ef0a5dad3`, two startup-acceleration perf items: executor.start_all switched from serial to parallel boot of MCP stdio subprocesses (9 servers cold-start serial 0.422s -> parallel 0.097s ~4.3x, removing accumulated serial handshakes) + selfcheck check_upstream/check_proxy_config TCP probe timeout 3s -> 0.5s (no longer blocking 3s each when a port is not yet up; a loopback connect completes in <1ms, so only the dead-wait ceiling is shortened, behavior unchanged while the port is listening); this round pushed origin main to sync the remote at 6cc48ca, `-c` kept local-only per convention backed by the E/F dual-disk bundles.)
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-c) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1057,4 +1057,22 @@ Verified: full quick suite `REGRESSION ALL GREEN` (returncode 0); tag deref == `
 
 ```bat
 git tag -a v-baseline-2026-11-29-b fb9f14b3443befab9fb34862a334b45a2db6cb0e -F <msg-file>
+```
+
+## 2026-11-29 series: current latest rollback point upgraded to c (two startup-acceleration perf items: parallel MCP subprocess boot + shorter liveness probe timeout)
+
+This round cuts named rollback point `v-baseline-2026-11-29-c` (**the current latest rollback point**) at commit `6cc48caea59e38226686b0feaf3c031ef0a5dad3`, locking in "two startup-acceleration perf items: (1) executor.start_all switched from serial to parallel boot of MCP stdio subprocesses (9 servers cold-start serial 0.422s -> parallel 0.097s, ~4.3x, removing accumulated serial handshakes); (2) selfcheck's check_upstream/check_proxy_config TCP probe timeout 3s -> 0.5s (no longer blocking the full 3s each when a port is not yet up; a loopback connect completes in <1ms, so only the dead-wait ceiling is shortened, behavior unchanged while the port is listening)". It is 3 commits ahead of `-b` (fb9f14b): `1fc66f7` (docs backfill of -b into the ledger), `d422ac4` (perf executor parallel boot), `6cc48ca` (perf selfcheck probe timeout).
+
+Verified: 8099 was restarted via tools\_restart_8099.ps1 to load the new code (report listener=17716 -> killed -> new-listener=10500 VERDICT PASS; current netstat shows a brand-new PID 10500 listening); full quick suite `REGRESSION ALL GREEN` (returncode 0); selfcheck smoke still `0 hard 0 warn`; tag deref == `6cc48caea59e38226686b0feaf3c031ef0a5dad3`. `-c` is an annotated tag.
+
+| tag | commit | nature |
+|---|---|---|
+| v-baseline-2026-11-29-c | `6cc48caea59e38226686b0feaf3c031ef0a5dad3` | two startup-acceleration perf items: parallel MCP subprocess boot (~4.3x) + shorter probe timeout (quick suite ALL GREEN) |
+
+**Already on remote?**: local tag, per convention not pushed, pending decision (ls-remote is empty refs/tags/v-baseline-2026-11-29-c).
+
+### Rebuild command (to restore named rollback point c)
+
+```bat
+git tag -a v-baseline-2026-11-29-c 6cc48caea59e38226686b0feaf3c031ef0a5dad3 -F <msg-file>
 ```

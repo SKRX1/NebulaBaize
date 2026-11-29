@@ -9,9 +9,9 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-29-b`
-> （commit `fb9f14b3443befab9fb34862a334b45a2db6cb0e`，参考会话摘要预算 CTX_REF_BUDGET 接入采样抽屉可调（默认 6000）+ 压缩后摘要预算 settings.compactSummaryBudget 可调 + s-csbudget/s-ctxrefbudget 即时反馈 + ≈字数换算系数收敛为单一来源常量 TOKEN_CHARS_PER_TOKEN + 双层默认基线锁定 + RULES.md 别线沉淀经验条目 chore 落账；本轮 push main 同步远端，`-b` 按惯例仅本地保留由 E/F 双盘 bundle 兜底。）
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-b）为准。
+> 当前最新回滚点 = `v-baseline-2026-11-29-c`
+> （commit `6cc48caea59e38226686b0feaf3c031ef0a5dad3`，启动加速两处 perf：executor.start_all 由串行改并行 boot MCP stdio 子进程（9 server 串行 0.422s→并行 0.097s ~4.3x）+ selfcheck 上游/代理 TCP 探活 timeout 3s→0.5s；已分离重启 8099 加载新码（listener 17716→10500 换血 PASS）；本轮 push main 同步远端至 6cc48ca，`-c` 按惯例仅本地保留由 E/F 双盘 bundle 兜底。）
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-c）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1257,4 +1257,22 @@ git tag -a v-baseline-2026-11-29-a ce64f4020fb35ec51feac56e99ea0c649d7ba498 -m "
 
 ```bat
 git tag -a v-baseline-2026-11-29-b fb9f14b3443befab9fb34862a334b45a2db6cb0e -F <msg-file>
+```
+
+## 2026-11-29 系列：当前最新回滚点升级到 c（启动加速两处 perf：MCP 子进程并行 boot + 探活降超时）
+
+本轮在 commit `6cc48caea59e38226686b0feaf3c031ef0a5dad3` 打命名回滚点 `v-baseline-2026-11-29-c`（**当前最新回滚点**），锁定「启动加速两处 perf：① executor.start_all 串行改并行 boot MCP stdio 子进程（9 个 server 冷启动串行 0.422s→并行 0.097s 约 4.3x，消除串行 handshake 串行累加）；② selfcheck 的 check_upstream/check_proxy_config TCP 探活 timeout 3s→0.5s（端口未就绪时不再各卡满 3 秒，环回连接正常 <1ms 完成，仅缩短死等上限、端口在听时行为不变）」。较 `-b`（fb9f14b）领先 3 个 commit：`1fc66f7`（docs 补登 -b 到账本）、`d422ac4`（perf executor 并行 boot）、`6cc48ca`（perf selfcheck 探活降超时）。
+
+已实测：已用 tools\_restart_8099.ps1 分离重启 8099 加载新码（报告 listener=17716→killed→new-listener=10500 VERDICT PASS，当前 netstat 实测由全新 PID 10500 监听）；全套 quick 回归 `REGRESSION ALL GREEN`（returncode 0）；selfcheck smoke 仍 `0 hard 0 warn`；tag deref == `6cc48caea59e38226686b0feaf3c031ef0a5dad3`。`-c` 为 annotated tag。
+
+| tag | commit | 性质 |
+|---|---|---|
+| v-baseline-2026-11-29-c | `6cc48caea59e38226686b0feaf3c031ef0a5dad3` | 启动加速两处 perf：MCP 子进程并行 boot（~4.3x）+ 探活降超时（quick 全套 ALL GREEN） |
+
+**是否已在远端**：本地 tag、按惯例未推、留待拍板（ls-remote 为空 refs/tags/v-baseline-2026-11-29-c）。
+
+### 重建命令（如需恢复命名回滚点 c）
+
+```bat
+git tag -a v-baseline-2026-11-29-c 6cc48caea59e38226686b0feaf3c031ef0a5dad3 -F <msg-file>
 ```
