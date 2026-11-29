@@ -12,9 +12,9 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-29-h`
+> Current latest rollback point = `v-baseline-2026-11-29-j`
 > (commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`, bump the 8080 engine parked-conversation cache slots 12 -> 20 (on the owner's go-ahead): the out-of-repo live config E:\Program Files\Strata-0.2.13\strata-iq3_s.json args entry --conversation-cache-slots 12 -> 20 (only that one slot value touched; mib still 24576, max-context 131072 untouched, LF line endings preserved; backed up as .bak-cache-20261129181135), and the in-repo authoritative snapshot docs/engine-cache-baseline.json updated in lockstep (slots=20 / previous_slots=12 / restore_flags now 20); restarted via _restart_8080.ps1 self-respawn, netstat confirms the listener swapped 15660 -> 10676 and /metrics live-measures slots=20 mib=24576; the full run_tests --full is ALL GREEN (incl post-green, 120.5s); this round pushed origin main fast-forward to 894ddfe; baseline tag -h is kept local per recent convention (not pushed), backed by the E/F dual-disk bundles. Also includes a separate-line RULES.md three-entry chore commit b4d63ad.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-h) section wins.
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h/i/j … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-j) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1199,4 +1199,14 @@ It is 3 commits ahead of `-g` (0aa2b3b): `b4d63ad` (chore separate-line RULES.md
 
 ```bat
 git tag -a v-baseline-2026-11-29-h 894ddfec15fdcb8dd5477f8dd7012e0ebd671883 -F <msg-file>
+
+This round cut the named rollback point `v-baseline-2026-11-29-i` at commit `ecedc7f0f5abd6c16a061a76557ac09f65848260` (**the then-latest rollback point**; not cut this round -- it is a separate-line POSIX launcher-sentinel mirror change), locking in "mirror the page-open sentinel into the three POSIX (.sh) spots + extend `_gwtab_gate` to lock the three .sh lines": a guard in `run_standalone.sh`, a write in `open_when_up.py`, a clear in `start-shipangbaize.sh`; `_gwtab_gate` 16 checks ALL GREEN (incl POSIX locks E1/E2/F1/G1/G2 + diff mutations H1-H4); quick regression EXIT 0 ALL GREEN. It is 7 commits ahead of `-h` (894ddfe).
+| v-baseline-2026-11-29-i | `ecedc7f0f5abd6c16a061a76557ac09f65848260` | mirror page-open sentinel into three POSIX (.sh) spots + extend _gwtab_gate to lock three .sh lines (_gwtab_gate 16 checks incl POSIX locks ALL GREEN) |
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-29-i); origin/main is synced to ecedc7f.
+git tag -a v-baseline-2026-11-29-i ecedc7f0f5abd6c16a061a76557ac09f65848260 -F <msg-file>
+
+This round cut the named rollback point `v-baseline-2026-11-29-j` at commit `fa16b6a08e007724ef52689ae5c8af040773f6dd` (**the current latest rollback point**), locking in "the RULES.md input-box paste-link unified-mechanism rule + separate-line 3-rule RULES chore backfill (commit fa16b6a)": a new input-box rule -- the "pasting a single web link collapses to just its URL, shown as a colored clickable link" unified mechanism (input side reuses app.js pasteLinkOnlyIfNeeded(e,editable): the composer / bugbox-am-desc / sched-task three boxes each attach a paste listener; render side turns bare links into clickable ones via linkifyUrls(raw), esc once then wrap in <a target=_blank>), landed together with the 3 separate-line already-in-effect-but-uncommitted rules (CSS bytes Chinese-comment replacement / front-end CSS screenshot-finalize + WCAG precheck / pre-commit numstat vs ignore-cr-at-eol parity) as an independent chore commit, numstat 4/0 == --ignore-cr-at-eol 4/0 with zero line-ending pollution. This round pushed origin/main to fa16b6a (verified behind=0 pure fast-forward, `0 0` confirmed); the full `run_tests.py --full` is **REGRESSION ALL GREEN (297 suites incl post-green rollback verify, where -i was verified as a working rollback point, 145.9s)**. It is 8 commits ahead of `-i` (ecedc7f). baseline tag -j is kept local per repo convention, with the E/F dual-disk bundle as backstop.
+| v-baseline-2026-11-29-j | `fa16b6a08e007724ef52689ae5c8af040773f6dd` | RULES.md input-box paste-link unified-mechanism rule + separate-line 3-rule chore backfill (push origin/main 0/0 + full --full ALL GREEN incl post-green) |
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-29-j); origin/main is synced to fa16b6a.
+git tag -a v-baseline-2026-11-29-j fa16b6a08e007724ef52689ae5c8af040773f6dd -F <msg-file>
 ```

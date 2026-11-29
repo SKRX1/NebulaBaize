@@ -9,9 +9,9 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-29-h`
+> 当前最新回滚点 = `v-baseline-2026-11-29-j`
 > （commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`，8080 引擎停放对话缓存升档 conversation-cache-slots 12→20（主人授权）：仓库外活配置 E:\Program Files\Strata-0.2.13\strata-iq3_s.json 的 args 里 --conversation-cache-slots 12→20（仅改 slots 一处、mib 仍 24576、max-context 131072 未误动、LF 不变；备份 .bak-cache-20261129181135），仓库内权威快照 docs/engine-cache-baseline.json 同步更新（slots=20 / previous_slots=12 / restore_flags 含 20）；经 _restart_8080.ps1 自愈拉起，netstat 坐实 listener 换血 15660→10676、/metrics 实测 slots=20 mib=24576；全套 run_tests --full ALL GREEN（含 post-green，120.5s）；本轮 push main 同步远端至 894ddfe，baseline tag -h 按惯例本地保留、E/F 双盘 bundle 兜底。另含别线 RULES.md 三条 chore 落账 b4d63ad）。
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g/h … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-h）为准。
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g/h/i/j … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-j）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1399,4 +1399,14 @@ git tag -a v-baseline-2026-11-29-g 0aa2b3b8bbd68999da8e315a2df6a05f29d9f30f -F <
 
 ```bat
 git tag -a v-baseline-2026-11-29-h 894ddfec15fdcb8dd5477f8dd7012e0ebd671883 -F <msg-file>
+
+本轮在 commit `ecedc7f0f5abd6c16a061a76557ac09f65848260` 打命名回滚点 `v-baseline-2026-11-29-i`（**当时最新回滚点**，非本轮所打，系别线 POSIX 启动器哨兵镜像改动），锁定「弹页哨兵镜像到 POSIX(.sh) 三处 + 扩展 `_gwtab_gate` 锁 .sh 三行」：`run_standalone.sh` 加 guard、`open_when_up.py` write、`start-shipangbaize.sh` clear；`_gwtab_gate` 16 项检查 ALL GREEN（含 POSIX 锁 E1/E2/F1/G1/G2 + diff 变异 H1-H4）；quick 回归 EXIT 0 全绿。较 `-h`（894ddfe）领先 7 个 commit。
+| v-baseline-2026-11-29-i | `ecedc7f0f5abd6c16a061a76557ac09f65848260` | 弹页哨兵镜像到 POSIX(.sh) 三处 + 扩展 _gwtab_gate 锁 .sh 三行（_gwtab_gate 16 检查含 POSIX 锁 ALL GREEN） |
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-29-i）；远端 origin/main 已同步至 ecedc7f。
+git tag -a v-baseline-2026-11-29-i ecedc7f0f5abd6c16a061a76557ac09f65848260 -F <msg-file>
+
+本轮在 commit `fa16b6a08e007724ef52689ae5c8af040773f6dd` 打命名回滚点 `v-baseline-2026-11-29-j`（**当前最新回滚点**），锁定「RULES.md 输入框粘贴链接统一机制规范 + 别线 3 条 RULES 沉淀 chore 落账（commit fa16b6a）」：新增一条输入框规范——「粘贴单条网页链接只留 URL 且彩色可点」统一机制（输入侧复用 app.js 的 pasteLinkOnlyIfNeeded(e,editable)：composer/bugbox-am-desc/sched-task 三框挂 paste 监听；渲染侧裸链可点走 linkifyUrls(raw)，esc 一次后包 <a target=_blank>），连同别线已生效未 commit 的 3 条（CSS bytes 中文注释替换 / 前端 CSS 截图定稿-WCAG 前置 / commit 前 numstat vs ignore-cr-at-eol 对账）做独立 chore commit 落账，numstat 4/0 == --ignore-cr-at-eol 4/0 零行尾污染。本轮 push origin/main 同步至 fa16b6a（先核 behind=0 纯快进、`0 0` 坐实）；全套 `run_tests.py --full` **REGRESSION ALL GREEN（297 suites，含 post-green rollback verify，-i 即被验为可用回滚点，145.9s）**。较 `-i`（ecedc7f）领先 8 个 commit。baseline tag -j 按惯例本地保留、E/F 双盘 bundle 兜底。
+| v-baseline-2026-11-29-j | `fa16b6a08e007724ef52689ae5c8af040773f6dd` | RULES.md 输入框粘贴链接统一机制规范 + 别线 3 条 chore 落账（push origin/main 0/0 + 全套 --full ALL GREEN 含 post-green） |
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-29-j）；远端 origin/main 已同步至 fa16b6a。
+git tag -a v-baseline-2026-11-29-j fa16b6a08e007724ef52689ae5c8af040773f6dd -F <msg-file>
 ```
