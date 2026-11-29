@@ -11669,6 +11669,28 @@ $("img-form").onsubmit = async (ev) => {
 // Shared: render the per-row run-status span (mark + last-run time). Both the
 // Schedule tab list and the sidebar quick-view call this, so the two views stay
 // visually identical. last_run = {ts: epoch-seconds, ok: bool}; null = never ran.
+// Schedule list shows the backend daemon's raw trigger/next tokens (e.g. "daily_at 03:30",
+// "weekly_at 1:05:00", "next=today/tmr 04:30"). The MCP server is a separate process and does
+// not know the frontend language, so the token is the language-neutral contract (it stays
+// English-friendly). We localise purely for display when the UI is in Chinese: parse the known
+// token shape, render a localized label, and fall back to the raw token on anything unexpected
+// (never regress on an unrecognised or malformed value). The task command itself is never touched.
+function schedShowLabel(raw) {
+  if (typeof raw !== "string") return "";
+  if (!(window.i18n && window.i18n.lang === "zh")) return raw;   // en UI shows the raw token as-is
+  var m;
+  if ((m = raw.match(/^daily_at (\d{1,2}:\d{2})$/))) return t("sched.show.daily", { t: m[1] });
+  if ((m = raw.match(/^weekly_at (\d):(?:(\d{1,2}:\d{2})(?::\d{2})?)$/))) return t("sched.show.weekly", { wd: t("sched.show.wd").split(",")[+m[1]] || m[1], t: m[2] || (m[1] + ":00") });
+  if ((m = raw.match(/^monthly_at (\d{1,2}) (\d{1,2}:\d{2})$/))) return t("sched.show.monthly", { d: m[1], t: m[2] });
+  if ((m = raw.match(/^yearly_at (\d{1,2}-\d{1,2}) (\d{1,2}:\d{2})$/))) return t("sched.show.yearly", { md: m[1], t: m[2] });
+  if ((m = raw.match(/^every_minutes (\d+)$/))) return t("sched.show.everyMin", { n: m[1] });
+  if ((m = raw.match(/^every_hours (\d+)$/))) return t("sched.show.everyHour", { n: m[1] });
+  if ((m = raw.match(/^at (.+)$/))) return t("sched.show.oneShot", { t: m[1] });
+  if ((m = raw.match(/^(today|tmr) (\d{1,2}:\d{2})$/))) return (m[1] === "today" ? t("sched.show.today") : t("sched.show.tmr")) + " " + m[2];
+  if ((m = raw.match(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \(one-shot\)$/))) return t("sched.show.oneShot", { t: m[1] });
+  return raw;
+}
+
 function schedStatusSpan(e) {
   const lr = e.last_run;
   if (!lr) return `<span class="sched-row__status">–</span>`;
@@ -11703,8 +11725,8 @@ async function loadSchedule() {
     if (!entries.length) { list.innerHTML = '<div class="sched-row muted">' + t("sched.none") + '</div>'; return; }
     list.innerHTML = entries.map((e) => `<div class="sched-row">` +
       `<span class="sched-row__name" title="${esc(e.task || "")}">${esc(e.name)}</span>` +
-      `<span class="sched-row__trigger">${esc(e.trigger)}</span>` +
-      `<span class="sched-row__next">${esc(e.next)}</span>` +
+      `<span class="sched-row__trigger">${esc(schedShowLabel(e.trigger))}</span>` +
+      `<span class="sched-row__next">${esc(schedShowLabel(e.next))}</span>` +
       `${schedStatusSpan(e)}` +
       `<button class="st-btn st-btn--icon st-btn--icon-sm" data-sched-del="${esc(e.name)}" aria-label="${esc(t("attach.remove"))}" title="${esc(t("attach.remove"))}">${icon("trash")}</button></div>`).join("");
   } catch (e) { list.innerHTML = '<div class="sched-row muted">' + t("sched.loadfailed") + '</div>'; }
@@ -11881,8 +11903,8 @@ async function renderSchedule() {
       const badge = badges.length ? `<span class="muted small" title="${esc(badges.join(mid))}">${esc(badges.join(mid))}</span>` : "";
       return `<div class="sched-row">` +
       `<span class="sched-row__name" title="${esc(e.task || "")}">${esc(e.name)}</span>` +
-      `<span class="sched-row__trigger">${esc(e.trigger)}</span>` + badge +
-      `<span class="sched-row__next">${esc(e.next)}</span>` +
+      `<span class="sched-row__trigger">${esc(schedShowLabel(e.trigger))}</span>` + badge +
+      `<span class="sched-row__next">${esc(schedShowLabel(e.next))}</span>` +
       `${schedStatusSpan(e)}` +
       `<button class="st-btn st-btn--icon st-btn--icon-sm" data-sched-edit="${esc(e.name)}" aria-label="${esc(t("sched.edit"))}" title="${esc(t("sched.edit"))}">${icon("edit")}</button>` +
       `<button class="st-btn st-btn--icon st-btn--icon-sm" data-sched-del="${esc(e.name)}" aria-label="${esc(t("attach.remove"))}" title="${esc(t("attach.remove"))}">${icon("trash")}</button></div>`;
