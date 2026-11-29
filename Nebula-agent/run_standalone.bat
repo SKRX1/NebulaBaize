@@ -69,7 +69,7 @@ if exist "%STOP_FLAG%" (
 
 REM 仅在首次启动时打开浏览器，避免每次重启都弹新标签页
 if not defined GW_STARTED (
-    start /b cmd /c "ping -n 4 127.0.0.1 >nul & start http://127.0.0.1:%PORT%"
+    start /b cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File ""%ROOT%tools\open_when_up.ps1"" %PORT%"
     set "GW_STARTED=1"
 )
 
