@@ -65,6 +65,9 @@ code += `
   syncCtxRefLabel: () => syncCtxRefLabel(),
   apiMessages: () => apiMessages(),
   CTX_REF_BUDGET: () => CTX_REF_BUDGET_CHARS,
+  ctxRefBudget: () => ctxRefBudgetChars(),
+  setCtxRefBudget: (v) => { settings.ctxRefBudget = v; },
+  getCtxRefBudget: () => settings.ctxRefBudget,
 };`;
 win.eval(code);
 const api = win.__api;
@@ -91,6 +94,23 @@ console.log("\n=== T1: ctxRefSummaryText digests user/assistant, skips tool rows
   const big = "字".repeat(api.CTX_REF_BUDGET() + 500);
   const sum2 = api.ctxRefSummaryText({messages: [mkMsg("user", big)]});
   check("truncates a giant message to the char budget", sum2.length <= api.CTX_REF_BUDGET() + 8 && sum2.includes("\u2026"), "len=" + sum2.length);
+}
+
+console.log("\n=== T1b: ctxRefBudget is a drawer-tunable, settings-driven budget (load-bearing differential) ===");
+{
+  const prev = api.getCtxRefBudget();   // read via the in-eval handle (top-level let not visible cross-eval)
+  api.setCtxRefBudget(10000);   // valid, within [800,16000]
+  check("in-range setting drives the live budget", api.ctxRefBudget() === 10000, "live=" + api.ctxRefBudget());
+  const mid = "\u5b57".repeat(9000);   // whole at 10000, but truncated by the 6000 default
+  const kept = api.ctxRefSummaryText({messages: [{role: "user", text: mid}]});
+  check("raised budget keeps a message the default would truncate", kept.includes("\u5b57".repeat(9000)) && !kept.includes("\u2026"), "len=" + kept.length);
+  api.setCtxRefBudget(99);      // below min 800 -> factory default
+  check("below-min setting falls back to the default", api.ctxRefBudget() === api.CTX_REF_BUDGET(), "live=" + api.ctxRefBudget());
+  api.setCtxRefBudget(999999);  // above max 16000 -> factory default
+  check("above-max setting falls back to the default", api.ctxRefBudget() === api.CTX_REF_BUDGET(), "live=" + api.ctxRefBudget());
+  api.setCtxRefBudget("abc");   // non-numeric -> factory default
+  check("non-numeric setting falls back to the default", api.ctxRefBudget() === api.CTX_REF_BUDGET(), "live=" + api.ctxRefBudget());
+  api.setCtxRefBudget(prev);    // restore so later tests are unaffected
 }
 
 console.log("\n=== T2: ctxRefForSession gates by workspace / self / stale id ===");

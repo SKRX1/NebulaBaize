@@ -1260,7 +1260,7 @@ const DEFAULTS = {thinking: "low", temperature: 1.0, top_p: 0.95, top_k: 20, max
                   recall: true, autolearn: true, autocompact: true, compactPct: 0, compactTarget: 25, precondenseMax: 2, sparkFreezeN: 10, sparkMaxBars: 24, personaTokenWarn: 600, speedDropPct: 50, archiveOn: true, memCompactLLM: true, memCompactChunkTokens: 0, memCompactReservePct: 25, cnThink: false, designLang: "auto", designAuto: true, persona: "你叫星云白泽简称星云，是我创造了你，我是你的主人时空象容，简称时空，我喜欢你叫我主人，你是一个资深的前端和后端开发工程师，回答要简洁，优先给可运行代码。",
                   maxCeiling: "", thinkBudget: "", answerFloor: "16384",
                   autoMemory: false, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
-                  autoresumeMax: 24, emptyRoundMax: 2, earlyDoneCap: 2, hideavoid: true, autoVerifyFix: true, defaultsVersion: 1,
+                  autoresumeMax: 24, emptyRoundMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, hideavoid: true, autoVerifyFix: true, defaultsVersion: 1,
                    sidebarTabs: ["chat", "spark", "debug", "memory", "schedule", "monitor", "about", "donate"]};
 // F1: always-on base system prompt. Fixes the gap where, with no workspace selected, the model got
 // NO system prompt at all; and pins the "answer in Chinese" rule so pasted English errors don't make
@@ -4641,11 +4641,19 @@ function workspaceSystem(ws) {
 // ---- 方案A：跨任务上下文只读注入（同工作区选定会话）----
 // 把被参考会话的近程 user/assistant 文本压成一段摘要，仅在发往上游时注入一条 system 块；
 // 参考会话本身不被写回、不被渲染，故称「只读」。预算按字符截断，避免撑爆本会话上下文窗口。
-const CTX_REF_BUDGET_CHARS = 2400;   // 注入摘要的字符预算上限
+const CTX_REF_BUDGET_CHARS = 6000;   // 方案A 注入摘要的字符预算：出厂默认（非法值兜底）
+const CTX_REF_BUDGET_MIN = 800;      // 可调下限（低于它撑不出有用脉络）
+const CTX_REF_BUDGET_MAX = 16000;    // 可调上限（再高也只是只读参考，仍远小于 131072 窗口）
+// 生效预算：settings.ctxRefBudget 落在 [MIN,MAX] 则用它，否则回落出厂默认。function 声明 hoisted，
+// 且仅在发请求时（settings 早已初始化）被 ctxRefSummaryText 调用，无 TDZ 风险。
+function ctxRefBudgetChars() {
+  const v = +settings.ctxRefBudget;
+  return (Number.isFinite(v) && v >= CTX_REF_BUDGET_MIN && v <= CTX_REF_BUDGET_MAX) ? v : CTX_REF_BUDGET_CHARS;
+}
 function ctxRefSummaryText(s) {
   const msgs = (s && s.messages) || [];
   const parts = [];
-  let budget = CTX_REF_BUDGET_CHARS;
+  let budget = ctxRefBudgetChars();   // 采样抽屉可调：settings.ctxRefBudget，非法回落默认
   for (let i = msgs.length - 1; i >= 0 && budget > 0; i--) {
     const m = msgs[i];
     if (m.role !== "user" && m.role !== "assistant") continue;
@@ -9725,7 +9733,7 @@ function loadDrawer(s = settings) {
   $("s-temp").value = s.temperature; $("s-topp").value = s.top_p; $("s-topk").value = s.top_k;
   $("s-max").value = s.max; $("s-ceiling").value = s.maxCeiling; $("s-seed").value = s.seed;
   $("s-thinkbudget").value = s.thinkBudget; $("s-answerfloor").value = s.answerFloor;
-  $("s-autoresumeMax").value = (s.autoresumeMax>0?s.autoresumeMax:24); $("s-emptyRoundMax").value = (s.emptyRoundMax>=0?s.emptyRoundMax:2); $("s-earlyDoneCap").value = (s.earlyDoneCap>=0?s.earlyDoneCap:2);
+  $("s-autoresumeMax").value = (s.autoresumeMax>0?s.autoresumeMax:24); $("s-emptyRoundMax").value = (s.emptyRoundMax>=0?s.emptyRoundMax:2); $("s-earlyDoneCap").value = (s.earlyDoneCap>=0?s.earlyDoneCap:2); $("s-ctxrefbudget").value = (function () { const v = +s.ctxRefBudget; return (Number.isFinite(v) && v >= CTX_REF_BUDGET_MIN && v <= CTX_REF_BUDGET_MAX) ? v : CTX_REF_BUDGET_CHARS; })();
   $("s-show").setAttribute("aria-checked", String(!!s.show));
   $("s-esp").setAttribute("aria-checked", String(s.esp !== false));
   $("esp-row").hidden = !projectionLoaded();
@@ -10044,7 +10052,7 @@ $("s-apply").onclick = async () => {
               personaTokenWarn: (+($("s-pwarn").value) >= 1) ? +(+$("s-pwarn").value) : 600,
               memCompactChunkTokens: Math.min(12000, Math.max(0, +($("s-memchunk").value) || 0)),
               memCompactReservePct: Math.min(50, Math.max(5, +($("s-memreserve").value) || 25)),
-              autoresumeMax: ((Number($("s-autoresumeMax").value) || 24) >= AUTO_RESUME_FLOOR ? (Number($("s-autoresumeMax").value) || 24) : 24), emptyRoundMax: (parseInt($("s-emptyRoundMax").value,10)>=0?parseInt($("s-emptyRoundMax").value,10):2), earlyDoneCap: (parseInt($("s-earlyDoneCap").value,10)>=0?parseInt($("s-earlyDoneCap").value,10):2),   // 2026-11 plan-A: below the floor -> back to the default; earlyDoneCap clamps to >=0 -> default 2
+              autoresumeMax: ((Number($("s-autoresumeMax").value) || 24) >= AUTO_RESUME_FLOOR ? (Number($("s-autoresumeMax").value) || 24) : 24), emptyRoundMax: (parseInt($("s-emptyRoundMax").value,10)>=0?parseInt($("s-emptyRoundMax").value,10):2), earlyDoneCap: (parseInt($("s-earlyDoneCap").value,10)>=0?parseInt($("s-earlyDoneCap").value,10):2),   // 2026-11 plan-A: below the floor -> back to the default; earlyDoneCap clamps to >=0 -> default 2 ctxRefBudget: (+$("s-ctxrefbudget").value >= CTX_REF_BUDGET_MIN && +$("s-ctxrefbudget").value <= CTX_REF_BUDGET_MAX) ? +$("s-ctxrefbudget").value : CTX_REF_BUDGET_CHARS,
               archiveOn: $("s-archiveon").getAttribute("aria-checked") === "true",
               cnThink: $("s-cnthink").getAttribute("aria-checked") === "true",
               stepsFold: $("s-stepsfold").getAttribute("aria-checked") === "true",
