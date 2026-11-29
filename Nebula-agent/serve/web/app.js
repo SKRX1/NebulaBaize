@@ -6948,14 +6948,56 @@ function reorderSpark(dragId, dropId) {
   renderSpark();
 }
 
+// Paste-a-single-link layer (2026-12): returns true if it handled the event by inserting ONLY the
+// link's href as plain text. Guards: not an image paste, clipboard HTML holds EXACTLY one anchor whose
+// href is external (http/mailto), and removing that anchor leaves no other visible text (so a link
+// wrapped in prose, or a multi-link paste, is NOT hijacked). Uses execCommand insertText in a real
+// browser (fires an input event); falls back to a DOM node insert under jsdom which lacks execCommand.
+function pasteLinkOnlyIfNeeded(e, editable) {
+  const cd = e.clipboardData || window.clipboardData;
+  if (!cd || typeof cd.getData !== "function") return false;
+  const html = cd.getData("text/html") || "";
+  if (!/<a[\s>]/i.test(html)) return false;
+  // image paste wins: any image file/item means the upload path, not the link path.
+  let hasImg = [...(cd.files || [])].some((f) => f && f.type && f.type.startsWith("image/"));
+  if (!hasImg && typeof cd.items === "object") {
+    hasImg = [...cd.items].some((it) => it && it.kind === "file" && it.type && it.type.startsWith("image/"));
+  }
+  if (hasImg) return false;
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  const anchors = box.querySelectorAll("a");
+  if (anchors.length !== 1) return false;
+  const href = anchors[0].getAttribute("href") || "";
+  if (!/^(https?:|mailto:)/i.test(href)) return false;
+  const c = box.cloneNode(true); const ca = c.querySelector("a"); if (ca) ca.remove();
+  if ((c.textContent || "").trim() !== "") return false;   // a link wrapped in other text -> let native handle
+  e.preventDefault();
+  if (document.queryCommandSupported && document.queryCommandSupported("insertText")) {
+    document.execCommand("insertText", false, href);
+  } else {
+    editable.appendChild(document.createTextNode(href));
+    autosize(editable);
+  }
+  return true;
+}
 // contenteditable paste: image bytes -> upload to server -> insert <img> at caret; offline
 // or upload failure falls back to inline base64 data URL so the image still survives sanitizeHtml
 // (the sanitizer now allows data:image/* per the scheme whitelist). Plain text paste untouched.
 async function pasteImageToRich(e, editable) {
   const isComposer = (editable === $("input"));
-  if (!modelAcceptsImages()) return;
   const cd = e.clipboardData || window.clipboardData;
   if (!cd) return;
+  // 2026-12: pasting a single web-page link used to land as <a href="URL">TITLE</a>, so the
+  // composer showed the TITLE and the bubble carried "TITLE (URL)". The user wants ONLY the
+  // URL everywhere -- including in the input the instant they paste. If this is NOT an image
+  // paste and the clipboard is exactly one external link and nothing else, collapse it to the
+  // bare URL as plain text right here (before any upload). A bare-URL paste (href == text) or a
+  // link wrapped in other text is left to native paste (and ceText already strips the title at
+  // send time), so normal rich pastes are untouched.
+  if (pasteLinkOnlyIfNeeded(e, editable)) return;
+  // image upload still respects model capability; the link layer above runs regardless
+  if (!modelAcceptsImages()) return;
   let files = [...(cd.files || [])].filter((f) => f && f.type && f.type.startsWith("image/"));
   if (!files.length && typeof cd.items === "object") {
     files = [...cd.items]
@@ -7813,7 +7855,11 @@ function ceTextFromDom(el) {
         sub(n);
         inner = inner.trim();
         const external = /^(https?:|mailto:)/i.test(href);
-        if (external && href !== inner) out += (inner ? inner + " (" + href + ")" : href);
+        // 2026-12: user wants ONLY the URL on a pasted link, not "TITLE (URL)".
+        // An external anchor collapses to just its href; a bare-URL anchor (href ==
+        // inner) was already just the URL, and a non-external href (#frag / relative)
+        // has no usable URL so it keeps its text.
+        if (external) out += href;
         else out += inner || href;
         continue;
       }

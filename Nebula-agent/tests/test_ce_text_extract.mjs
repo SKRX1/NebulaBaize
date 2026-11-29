@@ -46,7 +46,7 @@ win.fetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
 
 win.eval(fs.readFileSync(path.join(WEB, "i18n.js"), "utf8"));
 const appCode = fs.readFileSync(path.join(WEB, "app.js"), "utf8") + `
-;window.__api = { ceText, ceSetText, isCE, insertPlaceholder, removePlaceholder, attachNextPid, sparkHtmlToText };`;
+;window.__api = { ceText, ceSetText, isCE, insertPlaceholder, removePlaceholder, attachNextPid, sparkHtmlToText, pasteLinkOnlyIfNeeded };`;
 win.eval(appCode);
 const api = win.__api;
 
@@ -139,8 +139,9 @@ check("P8 pasted <a href> keeps its URL in ceText output (the reported bug; RED 
   a.appendChild(doc.createTextNode("Release Strata 0.2.17 \u00b7 Niko1221/Strata"));
   inp.appendChild(a);
   const txt = api.ceText(inp);
+  // 2026-12: the user wants ONLY the URL -- the title is now dropped.
   return txt.includes("https://github.com/Niko1221/Strata/releases/tag/v0.2.17")
-      && txt.includes("Release Strata 0.2.17");
+      && !txt.includes("Release Strata");
 })());
 
 check("P9 link text + surrounding text survive interleaved, URL preserved", (() => {
@@ -151,7 +152,9 @@ check("P9 link text + surrounding text survive interleaved, URL preserved", (() 
   inp.appendChild(a);
   inp.appendChild(doc.createTextNode(" and summarize"));
   const txt = api.ceText(inp);
-  return txt.includes("read this:") && txt.includes("https://example.org/release") && txt.includes("summarize");
+  // 2026-12: prose survives, the link collapses to its bare URL, its title text is dropped.
+  return txt.includes("read this:") && txt.includes("https://example.org/release") && txt.includes("summarize")
+      && !txt.includes("the release notes");
 })());
 
 check("N4 bare-URL anchor is NOT duplicated (negative control: href == visible text)", (() => {
@@ -198,5 +201,30 @@ check("N7 sparkHtmlToText appends NO URL for #fragment anchors (negative control
 })());
 
 
-console.log("\nCE-TEXT-EXTRACT: " + (FAILURES.length ? "RED — " + FAILURES.join("; ") : "ALL GREEN"));
+// ---- paste-link layer (2026-12): pasteLinkOnlyIfNeeded collapses a single external link
+//      paste to its bare URL. jsdom has no execCommand, so the helper takes its DOM-append
+//      fallback here; fakePasteEvent builds a minimal clipboardData with only text/html.
+function fakePasteEvent(html) {
+  const data = { "text/html": html || "", "text/plain": "" };
+  return { preventDefault() { this._pd = true; },
+          clipboardData: { getData: (k) => data[k] || "", files: [], items: [] } };
+}
+check("P11 pasteLinkOnlyIfNeeded handles a single external link and leaves only the URL", (() => {
+  api.ceSetText(inp, "");
+  const one = '<a href="https://github.com/Niko1221/Strata">Strata repo</a>';
+  const handled = api.pasteLinkOnlyIfNeeded(fakePasteEvent(one), inp);
+  return handled === true && api.ceText(inp) === "https://github.com/Niko1221/Strata";
+})());
+check("N8 non-link plain-text paste is NOT hijacked (false, nothing inserted)", (() => {
+  api.ceSetText(inp, "");
+  const handled = api.pasteLinkOnlyIfNeeded(fakePasteEvent("<div>just some plain text</div>"), inp);
+  return handled === false && api.ceText(inp) === "";
+})());
+check("N9 a link wrapped in other prose is NOT hijacked (false; native paste handles it)", (() => {
+  api.ceSetText(inp, "");
+  const h = '<div>please read <a href="https://example.org/x">my article</a> thanks</div>';
+  const handled = api.pasteLinkOnlyIfNeeded(fakePasteEvent(h), inp);
+  return handled === false && api.ceText(inp) === "";
+})());
+console.log("\nCE-TEXT-EXTRACT: " + (FAILURES.length ? "RED — " + FAILURES.join("; ") : "ALL GREEN"));
 process.exit(FAILURES.length ? 1 : 0);
