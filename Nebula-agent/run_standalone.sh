@@ -67,12 +67,13 @@ while true; do
         break
     fi
 
-    # Open the browser only on the first start (not on every restart).
+    # Open the browser only on the first start (not on every restart). The
+    # open_when_up.py probe dials the port and opens the tab the instant it
+    # accepts (worst-case 12s backstop), replacing the old fixed `sleep 3`
+    # which blind-waited 3s and could pop an empty page on a slow cold-start.
+    # POSIX counterpart of run_standalone.bat's open_when_up.ps1.
     if [ "$GW_STARTED" = "0" ]; then
-        ( sleep 3
-          if command -v xdg-open >/dev/null 2>&1; then xdg-open "http://127.0.0.1:$PORT" >/dev/null 2>&1
-          elif command -v open >/dev/null 2>&1; then open "http://127.0.0.1:$PORT" >/dev/null 2>&1
-          fi ) &
+        ( "$PYTHON" "$ROOT/tools/open_when_up.py" "$PORT" >/dev/null 2>&1 ) &
         GW_STARTED=1
     fi
 
