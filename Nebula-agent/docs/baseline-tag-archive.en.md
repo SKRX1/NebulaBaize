@@ -12,9 +12,9 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-29-a`
-> (commit `ce64f4020fb35ec51feac56e99ea0c649d7ba498`, Plan A cross-task read-only context injection: picking another session in the same workspace compresses its recent user/assistant text into one digest injected as a SINGLE system block on the way upstream (truncated to CTX_REF_BUDGET_CHARS, tool rows skipped), while the referenced session is never written back or rendered — hence read-only; jsdom differential on the single variable ctxRefId: armed → exactly one more system block than control and no more, empty → no inject, cross-workspace / self / stale id gated to ""; the change handler writes + persists + echoes the label; this round pushed origin main then pushed the tag alone.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-a) section wins.
+> Current latest rollback point = `v-baseline-2026-11-29-b`
+> (commit `fb9f14b3443befab9fb34862a334b45a2db6cb0e`, CTX_REF_BUDGET cross-task context reference summary budget made tunable in the sampling drawer (default 6000) + post-compaction summary budget settings.compactSummaryBudget tunable + s-csbudget/s-ctxrefbudget live feedback + the char-to-token conversion factor collapsed to a single-source constant TOKEN_CHARS_PER_TOKEN + two-tier default baseline lock + RULES.md cross-line distilled entries chore backfill; this round pushed origin main to sync the remote, `-b` kept local-only per convention backed by the E/F dual-disk bundles.)
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-b) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1039,4 +1039,22 @@ Verified: full quick suite `REGRESSION ALL GREEN` (returncode 0); tag deref == `
 
 ```bat
 git tag -a v-baseline-2026-11-29-a ce64f4020fb35ec51feac56e99ea0c649d7ba498 -m "baseline 2026-11-29-a: Plan A cross-task read-only context injection + shared-VRAM-pool contention backoff + pool-full soft reminder"
+```
+
+## 2026-11-29 series: current latest rollback point upgraded to b (ctxref/compaction summary budget tunable + drawer live feedback + single-source token-char factor + RULES cross-line backfill)
+
+This round cuts named rollback point `v-baseline-2026-11-29-b` (**the current latest rollback point**) at commit `fb9f14b3443befab9fb34862a334b45a2db6cb0e`, locking in "CTX_REF_BUDGET cross-task context reference summary budget made tunable in the sampling drawer (default 6000) + post-compaction summary budget settings.compactSummaryBudget tunable + s-csbudget/s-ctxrefbudget live feedback + the char-to-token conversion factor collapsed to a single-source constant TOKEN_CHARS_PER_TOKEN + two-tier default baseline lock + RULES.md cross-line distilled entries chore backfill + temp scratch cleanup". It is 8 commits ahead of `-a` (ce64f40).
+
+Verified: full quick suite `REGRESSION ALL GREEN` (returncode 0); tag deref == `fb9f14b3443befab9fb34862a334b45a2db6cb0e`. `-b` is an annotated tag.
+
+| tag | commit | nature |
+|---|---|---|
+| v-baseline-2026-11-29-b | `fb9f14b3443befab9fb34862a334b45a2db6cb0e` | ctxref/compaction summary budget tunable + drawer live feedback + single-source token-char factor + RULES cross-line backfill (quick suite ALL GREEN) |
+
+**Already on remote?**: local tag, per convention not pushed, pending decision (ls-remote is empty refs/tags/v-baseline-2026-11-29-b).
+
+### Rebuild command (to restore named rollback point b)
+
+```bat
+git tag -a v-baseline-2026-11-29-b fb9f14b3443befab9fb34862a334b45a2db6cb0e -F <msg-file>
 ```

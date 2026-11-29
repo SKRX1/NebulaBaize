@@ -9,9 +9,9 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-29-a`
-> （commit `ce64f4020fb35ec51feac56e99ea0c649d7ba498`，方案A 跨任务上下文只读注入：同工作区选定另一会话的近程 user/assistant 文本压成一条摘要，发往上游时仅注入一条 system 块（按 CTX_REF_BUDGET_CHARS 截断、跳过工具行），参考会话不被写回·不被渲染故称只读；jsdom 差分锁单变量 ctxRefId：armed→比对照多且仅多一条 system 块、空→不注入，跨工作区·自指·失效 id 被 gated 返回 ""；change 处理器写入+持久化+回显；本轮 push main 后单独推该 tag。）
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-a）为准。
+> 当前最新回滚点 = `v-baseline-2026-11-29-b`
+> （commit `fb9f14b3443befab9fb34862a334b45a2db6cb0e`，参考会话摘要预算 CTX_REF_BUDGET 接入采样抽屉可调（默认 6000）+ 压缩后摘要预算 settings.compactSummaryBudget 可调 + s-csbudget/s-ctxrefbudget 即时反馈 + ≈字数换算系数收敛为单一来源常量 TOKEN_CHARS_PER_TOKEN + 双层默认基线锁定 + RULES.md 别线沉淀经验条目 chore 落账；本轮 push main 同步远端，`-b` 按惯例仅本地保留由 E/F 双盘 bundle 兜底。）
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-b）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1239,4 +1239,22 @@ git tag -a v-baseline-2026-11-28-g b3e6899f39d830e2c26c7712c05944b15cd64c21 -m "
 
 ```bat
 git tag -a v-baseline-2026-11-29-a ce64f4020fb35ec51feac56e99ea0c649d7ba498 -m "baseline 2026-11-29-a: Plan A cross-task read-only context injection + shared-VRAM-pool contention backoff + pool-full soft reminder"
+```
+
+## 2026-11-29 系列：当前最新回滚点升级到 b（参考会话/压缩摘要预算可调 + drawer 即时反馈 + ≈字数单一来源 + RULES 别线沉淀落账）
+
+本轮在 commit `fb9f14b3443befab9fb34862a334b45a2db6cb0e` 打命名回滚点 `v-baseline-2026-11-29-b`（**当前最新回滚点**），锁定「参考会话摘要预算 CTX_REF_BUDGET 接入采样抽屉可调（默认 6000）+ 压缩后摘要预算 settings.compactSummaryBudget 可调 + s-csbudget/s-ctxrefbudget 即时反馈 + ≈字数换算系数收敛为单一来源常量 TOKEN_CHARS_PER_TOKEN + 双层默认基线锁定 + RULES.md 别线沉淀经验条目 chore 落账 + temp 脚手架清理」。较 `-a`（ce64f40）领先 8 个 commit。
+
+已实测：全套 quick 回归 `REGRESSION ALL GREEN`（returncode 0）；tag deref == `fb9f14b3443befab9fb34862a334b45a2db6cb0e`。`-b` 为 annotated tag。
+
+| tag | commit | 性质 |
+|---|---|---|
+| v-baseline-2026-11-29-b | `fb9f14b3443befab9fb34862a334b45a2db6cb0e` | 参考会话/压缩摘要预算可调 + drawer 即时反馈 + ≈字数单一来源 + RULES 别线沉淀落账（quick 全套 ALL GREEN） |
+
+**是否已在远端**：本地 tag、按惯例未推、留待拍板（ls-remote 为空 refs/tags/v-baseline-2026-11-29-b）。
+
+### 重建命令（如需恢复命名回滚点 b）
+
+```bat
+git tag -a v-baseline-2026-11-29-b fb9f14b3443befab9fb34862a334b45a2db6cb0e -F <msg-file>
 ```
