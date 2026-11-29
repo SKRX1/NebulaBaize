@@ -194,5 +194,31 @@ console.log("\n=== B5. focus trap + close-restore (a11y keyboard, 2026-11-26) ==
     m.isConnected === false, "isConnected=" + m.isConnected);
 }
 
+console.log("\n=== C. 勾选框文字标签真进 DOM（2026-11-29 删除确认弹窗补回标签） ===");
+{
+  const { win } = await freshBoot();
+  let res = "PENDING";
+  win.__ask.askConfirm("del?", { checkbox: { label: "同时删除文件夹内的图片文件（送回收站）", checked: true, testid: "batch-check" } }).then((v) => { res = v; });
+  await tick();
+  const m = lastModal(win);
+  // The whole reason this gate exists: askConfirm once appended the bare box (card.appendChild(box))
+  // instead of the wrapping <label>, so the label's text node was orphaned and the checkbox rendered
+  // with NO text (the owner's "勾选框左边没有文字" report). The fix appends lab. These two asserts are
+  // the load-bearing regression lock -- if someone flips back to append(box) alone, C1 goes RED.
+  const lab = m ? m.querySelector(".ask-confirm__check") : null;
+  check("C1 the checkbox renders WITH its label text inside the live dialog (label not orphaned)",
+    !!lab && lab.textContent.includes("同时删除文件夹内的图片文件"), "lab=" + (lab ? JSON.stringify(lab.textContent) : "(none)"));
+  const ck = m ? m.querySelector('[data-testid="batch-check"]') : null;
+  check("C2 the checkbox is default-checked and reachable inside the dialog (label wraps it -> still in DOM tree)",
+    !!ck && ck.checked === true && lab && lab.contains(ck), "ck=" + (ck ? ck.checked : "(none)"));
+  // clicking OK must still resolve {confirmed:true, checked:true}; toggling then confirming proves
+  // emit reads the live box.checked even though the box now lives nested inside lab.
+  ck.click();   // uncheck
+  buttonsOf(win).find((b) => b.className.includes("st-btn--primary")).click();
+  await tick();
+  check("C3 emit still reads the live box.checked through the lab wrapper (uncheck -> {confirmed:true, checked:false})",
+    res && res.confirmed === true && res.checked === false, "res=" + JSON.stringify(res));
+}
+
 console.log("\n" + (FAILURES.length ? "ASK-CONFIRM-GATE: " + FAILURES.length + " FAILED -> " + FAILURES.join(" | ") : "ASK-CONFIRM-GATE: ALL GREEN (centered reusable confirm + 确定/取消/Esc/遮罩 + a11y + concurrency decoy)"));
 process.exit(FAILURES.length ? 1 : 0);
