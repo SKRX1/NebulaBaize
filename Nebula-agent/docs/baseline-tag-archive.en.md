@@ -12,9 +12,9 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-29-c`
-> (commit `6cc48caea59e38226686b0feaf3c031ef0a5dad3`, two startup-acceleration perf items: executor.start_all switched from serial to parallel boot of MCP stdio subprocesses (9 servers cold-start serial 0.422s -> parallel 0.097s ~4.3x, removing accumulated serial handshakes) + selfcheck check_upstream/check_proxy_config TCP probe timeout 3s -> 0.5s (no longer blocking 3s each when a port is not yet up; a loopback connect completes in <1ms, so only the dead-wait ceiling is shortened, behavior unchanged while the port is listening); this round pushed origin main to sync the remote at 6cc48ca, `-c` kept local-only per convention backed by the E/F dual-disk bundles.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-c) section wins.
+> Current latest rollback point = `v-baseline-2026-11-29-d`
+> (commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`, fix for slow 8099 page open: run_standalone.bat gated the browser launch behind `ping -n 4` (a loopback ping measured to take 18.81s here) and now opens via a port-readiness probe tools\open_when_up.ps1 (a PowerShell TcpClient dialing %PORT%, opens the instant the port accepts, measured 0.08s end-to-end); this round also includes selfcheck probe timeout 0.5s -> 0.2s; the backend is measured NOT to be the bottleneck (cold-start bind 0.36s, first paint / all APIs in ms); this round pushed origin main to sync the remote at dddda7c, `-d` kept local-only per convention backed by the E/F dual-disk bundles.)
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-d) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1075,4 +1075,22 @@ Verified: 8099 was restarted via tools\_restart_8099.ps1 to load the new code (r
 
 ```bat
 git tag -a v-baseline-2026-11-29-c 6cc48caea59e38226686b0feaf3c031ef0a5dad3 -F <msg-file>
+```
+
+## 2026-11-29 series: current latest rollback point upgraded to d (fix slow 8099 open: ping delay swapped for a port-readiness probe)
+
+This round cuts named rollback point `v-baseline-2026-11-29-d` (**the current latest rollback point**) at commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`, locking in "the fix for slow 8099 page open". The true root cause was not the gateway but run_standalone.bat line 72, which gated the browser launch behind `ping -n 4 127.0.0.1` as a 'wait for gateway up' timer -- a loopback ping on this machine measurably costs 18.81s (Windows loopback ping has a large fixed cost) while the gateway binds 8099 in ~0.36s (measured), so the tab waited ~18s on ping for a ready port. The fix swaps that ping for a port-readiness probe tools\open_when_up.ps1 (a PowerShell TcpClient dialing %PORT%, opens the browser the instant the port accepts a connection, worst-case 12s backstop so it never hangs; the probe port is passed by the bat as a positional %PORT% arg -- differential test: passing 8099 = 0.08s vs passing 59999 = markedly longer, proving it is not hardcoded). This round also includes selfcheck probe timeout 0.5s -> 0.2s (cf2d424). It is 3 commits ahead of `-c` (6cc48caea59e38226686b0feaf3c031ef0a5dad3): `20b7737` (docs backfill of -c), `cf2d424` (perf selfcheck 0.2s), `dddda7c` (fix slow-open fix).
+
+Verified: open_when_up.ps1 full run (incl powershell cold-start + port probe + opening the tab) is only 0.08s (old ping 18.81s); the backend is in ms throughout (cold-start bind 0.36s, first paint GET / 39ms, app.js 2ms, all APIs 1-2ms); full quick suite `REGRESSION ALL GREEN` (returncode 0); tag deref == `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`. `-d` is an annotated tag.
+
+| tag | commit | nature |
+|---|---|---|
+| v-baseline-2026-11-29-d | `dddda7c6e52c3b8fdd1d87bd33379289642ced0a` | fix slow 8099 open: ping delay swapped for a port-readiness probe (measured 18.8s -> 0.08s) (quick suite ALL GREEN) |
+
+**Already on remote?**: local tag, per convention not pushed, pending decision (ls-remote is empty refs/tags/v-baseline-2026-11-29-d).
+
+### Rebuild command (to restore named rollback point d)
+
+```bat
+git tag -a v-baseline-2026-11-29-d dddda7c6e52c3b8fdd1d87bd33379289642ced0a -F <msg-file>
 ```

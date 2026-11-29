@@ -9,9 +9,9 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-29-c`
-> （commit `6cc48caea59e38226686b0feaf3c031ef0a5dad3`，启动加速两处 perf：executor.start_all 由串行改并行 boot MCP stdio 子进程（9 server 串行 0.422s→并行 0.097s ~4.3x）+ selfcheck 上游/代理 TCP 探活 timeout 3s→0.5s；已分离重启 8099 加载新码（listener 17716→10500 换血 PASS）；本轮 push main 同步远端至 6cc48ca，`-c` 按惯例仅本地保留由 E/F 双盘 bundle 兜底。）
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-c）为准。
+> 当前最新回滚点 = `v-baseline-2026-11-29-d`
+> （commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`，修打开 8099 慢：run_standalone.bat 浏览器弹出延时由 ping -n 4（实测回环 ping 18.81s）换端口就绪探针 tools\open_when_up.ps1（TcpClient 连 %PORT%，端口一 accept 即弹，实测整链路 0.08s）；并含 selfcheck 探活 0.5s→0.2s；后端实测非瓶颈（冷启动 bind 0.36s、首屏/API 全 ms 级）；本轮 push main 同步远端至 dddda7c，`-d` 按惯例仅本地保留由 E/F 双盘 bundle 兜底。）
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-d）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1275,4 +1275,22 @@ git tag -a v-baseline-2026-11-29-b fb9f14b3443befab9fb34862a334b45a2db6cb0e -F <
 
 ```bat
 git tag -a v-baseline-2026-11-29-c 6cc48caea59e38226686b0feaf3c031ef0a5dad3 -F <msg-file>
+```
+
+## 2026-11-29 系列：当前最新回滚点升级到 d（修打开 8099 慢：ping 延时换端口就绪探针）
+
+本轮在 commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a` 打命名回滚点 `v-baseline-2026-11-29-d`（**当前最新回滚点**），锁定「修打开 8099 慢的根因修复」。真根因不在网关，而在 run_standalone.bat 第72行用 `ping -n 4 127.0.0.1` 当「等网关就绪」延时再弹浏览器——实测本机回环 ping 4 次耗时 18.81s（Windows 回环 ping 巨大固定开销），而网关进程拉起→bind 8099 实测仅 0.36s 即就绪，浏览器被 ping 白等约 18 秒。修复=把 ping 计时换成端口就绪探针 tools\open_when_up.ps1（PowerShell TcpClient 连 %PORT%，端口一 accept 立即弹浏览器，最坏 12s 兜底不挂死；探针端口由 bat 用 %PORT% 变量作位置参数传入，差分实测传 8099=0.08s / 传 59999=明显更长，证明非硬编码）。本轮另含 selfcheck 探活 0.5s→0.2s（cf2d424）。较 `-c`（6cc48caea59e38226686b0feaf3c031ef0a5dad3）领先 3 个 commit：`20b7737`（docs 补登 -c）、`cf2d424`（perf selfcheck 0.2s）、`dddda7c`（fix 打开慢修复）。
+
+已实测：open_when_up.ps1 整链路含 powershell 冷启动 + 端口探针 + 开标签页仅 0.08s（旧 ping 18.81s）；网关后端全程 ms 级（冷启动 bind 0.36s、首屏 GET / 39ms、app.js 2ms、各 API 1-2ms）；全套 quick 回归 `REGRESSION ALL GREEN`（returncode 0）；tag deref == `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`。`-d` 为 annotated tag。
+
+| tag | commit | 性质 |
+|---|---|---|
+| v-baseline-2026-11-29-d | `dddda7c6e52c3b8fdd1d87bd33379289642ced0a` | 修打开 8099 慢：ping 延时换端口就绪探针（实测 18.8s→0.08s）（quick 全套 ALL GREEN） |
+
+**是否已在远端**：本地 tag、按惯例未推、留待拍板（ls-remote 为空 refs/tags/v-baseline-2026-11-29-d）。
+
+### 重建命令（如需恢复命名回滚点 d）
+
+```bat
+git tag -a v-baseline-2026-11-29-d dddda7c6e52c3b8fdd1d87bd33379289642ced0a -F <msg-file>
 ```
