@@ -13,7 +13,8 @@ const SRC = readFileSync(path.join(ROOT, "serve", "web", "app.js"), "utf8");
 let fails = 0;
 const ok = (name, cond) => { console.log((cond ? "PASS" : "FAIL") + "  " + name); if (!cond) fails++; };
 
-ok("S1 MAX_ATTEMPTS constant present", SRC.includes("const MAX_ATTEMPTS = 2;"));
+ok("S1 MAX_ATTEMPTS constant present (exponential ladder)", SRC.includes("const MAX_ATTEMPTS = 4;"));
+ok("S1b RESIGHT_BACKOFF ladder = [2000, 4000, 8000]", SRC.includes("const RESIGHT_BACKOFF = [2000, 4000, 8000];"));
 ok("S2 retry trigger on SSE error chunk", SRC.includes('if (j && j.error && typeof j.error.message === "string") { errHit = j.error.message; continue; }'));
 ok("S3 transient-only gate (regex on errHit)", SRC.includes('if (attempt >= MAX_ATTEMPTS || !/exceeded/i.test(errHit)) break;'));
 ok("S4 fetch-throw path gates on exceeded too", SRC.includes('if (attempt >= MAX_ATTEMPTS || !(e && e.message && /exceeded/i.test(String(e.message)))) throw e;'));
@@ -67,7 +68,7 @@ async function runDifferential(name, expected, fetchScript) {
   const fn = new Function(
     "fetchWithRetry", "sleep", "headers", "requestModel", "COMPACT_SYS",
     "COMPACT_THINK_EFFORT", "compactThinkBudget", "compactChunkMaxTokens",
-    "activeId", "t", "toast", "TextDecoder", "userPrompt",
+    "activeId", "t", "toast", "TextDecoder", "userPrompt", "RESIGHT_BACKOFF",
     `"use strict"; return (async function(userPrompt){${fnBody}})(userPrompt);`
   );
 
@@ -75,7 +76,7 @@ async function runDifferential(name, expected, fetchScript) {
   try {
     result = await fn(fetchWithRetry, sleep, headers, requestModel, COMPACT_SYS,
       COMPACT_THINK_EFFORT, compactThinkBudget, compactChunkMaxTokens,
-      activeId, t, toast, globalThis.TextDecoder, "test prompt");
+      activeId, t, toast, globalThis.TextDecoder, "test prompt", [2000, 4000, 8000]);
   } catch (e) { error = e; }
 
   const pass = expected.calls === calls &&
@@ -118,8 +119,8 @@ await runDifferential(
 
 // D5 guard: second attempt also gets exceeded -> budget exhausted, throws empty summary
 await runDifferential(
-  "D5 budget EXACTLY ONE -- second exceeded throws",
-  { calls: 2, msg: "empty summary" },
+  "D5 budget EXHAUSTED after the ladder -- every attempt exceeded throws",
+  { calls: 4, msg: "empty summary" },
   () => makeStream([{ error: { message: "upstream error: context window exceeded even when compacting" } }])
 );
 

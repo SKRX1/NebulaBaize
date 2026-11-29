@@ -462,6 +462,8 @@ main { flex: 1; min-height: 0; display: flex; }
 .cc-bars[hidden] { display: none; }
 .cc-note { margin: 0; }
 .cc-note:empty { display: none; }
+.cc-warn { color: var(--st-warn-text); background: var(--st-warn-tint); border-radius: 8px; padding: 6px 10px; margin: 8px 0 0; font-size: var(--st-fs-sm); line-height: 1.45; }
+.cc-warn[hidden] { display: none; }
 .mcp-card { display: flex; flex-direction: column; gap: var(--st-s-3); }
 /* Column contract (non-obvious, read before touching):
    1. the input column is `auto` — it hugs the widest input (content-sized, clamped

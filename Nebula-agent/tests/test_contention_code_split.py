@@ -80,15 +80,21 @@ check("chat.resume.cmd.context_contention present exactly twice (zh+en pair)",
 app = read_text("serve/web/app.js")
 check("continueTask keys only context_overflow for compaction",
       'if (m && m.notice && m.notice.code === "context_overflow") {' in app)
-# Scope "no special-case" to continueTask's OWN body (a slice between its definition and the next
-# function). A whole-file count==0 lock is now wrong: Plan-A (2026-11) deliberately added a
-# context_contention exclusion into maybeAutoResume's mainResumable guard, so the token legitimately
-# appears elsewhere -- but continueTask must STILL continue in place for it (rely on fall-through).
+# continueTask routing (2026-11-29 Plan B update): ONLY context_overflow goes through compact.
+# A context_contention notice does NOT compact (compaction is a no-op against pool pressure) -- it
+# backs off one RESIGHT_BACKOFF step then resends in place via the generic send(). The design intent
+# "contention continues in place, never compacts" is preserved; what changed is it now backs off
+# FIRST. Lock it as a differential: the contention branch segment carries await sleep(RESIGHT_BACKOFF) +
+# send(), and carries NO compactConversation (the real overflow path above still owns that).
 _ct_start = app.index("function continueTask(")
 _ct_end = app.index("\nfunction ", _ct_start + 1)
 _ct_body = app[_ct_start:_ct_end]
-check("continueTask body does NOT special-case context_contention (fall-through is the design)",
-      "context_contention" not in _ct_body)
+check("continueTask still keys ONLY context_overflow for compaction",
+      _ct_body.count("compactConversation(") >= 1 and _ct_body[ : _ct_body.index("context_contention")].count("compactConversation(") >= 1)
+_seg = _ct_body[_ct_body.index("context_contention"):]
+_seg = _seg[:_seg.index("send()")] if "send()" in _seg else _seg
+check("continueTask contention branch backs off then re-sends, NOT compact (load-bearing)",
+      "await sleep(RESIGHT_BACKOFF" in _seg and "compactConversation(" not in _seg, "seg_compact=%d" % _seg.count("compactConversation("))
 # auto-resume STILL excludes context_overflow; Plan-A additionally excludes context_contention so a
 # shared-pool wall is parked for the human instead of auto-bricked every 3s and spamming the banner.
 check("auto-resume excludes context_overflow (true overflow never auto-resumes)",

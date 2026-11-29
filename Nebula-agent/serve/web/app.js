@@ -554,6 +554,16 @@ function renderConvCache(c) {
   $("cc-note").textContent = c.enabled
     ? t("mon.cc.note.on")
     : t("mon.cc.note.off");
+  // Shared-KV-pool full (live/parked conversations have reached the engine slots ceiling):
+  // a new request is refused the moment it triggers an eviction, so gently tell the user to
+  // close idle sessions. Gated on the real ceiling (slots>0 and parked>=slots), so it NEVER
+  // shows on an older server or an under-cap pool -- that is the load-bearing differential.
+  const warn = $("cc-warn");
+  if (warn) {
+    const full = !!(c.enabled && c.slots && c.parked >= c.slots);
+    warn.hidden = !full;
+    if (full) warn.textContent = t("mon.cc.warn", { n: fmt(c.slots) });
+  }
 }
 
 function renderTotals(t) {
@@ -3078,7 +3088,7 @@ async function saveProposalToFile(mm, p) {
   }
 }
 
-function continueTask(btn) {
+async function continueTask(btn) {
   if (busy) return;
   const host = btn && btn.closest(".st-msg");
   const m = host ? messages[+host.dataset.i] : null;
@@ -3090,6 +3100,14 @@ function continueTask(btn) {
     continueRequested = true;   // A: asked for by the Continue button -> must not be deferred
     compactConversation(true);
     return;
+  }
+  // A shared-KV-pool contention notice means the engine EVICTED someone to make room but the
+  // pool may still be full from OTHER live sessions. A manual continue pressed instantly would
+  // just re-brick the same wall. So wait a backoff step first (the pool frees as idle sessions
+  // park), then resend. Manual-path only; auto-resume stays excluded for contention.
+  if (m && m.notice && m.notice.code === "context_contention") {
+    toast("info", t("chat.resume.contention.backoff"), String(RESIGHT_BACKOFF[0]));
+    await sleep(RESIGHT_BACKOFF[0]);   // give the pool time to free before re-issuing
   }
   // Resume command must name the REAL reason this turn stopped (not a hardcoded one) --
   // a gateway-restart stop must not be told it was a tool-round limit. Key is built from the
@@ -3821,6 +3839,10 @@ function compactThinkBudget() { return thinkingBudget(COMPACT_THINK_EFFORT) || 1
 // One bounded summarisation request through the SAME streaming endpoint the chat uses (the gateway's
 // agent loop only speaks SSE). strata_compact bypasses the proactive guard; no strata_workspace /
 // recall / tool extras — this is a pure summarise call.
+// Module-level exponential backoff for transient SHARED-KV-pool contention: a 400 refusal that
+// triggers an eviction clears over seconds as idle sessions park, so re-issue in growing steps.
+const RESIGHT_BACKOFF = [2000, 4000, 8000];
+
 async function llmSummarize(userPrompt) {
   const reqChars = COMPACT_SYS.length + (userPrompt || "").length;
   const body = {model: requestModel(), stream: true, temperature: 0.2,
@@ -3838,14 +3860,15 @@ async function llmSummarize(userPrompt) {
   // same "exceeded" wording is caught too. Retry budget: EXACTLY ONE, and only for an
   // exceeded-shaped failure -- a genuine full-window overflow or any other error fails
   // fast like before.
-  const MAX_ATTEMPTS = 2;   // 1 normal + 1 transient-contention retry
+  const MAX_ATTEMPTS = 4;   // 1 normal + 3 transient-contention retries
+  // RESIGHT_BACKOFF is module-level (shared with continueTask contention resend).
   for (let attempt = 1; ; attempt++) {
     let r;
     try {
       r = await fetchWithRetry("v1/chat/completions", {method: "POST", headers: headers(true), body: JSON.stringify(body)}, {retries: 1, base: 800});
     } catch (e) {
       if (attempt >= MAX_ATTEMPTS || !(e && e.message && /exceeded/i.test(String(e.message)))) throw e;
-      await sleep(900);
+      await sleep(RESIGHT_BACKOFF[attempt - 1] || 8000);   // backoff 2s/4s/8s before re-issuing this chunk
       continue;
     }
     if (!r.ok) throw new Error("HTTP " + r.status);
@@ -3872,7 +3895,7 @@ async function llmSummarize(userPrompt) {
     if (!out.trim()) out = reasoningAcc;   // #chunkfail: small quantized models emit reasoning-only (content_chars:0); honor "reasoning counts as content" so the summarise call is not judged empty
     if (out.trim()) return out.trim();
     if (attempt >= MAX_ATTEMPTS || !/exceeded/i.test(errHit)) break;   // not transient contention -- fail fast
-    await sleep(900);   // the contention is transient: pause and re-issue this chunk once
+    await sleep(RESIGHT_BACKOFF[attempt - 1] || 8000);   // the contention is transient: pause (2s/4s/8s) and re-issue this chunk
   }
   throw new Error("empty summary");
 }
