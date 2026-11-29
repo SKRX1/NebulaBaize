@@ -12,9 +12,9 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-29-f`
+> Current latest rollback point = `v-baseline-2026-11-29-g`
 > (commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`, fix for slow 8099 page open: run_standalone.bat gated the browser launch behind `ping -n 4` (a loopback ping measured to take 18.81s here) and now opens via a port-readiness probe tools\open_when_up.ps1 (a PowerShell TcpClient dialing %PORT%, opens the instant the port accepts, measured 0.08s end-to-end); this round also includes selfcheck probe timeout 0.5s -> 0.2s; the backend is measured NOT to be the bottleneck (cold-start bind 0.36s, first paint / all APIs in ms); this round pushed origin main to sync the remote at dddda7c, `-d` pushed to origin this round on the owner's go-ahead (peel-verified dddda7c) and backed by the E/F dual-disk bundles.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-f) section wins.
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-g) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1166,4 +1166,20 @@ This round pushed `origin/main` fast-forward to `13de01d` (a pre-push fetch prov
 
 ```bat
 git tag -a v-baseline-2026-11-29-f 13de01d554a93a608b162e870012fe548353264f -F <msg-file>
+```
+
+## 2026-11-29 series (cont.): current latest rollback point upgraded to g (kept)
+
+This round cuts named rollback point `v-baseline-2026-11-29-g` (**the current latest rollback point**) at commit `0aa2b3b8bbd68999da8e315a2df6a05f29d9f30f`, locking in "add the real-exit-code test for backup-bundle.py itself, tests/test_backup_bundle_paths.py (two differential tracks: the importable pure function rehearse_from_bundle on a throwaway bundle locks head/count/tag any-mismatch -> red>0 and a non-cloneable bundle -> clone-fail red>=1; an importlib-loaded main() with a fake sh() locks bundle-create-fail / verify-fail -> rc 1 and --no-mirror skipping the mirror with shutil.copy never called, plus a differential proving the mirror branch IS entered without --no-mirror), registered in the run_tests.py SUITES backup cluster (a PASS line under --quick, the full suite ALL GREEN)", plus the ledger -f registration (a785fbd, test_ledger_tag_parity self-bootstrap ALL GREEN).
+
+It is 2 commits ahead of `-f` (13de01d): `a785fbd` (docs register -f), `0aa2b3b` (test the backup-bundle.py body). This round pushed `origin/main` fast-forward to `0aa2b3b` (a pre-push fetch behind=0, a post-push refetch `0 0`). It then re-ran the E/F dual-disk bundle via `_dual_backup.py --keep 14` (pinning the final HEAD that includes this registration commit + tag `-g`) and ran `git fsck --full` to check object-database integrity.
+
+| v-baseline-2026-11-29-g | `0aa2b3b8bbd68999da8e315a2df6a05f29d9f30f` | add the two-track differential exit-code test for backup-bundle.py itself (mismatch / create / verify fail -> rc1 + --no-mirror switch) registered in run_tests + ledger register -f |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-29-g); origin/main is synced to 0aa2b3b.
+
+### Rebuild command (to restore the current rollback point g exactly)
+
+```bat
+git tag -a v-baseline-2026-11-29-g 0aa2b3b8bbd68999da8e315a2df6a05f29d9f30f -F <msg-file>
 ```

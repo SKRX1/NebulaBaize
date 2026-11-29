@@ -9,9 +9,9 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-29-f`
+> 当前最新回滚点 = `v-baseline-2026-11-29-g`
 > （commit `dddda7c6e52c3b8fdd1d87bd33379289642ced0a`，修打开 8099 慢：run_standalone.bat 浏览器弹出延时由 ping -n 4（实测回环 ping 18.81s）换端口就绪探针 tools\open_when_up.ps1（TcpClient 连 %PORT%，端口一 accept 即弹，实测整链路 0.08s）；并含 selfcheck 探活 0.5s→0.2s；后端实测非瓶颈（冷启动 bind 0.36s、首屏/API 全 ms 级）；本轮 push main 同步远端至 dddda7c，`-d` 本轮经主人授权单推 origin 上远端（peel 坐实 dddda7c）并由 E/F 双盘 bundle 兜底。）
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-f）为准。
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-g）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1366,4 +1366,20 @@ git tag -a v-baseline-2026-11-29-e 952c871e6bf15a994a822fe8e65fdad860dc2c82 -F <
 
 ```bat
 git tag -a v-baseline-2026-11-29-f 13de01d554a93a608b162e870012fe548353264f -F <msg-file>
+```
+
+## 2026-11-29 系列（继）：当前最新回滚点升级为 g（保留）
+
+本轮在 commit `0aa2b3b8bbd68999da8e315a2df6a05f29d9f30f` 打命名回滚点 `v-baseline-2026-11-29-g`（**当前最新回滚点**），锁定「给 backup-bundle.py 本体补退出码路径测试 `tests/test_backup_bundle_paths.py`（双轨差分：importable 纯函数 `rehearse_from_bundle` 在 throwaway bundle 上锁 head/count/tag 任一不符→red>0、bundle 不可 clone→clone-fail red>=1；importlib 加载 `main()` 用 fake sh() 锁 bundle-create-fail/verify-fail→rc1、`--no-mirror` 跳过镜像 shutil.copy 未被调 + 差分证去 --no-mirror 时镜像分支确进入）并登记 run_tests.py SUITES backup 簇（--quick PASS、全套 ALL GREEN）」+ 账本补登 -f（a785fbd，test_ledger_tag_parity 自举全绿）。
+
+较 `-f`（13de01d）领先 2 个 commit：`a785fbd`（docs 补登 -f）、`0aa2b3b`（test backup-bundle 本体测试）。本轮 push `origin/main` 快进同步至 `0aa2b3b`（push 前 fetch behind=0，push 后 refetch `0 0`）。随后经 `_dual_backup.py --keep 14` 重做 E/F 双盘 bundle（固化含本登记 commit 的最终 HEAD + tag `-g`），并跑 `git fsck --full` 体检对象库完整性。
+
+| v-baseline-2026-11-29-g | `0aa2b3b8bbd68999da8e315a2df6a05f29d9f30f` | 给 backup-bundle.py 本体补双轨差分退出码测试（mismatch/create/verify fail→rc1 + --no-mirror switch）登记 run_tests + 账本补登 -f |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-29-g）；远端 origin/main 已同步至 0aa2b3b。
+
+### 重建命令（如需精确恢复当前回滚点 g）
+
+```bat
+git tag -a v-baseline-2026-11-29-g 0aa2b3b8bbd68999da8e315a2df6a05f29d9f30f -F <msg-file>
 ```
