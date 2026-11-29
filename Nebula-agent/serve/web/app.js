@@ -11686,6 +11686,7 @@ function schedShowLabel(raw) {
   if ((m = raw.match(/^every_minutes (\d+)$/))) return t("sched.show.everyMin", { n: m[1] });
   if ((m = raw.match(/^every_hours (\d+)$/))) return t("sched.show.everyHour", { n: m[1] });
   if ((m = raw.match(/^at (.+)$/))) return t("sched.show.oneShot", { t: m[1] });
+  if ((m = raw.match(/^today\/tmr (\d{1,2}:\d{2})$/))) return t("sched.show.today") + "/" + t("sched.show.tmr") + " " + m[1];  // backend can't tell today vs tomorrow; renders 今天/明天
   if ((m = raw.match(/^(today|tmr) (\d{1,2}:\d{2})$/))) return (m[1] === "today" ? t("sched.show.today") : t("sched.show.tmr")) + " " + m[2];
   if ((m = raw.match(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \(one-shot\)$/))) return t("sched.show.oneShot", { t: m[1] });
   return raw;
