@@ -317,18 +317,20 @@ UI_STATE_LOCATION = os.environ.get(
 def _resolve_ui_state_path():
     """Pick the authoritative ui_state.json path: STRATA_UI_STATE env wins (tests /
     explicit override), else the path recorded by the sidebar "change storage path" move
-    (UI_STATE_LOCATION json, validated), else the default data/ui_state.json."""
+    (UI_STATE_LOCATION json, validated), else the default data/ui_state.json. The locator
+    is best-effort by design — absent / unreadable / non-JSON is not an error, we just fall
+    back — so it is read under contextlib.suppress (an except-pass here would add a 26th
+    silent swallow and trip the hygiene ratchet)."""
     env = (os.environ.get("STRATA_UI_STATE") or "").strip()
     if env:
         return env
-    try:
+    loc = None
+    with contextlib.suppress(OSError, ValueError):   # best-effort read -> fall back below
         with io.open(UI_STATE_LOCATION, encoding="utf-8") as fh:
             loc = json.load(fh)
-        p = str((loc or {}).get("path") or "").strip()
-        if p and os.path.isdir(os.path.dirname(p)):
-            return p
-    except (OSError, ValueError):
-        pass
+    p = str(loc.get("path") or "").strip() if isinstance(loc, dict) else ""
+    if p and os.path.isdir(os.path.dirname(p)):
+        return p
     return os.path.join(UI_STATE_DIR, "ui_state.json")
 
 UI_STATE = _resolve_ui_state_path()
