@@ -9,9 +9,9 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-29-j`
+> 当前最新回滚点 = `v-baseline-2026-11-29-k`
 > （commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`，8080 引擎停放对话缓存升档 conversation-cache-slots 12→20（主人授权）：仓库外活配置 E:\Program Files\Strata-0.2.13\strata-iq3_s.json 的 args 里 --conversation-cache-slots 12→20（仅改 slots 一处、mib 仍 24576、max-context 131072 未误动、LF 不变；备份 .bak-cache-20261129181135），仓库内权威快照 docs/engine-cache-baseline.json 同步更新（slots=20 / previous_slots=12 / restore_flags 含 20）；经 _restart_8080.ps1 自愈拉起，netstat 坐实 listener 换血 15660→10676、/metrics 实测 slots=20 mib=24576；全套 run_tests --full ALL GREEN（含 post-green，120.5s）；本轮 push main 同步远端至 894ddfe，baseline tag -h 按惯例本地保留、E/F 双盘 bundle 兜底。另含别线 RULES.md 三条 chore 落账 b4d63ad）。
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g/h/i/j … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-j）为准。
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g/h/i/j/k … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-k）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1409,4 +1409,10 @@ git tag -a v-baseline-2026-11-29-i ecedc7f0f5abd6c16a061a76557ac09f65848260 -F <
 | v-baseline-2026-11-29-j | `fa16b6a08e007724ef52689ae5c8af040773f6dd` | RULES.md 输入框粘贴链接统一机制规范 + 别线 3 条 chore 落账（push origin/main 0/0 + 全套 --full ALL GREEN 含 post-green） |
 **是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-29-j）；远端 origin/main 已同步至 fa16b6a。
 git tag -a v-baseline-2026-11-29-j fa16b6a08e007724ef52689ae5c8af040773f6dd -F <msg-file>
+
+
+本轮在 commit `2888aacf060a92522a801b81ae10796c021b6b3d` 打命名回滚点 `v-baseline-2026-11-29-k`（**当前最新回滚点**），锁定「Store UI 状态后端权威副本（方案A 双写）」：把前端 UI 状态（工作区/会话/任务/采样设置/便签…）从仅存浏览器 localStorage 升级为后端 data/ui_state.json 权威副本——app.js 的 store（localStorage 抽象）每次 store.set 经 _uiEnqueue debounce 1.5s 增量 POST /api/store、boot 经 uiStateBoot GET 回填、null=删除；写侧带 sessions 上报裁剪（最近 50 条保完整 messages、更老只留摘要）。动机：重装系统清 profile 后只要工作区还在，双击启动器打开 8099 即回填。已实测：重启 8099 加载新后端路由（netstat 监听 PID 换血 14276→22024、_restart_8099.ps1 报告 VERDICT PASS）；运行时探活 GET /api/store→HTTP 200、decoy 不存在路由→HTTP 404（证分发器活跃）；UI 增删改查实跑闭环（POST {v:1}→读回 {"v":1}、POST {v:2} 增量 merge→读回 {"v":2}、POST null 删除→读回 {} 落盘无残留）；真实浏览器加载 8099 boot 零 JS 错误（console 仅良性 a11y 提示）。push origin/main 同步至 2888aac（先核 behind=0 纯快进、`0 0` 坐实）并单推 tag -k；ls-remote peel ^{} == 2888aac 已在远端。较 `-j`（fa16b6a）领先 1 个 commit（Store commit）。
+| v-baseline-2026-11-29-k | `2888aacf060a92522a801b81ae10796c021b6b3d` | Store UI 状态后端权威副本（方案A 双写）：store.set debounce POST /api/store + uiStateBoot GET 回填 + null 删除；重启 8099 换血 + curl 增删改查 + 真实浏览器 boot 零错（已在远端） |
+**是否已在远端**：已在远端（ls-remote 坐实 refs/tags/v-baseline-2026-11-29-k peel ^{} == 2888aac）；远端 origin/main 已同步至 2888aac。
+git tag -a v-baseline-2026-11-29-k 2888aacf060a92522a801b81ae10796c021b6b3d -F <msg-file>
 ```
