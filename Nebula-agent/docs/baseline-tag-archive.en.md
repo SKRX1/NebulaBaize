@@ -12,9 +12,9 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-29-k`
+> Current latest rollback point = `v-baseline-2026-11-30-b`
 > (commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`, bump the 8080 engine parked-conversation cache slots 12 -> 20 (on the owner's go-ahead): the out-of-repo live config E:\Program Files\Strata-0.2.13\strata-iq3_s.json args entry --conversation-cache-slots 12 -> 20 (only that one slot value touched; mib still 24576, max-context 131072 untouched, LF line endings preserved; backed up as .bak-cache-20261129181135), and the in-repo authoritative snapshot docs/engine-cache-baseline.json updated in lockstep (slots=20 / previous_slots=12 / restore_flags now 20); restarted via _restart_8080.ps1 self-respawn, netstat confirms the listener swapped 15660 -> 10676 and /metrics live-measures slots=20 mib=24576; the full run_tests --full is ALL GREEN (incl post-green, 120.5s); this round pushed origin main fast-forward to 894ddfe; baseline tag -h is kept local per recent convention (not pushed), backed by the E/F dual-disk bundles. Also includes a separate-line RULES.md three-entry chore commit b4d63ad.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h/i/j/k … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-29-k) section wins.
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h/i/j/k … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-30-b) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1215,4 +1215,22 @@ This round cut the named rollback point `v-baseline-2026-11-29-k` at commit `288
 | v-baseline-2026-11-29-k | `2888aacf060a92522a801b81ae10796c021b6b3d` | Store UI-state authoritative backend copy (Plan A dual-write): store.set debounce POST /api/store + uiStateBoot GET restore + null delete; 8099 restart swap + curl CRUD + real-browser boot zero-error (on remote) |
 **Already on remote?**: confirmed on remote (ls-remote shows refs/tags/v-baseline-2026-11-29-k peel ^{} == 2888aac); origin/main synced to 2888aac.
 git tag -a v-baseline-2026-11-29-k 2888aacf060a92522a801b81ae10796c021b6b3d -F <msg-file>
+```
+
+## 2026-11-30 series: current latest rollback point upgraded to b (Store UI-state backend-authoritative-copy stack, full green; backfill -a sched-modal autosize)
+
+This round cut the named rollback point `v-baseline-2026-11-30-b` at commit `f84be58bc34a54a0c3b27e11c2e670180b7e2139` (**current latest rollback point**).
+It leads the prior `v-baseline-2026-11-30-a` (a564a78, sched-modal task box autosize textarea) by 5 commits (Store UI-state backend-authoritative-copy stack: 2888aac backend authoritative copy, b6ff172 ledger -k, bce60ac first full migration, 0eb1aa0 native-browse path switch, 6505511 hygiene contextlib.suppress, f84be58 store_wiring S11).
+This round also backfills the previously-cut-but-unregistered `v-baseline-2026-11-30-a` (sched-modal task box autosize, closing the 11-30 within-day gap at a).
+
+| v-baseline-2026-11-30-a | `a564a78c444cd87bece58e7e1437670b4e218a9c` | sched-modal task box becomes autosize textarea (test_sched_task_autosize, 3 load-bearing decoys, quick all green) |
+| v-baseline-2026-11-30-b | `f84be58bc34a54a0c3b27e11c2e670180b7e2139` | Store UI-state backend-authoritative-copy stack (Plan A dual-write) + hygiene + store_wiring S11, full run_tests --full ALL GREEN (incl post-green) |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-30-b); origin/main is already synced to f84be58.
+
+### Rebuild commands (to restore named rollback points a / b)
+
+```bat
+git tag -a v-baseline-2026-11-30-a a564a78c444cd87bece58e7e1437670b4e218a9c -F <msg-file>
+git tag -a v-baseline-2026-11-30-b f84be58bc34a54a0c3b27e11c2e670180b7e2139 -F <msg-file>
 ```

@@ -9,9 +9,9 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-29-k`
+> 当前最新回滚点 = `v-baseline-2026-11-30-b`
 > （commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`，8080 引擎停放对话缓存升档 conversation-cache-slots 12→20（主人授权）：仓库外活配置 E:\Program Files\Strata-0.2.13\strata-iq3_s.json 的 args 里 --conversation-cache-slots 12→20（仅改 slots 一处、mib 仍 24576、max-context 131072 未误动、LF 不变；备份 .bak-cache-20261129181135），仓库内权威快照 docs/engine-cache-baseline.json 同步更新（slots=20 / previous_slots=12 / restore_flags 含 20）；经 _restart_8080.ps1 自愈拉起，netstat 坐实 listener 换血 15660→10676、/metrics 实测 slots=20 mib=24576；全套 run_tests --full ALL GREEN（含 post-green，120.5s）；本轮 push main 同步远端至 894ddfe，baseline tag -h 按惯例本地保留、E/F 双盘 bundle 兜底。另含别线 RULES.md 三条 chore 落账 b4d63ad）。
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g/h/i/j/k … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-29-k）为准。
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g/h/i/j/k、11-30-a/b … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-30-b）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1415,4 +1415,22 @@ git tag -a v-baseline-2026-11-29-j fa16b6a08e007724ef52689ae5c8af040773f6dd -F <
 | v-baseline-2026-11-29-k | `2888aacf060a92522a801b81ae10796c021b6b3d` | Store UI 状态后端权威副本（方案A 双写）：store.set debounce POST /api/store + uiStateBoot GET 回填 + null 删除；重启 8099 换血 + curl 增删改查 + 真实浏览器 boot 零错（已在远端） |
 **是否已在远端**：已在远端（ls-remote 坐实 refs/tags/v-baseline-2026-11-29-k peel ^{} == 2888aac）；远端 origin/main 已同步至 2888aac。
 git tag -a v-baseline-2026-11-29-k 2888aacf060a92522a801b81ae10796c021b6b3d -F <msg-file>
+```
+
+## 2026-11-30 系列：当前最新回滚点升级到 b（Store UI 状态后端权威副本栈，全套绿；补记 -a sched-modal autosize）
+
+本轮在 commit `f84be58bc34a54a0c3b27e11c2e670180b7e2139` 打命名回滚点 `v-baseline-2026-11-30-b`（**当前最新回滚点**）。
+较前序 `v-baseline-2026-11-30-a`（a564a78，sched-modal 任务框 autosize textarea）领先 5 个 commit（Store UI 状态后端权威副本栈：2888aac 后端权威副本、b6ff172 账本 -k、bce60ac 首次全量迁移、0eb1aa0 原生浏览切路径、6505511 hygiene suppress、f84be58 store_wiring S11）。
+本轮亦补登早已打但账本未登记的 `v-baseline-2026-11-30-a`（sched-modal 任务框 autosize，消除 11-30 内 a 的账本断层）。
+
+| v-baseline-2026-11-30-a | `a564a78c444cd87bece58e7e1437670b4e218a9c` | sched-modal 任务框改 autosize textarea（test_sched_task_autosize 3 装载差分，quick 全绿） |
+| v-baseline-2026-11-30-b | `f84be58bc34a54a0c3b27e11c2e670180b7e2139` | Store UI 状态后端权威副本栈（方案A 双写）+ hygiene + store_wiring S11，全套 --full 全绿（含 post-green） |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-30-b）；远端 origin/main 已同步至 f84be58。
+
+### 重建命令（如需恢复命名回滚点 a / b）
+
+```bat
+git tag -a v-baseline-2026-11-30-a a564a78c444cd87bece58e7e1437670b4e218a9c -F <msg-file>
+git tag -a v-baseline-2026-11-30-b f84be58bc34a54a0c3b27e11c2e670180b7e2139 -F <msg-file>
 ```
