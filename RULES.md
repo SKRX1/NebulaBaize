@@ -308,3 +308,9 @@ baseline tag 命名：v-baseline-YYYY-MM-DD-<字母>，同日多次按 a/b/c 递
 编辑弹窗 #edit-area 与底部 #input 同属 .ce-input contenteditable 富文本，autosize 封顶 innerHeight*0.4；凡 .ce-input 用在 .st-composer 之外（如 #edit-modal），必须自带 max-height:40vh+overflow-y:auto+overflow-x:hidden，否则 autosize 钉高后内容 overflow:visible 画到框外。修这类溢出只补 CSS，勿动 autosize。
 本机原生文件夹/文件对话框在 IFileDialog(COM) 注册失败(E_NOINTERFACE)时改用经典 Win32：SHBrowseForFolderW(夹)+GetOpenFileNameW(文件)，worker 线程内实测能弹并正常返回；判活桌面用 GetShellWindow+IsWindowVisible 计数
 servers/*.py 里的 per-call 超时天花板(如 shell 的 _MAX_TIMEOUT、browser 的 _SIM_MAX_TIMEOUT)不写死，用 module-local _env_int 读 STRATA_<NAME>_MAX_TIMEOUT(默认300、钳[30,3600])；per-call 请求超钳制时在返回里挂 [warn] requested N clamped to ceiling M 显式告知，绝不静默 min() 吞掉。
+compactChunkMaxTokens 这类"分段/压缩调用的 max_tokens 上限"做成可调时，必须以 Math.min(userCap, safe) 收尾——调大仍被 safe 封顶绝不超窗，这是 load-bearing 不变式，配套 jsdom 门禁须含「小窗无论 userCap 多大都被 safe floor 封顶」的反向差分证其非装饰。
+给 number-input 字段接「实时 outputs() 反馈」时，不要把它塞进 `for(const id of [...]) $(id).oninput=outputs` 的 range-slider 白名单——test_slider_output_binding_lock.py 的 G2 要求 whitelist==index.html 里的 type="range" 输入框，number 框混入会判 G2 红；正确做法是循环后单独写一行 $(id).oninput=outputs。
+把 settings 字段纳入「设为默认/重置」双层基线时，先查 s-setdefault 是否用 store.set("sampling.default", JSON.parse(JSON.stringify(settings))) 全量快照：若是，则凡已在 DEFAULTS+loadDrawer+collectSettings 三处接线的字段都天然骑该基线，无需 per-field 改动，只需加 static 接线锁防重命名漂移。
+本仓库存在外部 watcher 会回滚部分磁盘写盘（实测 app.js/index.html/i18n.js/测试文件均出现过写后被还原）。改这些文件必须：同进程 patch→f.flush()+os.fsync()→立即 readback 断言 True→紧接着 git add+commit（git 不受 watcher 影响，落账即冻结）。commit 脚本里也要带四文件 readback 防回滚断言。
+中文 commit message 用 git commit -F <UTF-8文件>，禁止用 \uXXXX 转义拼中文（我本轮把 \u7b97「算」误写成 \u7b57「筗」致标题错别字，amend 才修回）；直接在 io.open(encoding='utf-8') 里写真实汉字。
+bundle 必须固化「最终权威 HEAD」：若 bundle 之后又产生了新 commit（如本轮项4 在项2 之后落账），须先 push 新 HEAD 再重做一次 backup-bundle --keep 14，让 E/F 双盘 bundle 含全部改动，不能停在中间 HEAD。
