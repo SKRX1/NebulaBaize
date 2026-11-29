@@ -201,6 +201,30 @@ console.log("\n=== T5: change handler writes ctxRefId, persists, and updates the
   check("choosing none clears the ref and hides the label", active.ctxRefId === "" && lab.hidden === true);
 }
 
+console.log("\n=== T6: bindNumGuard on #s-ctxrefbudget snaps out-of-range on blur + shows warn (differential) ===");
+{
+  const inp = $("s-ctxrefbudget");
+  const warn = $("s-ctxrefbudget-warn");
+  check("T6.0 the field + warn ship in index.html", !!inp && !!warn);
+  if (inp && warn) {
+    warn.hidden = true;
+    inp.value = "99999";                                  // above MAX 16000
+    inp.dispatchEvent(new win.Event("blur"));
+    check("T6.1 over-range blur snaps back to 6000", inp.value === String(api.CTX_REF_BUDGET()), "value=" + inp.value);
+    check("T6.2 over-range blur shows the range warn", warn.hidden === false);
+    warn.hidden = true;
+    inp.value = "7";                                      // below MIN 800
+    inp.dispatchEvent(new win.Event("blur"));
+    check("T6.3 under-range blur snaps back to 6000", inp.value === String(api.CTX_REF_BUDGET()), "value=" + inp.value);
+    check("T6.4 under-range blur shows the warn", warn.hidden === false);
+    warn.hidden = true;
+    inp.value = "10000";                                  // DECOY: VALID value inside [800,16000]
+    inp.dispatchEvent(new win.Event("blur"));
+    check("T6.5 valid value is NOT rewritten (guard is load-bearing)", inp.value === "10000", "value=" + inp.value);
+    check("T6.6 valid value keeps the warn hidden", warn.hidden === true);
+  }
+}
+
 console.log("");
 if (FAILURES.length) {
   console.log(`CTXREF INJECT: ${FAILURES.length} FAILED`);

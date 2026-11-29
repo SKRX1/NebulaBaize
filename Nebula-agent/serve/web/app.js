@@ -9977,6 +9977,7 @@ for (const _mk of Object.keys(MEM_FIELD_SPECS)) {
   bindNumGuard(_sp.inputId, _sp.warnId, _sp.min, _sp.max, _sp.def, _sp.rangeKey);
 }
 bindNumGuard("s-csbudget", "s-csbudget-warn", COMPACT_SUMMARY_BUDGET_MIN, COMPACT_SUMMARY_BUDGET_MAX, COMPACT_SUMMARY_BUDGET_DEF, "drawer.csbudget.range");
+bindNumGuard("s-ctxrefbudget", "s-ctxrefbudget-warn", CTX_REF_BUDGET_MIN, CTX_REF_BUDGET_MAX, CTX_REF_BUDGET_CHARS, "drawer.ctxrefbudget.range");
 $("s-autorules").onclick = () => { const on = $("s-autorules").getAttribute("aria-checked") !== "true"; $("s-autorules").setAttribute("aria-checked", String(on)); settings.autoRulesMemory = on; store.set("sampling", settings); };
 $("s-memcompact").onclick = () => $("s-memcompact").setAttribute("aria-checked", String($("s-memcompact").getAttribute("aria-checked") !== "true"));
 $("s-autocompact").onclick = () => $("s-autocompact").setAttribute("aria-checked", String($("s-autocompact").getAttribute("aria-checked") !== "true"));

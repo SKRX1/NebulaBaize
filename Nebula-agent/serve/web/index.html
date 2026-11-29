@@ -1252,6 +1252,7 @@
       <label class="st-label" for="s-ctxrefbudget"><span data-i18n="drawer.ctxrefbudget">参考会话·摘要预算</span> <output data-i18n="drawer.ctxrefbudget.hint">只读参考另一会话时注入其历史摘要的字符预算；越大脉络越完整，仍仅占上下文窗口一小部分</output></label>
       <input class="st-input" id="s-ctxrefbudget" type="number" min="800" max="16000" step="200" placeholder="6000"
              data-i18n-attr="placeholder:drawer.ctxrefbudget.ph,title:drawer.ctxrefbudget.tip">
+      <span class="muted small" id="s-ctxrefbudget-warn" data-i18n="drawer.ctxrefbudget.range" style="display:block" hidden></span>
     </div>
     <div class="st-field">
       <label class="st-label" for="s-csbudget"><span data-i18n="drawer.csbudget">压缩后摘要预算</span> <output data-i18n="drawer.csbudget.hint">每次压缩分段生成摘要的 token 上限；越大保留细节越多，仍远小于上下文窗口且被安全封顶</output> <output id="o-csbudget"></output></label>
