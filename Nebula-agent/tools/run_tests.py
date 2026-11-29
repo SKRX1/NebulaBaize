@@ -99,6 +99,7 @@ SUITES = [
 
     "tests/test_backup_precheck_e2e.py",   # 2026-11-22: end-to-end differential -- a REAL throwaway repo with a true divergence makes main() exit 2 and the daily task's && bundle skip (no marker); an in-sync repo exits 0 and runs it; the only flipped variable is divergence (load-bearing)
     "tests/test_rotate_log.py",   # 2026-11-22: lock tools/rotate_log.rotate (backup.log size-cap rotator): no-op on missing/under-cap/cap<=0; on over-cap shift to .1..N + TRUNCATE the active path in place (not delete); keep-N trim with .1=newest via descending shift -- load-bearing for history preservation
+    "tests/test_rotate_jsonl.py",   # 2026-11-30: lock tools/rotate_jsonl + rotate_logs handle-safe LIVE-log rotation: copy->timestamped-history then TRUNCATE in place (NOT os.replace -- R6 inode-identity differential proves copy-truncate is load-bearing so a gateway append handle cannot split-brain); under-cap/missing no-op still prunes stray history; keep-N newest-first; rotate_dir only *.jsonl + main exit 0
 
     "tests/test_backup_bundle_paths.py",   # 2026-11-29 lock backup-bundle.py real exit paths: rehearse_from_bundle mismatch + bundle-create/verify failure -> rc 1 + --no-mirror skips the mirror (every branch differential-proven load-bearing)
     "tests/test_dual_backup_forward.py",   # 2026-11-29 lock tools/_dual_backup.py thin-forwarder contract: argv verbatim + child exit-code verbatim + missing target returns 2; a decoy forwarder that hard-codes rc=0 flips the rc-propagation assert red (load-bearing)
