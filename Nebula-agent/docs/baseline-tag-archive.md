@@ -9,7 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-30-b`
+> 当前最新回滚点 = `v-baseline-2026-11-30-c`> （commit `0e336786488c4885bb05d323ca1ef9bfa9b2da91`，schedShowLabel 显示层 token 本地化三轮修复：trigger/next 全 6 类触发器中英双语（今天/明天、weekly/monthly/yearly 裸前缀、every min/h）；quick 回归全套 ALL GREEN）
 > （commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`，8080 引擎停放对话缓存升档 conversation-cache-slots 12→20（主人授权）：仓库外活配置 E:\Program Files\Strata-0.2.13\strata-iq3_s.json 的 args 里 --conversation-cache-slots 12→20（仅改 slots 一处、mib 仍 24576、max-context 131072 未误动、LF 不变；备份 .bak-cache-20261129181135），仓库内权威快照 docs/engine-cache-baseline.json 同步更新（slots=20 / previous_slots=12 / restore_flags 含 20）；经 _restart_8080.ps1 自愈拉起，netstat 坐实 listener 换血 15660→10676、/metrics 实测 slots=20 mib=24576；全套 run_tests --full ALL GREEN（含 post-green，120.5s）；本轮 push main 同步远端至 894ddfe，baseline tag -h 按惯例本地保留、E/F 双盘 bundle 兜底。另含别线 RULES.md 三条 chore 落账 b4d63ad）。
 > 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g/h/i/j/k、11-30-a/b … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-30-b）为准。
 
@@ -1433,4 +1433,20 @@ git tag -a v-baseline-2026-11-29-k 2888aacf060a92522a801b81ae10796c021b6b3d -F <
 ```bat
 git tag -a v-baseline-2026-11-30-a a564a78c444cd87bece58e7e1437670b4e218a9c -F <msg-file>
 git tag -a v-baseline-2026-11-30-b f84be58bc34a54a0c3b27e11c2e670180b7e2139 -F <msg-file>
+```
+
+## 2026-11-30 系列：当前最新回滚点升级到 c（sched 定时任务显示层 token 本地化三轮修复，quick 全套绿）
+
+本轮在 commit `0e336786488c4885bb05d323ca1ef9bfa9b2da91`（HEAD）打命名回滚点 `v-baseline-2026-11-30-c`（**当前最新回滚点**），固化定时任务列表 trigger/next 显示层本地化的三次修复：`b299c9a` 新增 schedShowLabel（按 UI 语言渲染 token，仅 zh 转中文、en 原样返回 raw、未知回退 raw）；`f7aad21` 修 next=`today/tmr` 复合串→今天/明天；`2d72dc4` 修 next 列 weekly/monthly/yearly 裸空格前缀；`0e33678` 修 next 列 every N min/h。至此 6 类触发器的 trigger+next 双列 token 本地化全覆盖。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+|---|---|---|
+| v-baseline-2026-11-30-c | `0e336786488c4885bb05d323ca1ef9bfa9b2da91` | sched 定时任务显示层 token 本地化三轮修复（schedShowLabel：trigger/next 全 6 类中英双语）|
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-30-c）；远端 origin/main 随本轮补登 commit 一并前进（含全部 sched 修复）。
+
+重建命令：
+
+```
+git tag -a v-baseline-2026-11-30-c 0e336786488c4885bb05d323ca1ef9bfa9b2da91 -F <msg-file>
 ```

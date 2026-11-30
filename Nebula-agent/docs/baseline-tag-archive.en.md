@@ -12,7 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-30-b`
+> Current latest rollback point = `v-baseline-2026-11-30-c`> (commit `0e336786488c4885bb05d323ca1ef9bfa9b2da91`, schedShowLabel display-layer token localization, three fixes: trigger/next columns all 6 trigger types localized (today/tomorrow, weekly/monthly/yearly bare-prefix, every min/h); quick regression ALL GREEN)
 > (commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`, bump the 8080 engine parked-conversation cache slots 12 -> 20 (on the owner's go-ahead): the out-of-repo live config E:\Program Files\Strata-0.2.13\strata-iq3_s.json args entry --conversation-cache-slots 12 -> 20 (only that one slot value touched; mib still 24576, max-context 131072 untouched, LF line endings preserved; backed up as .bak-cache-20261129181135), and the in-repo authoritative snapshot docs/engine-cache-baseline.json updated in lockstep (slots=20 / previous_slots=12 / restore_flags now 20); restarted via _restart_8080.ps1 self-respawn, netstat confirms the listener swapped 15660 -> 10676 and /metrics live-measures slots=20 mib=24576; the full run_tests --full is ALL GREEN (incl post-green, 120.5s); this round pushed origin main fast-forward to 894ddfe; baseline tag -h is kept local per recent convention (not pushed), backed by the E/F dual-disk bundles. Also includes a separate-line RULES.md three-entry chore commit b4d63ad.)
 > The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h/i/j/k … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-30-b) section wins.
 
@@ -1233,4 +1233,20 @@ This round also backfills the previously-cut-but-unregistered `v-baseline-2026-1
 ```bat
 git tag -a v-baseline-2026-11-30-a a564a78c444cd87bece58e7e1437670b4e218a9c -F <msg-file>
 git tag -a v-baseline-2026-11-30-b f84be58bc34a54a0c3b27e11c2e670180b7e2139 -F <msg-file>
+```
+
+## 2026-11-30 series: current latest rollback point upgraded to c (schedule display-layer token localization, 3 fixes, quick full-green)
+
+This round cut the named rollback point `v-baseline-2026-11-30-c` at commit `0e336786488c4885bb05d323ca1ef9bfa9b2da91` (HEAD) as the **current latest rollback point**, freezing three fixes to schedule-list trigger/next display localization: `b299c9a` adds schedShowLabel (renders tokens per UI language: zh -> Chinese, en returns raw, unknown falls back to raw); `f7aad21` fixes next=`today/tmr` compound token -> today/tomorrow; `2d72dc4` fixes the next-column bare space-prefix weekly/monthly/yearly; `0e33678` fixes the next-column every N min/h. With this, all 6 trigger types are localized across both trigger and next columns.
+
+| current rollback-point tag | commit pointed to | that-day semantics |
+|---|---|---|
+| v-baseline-2026-11-30-c | `0e336786488c4885bb05d323ca1ef9bfa9b2da91` | schedule display-layer token localization, 3 fixes (schedShowLabel: trigger/next all 6 types bilingual) |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-30-c); origin/main advances with this round's ledger commit (containing all sched fixes).
+
+Rebuild command:
+
+```
+git tag -a v-baseline-2026-11-30-c 0e336786488c4885bb05d323ca1ef9bfa9b2da91 -F <msg-file>
 ```
