@@ -188,3 +188,4 @@ Nebula-agent/data/tmp_ascii_stage/
 # pytest on-disk cache dir (regenerated at runtime; pure noise, never source).
 # NOTE: a bare .pytest_cache/ under Nebula-agent/ was showing as `??` until this rule.
 .pytest_cache/
+.gw_opened.flag
