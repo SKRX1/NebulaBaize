@@ -227,7 +227,7 @@ def find(doc: dict, model_id: str | None) -> dict | None:
 
 def merge(existing: dict, incoming: dict) -> dict:
     """Apply a browser edit: an absent api_key keeps the stored one, "" clears it."""
-    out = {k: v for k, v in incoming.items() if k != "api_key"}
+    out = {k: v for k, v in incoming.items() if k not in ("api_key", "api_key_file")}
     if "api_key" in incoming:
         k = str(incoming.get("api_key") or "").strip()
         if k:
@@ -236,6 +236,12 @@ def merge(existing: dict, incoming: dict) -> dict:
         old = find(existing, incoming.get("id"))
         if old and old.get("api_key"):
             out["api_key"] = old["api_key"]
+    # api_key_file is a sensitive indirect reference the browser never echoes back; an edit
+    # that omits it must KEEP the stored one (mirrors the api_key-preserve rule above).
+    if "api_key_file" not in incoming:
+        old = find(existing, incoming.get("id"))
+        if old and old.get("api_key_file"):
+            out["api_key_file"] = old["api_key_file"]
     return out
 
 

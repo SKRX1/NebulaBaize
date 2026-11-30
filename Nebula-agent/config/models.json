@@ -151,6 +151,7 @@
       "kind": "custom",
       "base_url": "https://api.deepseek.com",
       "model": "deepseek-flash",
+      "api_key_file": "../.Nebula-secrets/deepseek-flash.key",
       "tools": true,
       "vision": true,
       "think_modes": [
