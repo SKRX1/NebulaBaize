@@ -7,6 +7,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Changed / 变更
+
+- **11 项设置出厂默认调为更省心的开箱值 + 同步控件说明文案**（2026-11-30，前端，低风险）：把采样/记忆/压缩抽屉字段出厂默认改为「开箱即用更不打扰、更省心」的档位（commit `24b6d5d`）——compactPct 0(自动)→**80**、compactTarget 25→**5**、sparkFreezeN 10→**30**、sparkMaxBars 24→**30**、speedDropPct 50→**80**、archiveOn 默认**开→关**、cnThink 默认**关→开**、autoMemory 默认**关→开**、memCompactIdleSec 12→**30**、memActivityGraceSec 6→**30**（precondenseMax 出厂已=2 无需改）；并同步 drawer.sparkmax.hint「默认 24→30」、drawer.sparkfreeze.hint「默认 10→30」两处 zh+en 说明（甄别 autoresume「default 24」=续跑硬止损计数不在本轮、precondmax「默认 2」本就未改）。配套正当更新被新默认推翻的旧契约锁（test_mem_field_specs_parity / test_auto_memory / test_autorules_* / test_stream_intel / _archive_gate / test_ctxspark_bars / test_memory_compact / test_precondense_loopcap）；i18n 双语门禁 1461×2 绿；8099 在线下发 i18n.js 字节==磁盘坐实硬刷新即生效。
+  *Bump the sampling/memory/compaction drawer factory defaults to friendlier out-of-the-box values (commit `24b6d5d`): compactPct 0(auto)->80, compactTarget 25->5, sparkFreezeN 10->30, sparkMaxBars 24->30, speedDropPct 50->80, archiveOn default on->off, cnThink default off->on, autoMemory default off->on, memCompactIdleSec 12->30, memActivityGraceSec 6->30 (precondenseMax already shipped at 2, unchanged); plus sync the two control hints that hard-coded the old defaults (sparkmax 24->30, sparkfreeze 10->30, zh+en each). Contracts upended by the new defaults were legitimately re-pinned (test_mem_field_specs_parity / test_auto_memory / test_autorules_* / test_stream_intel / _archive_gate / test_ctxspark_bars / test_memory_compact / test_precondense_loopcap); i18n bilingual gate 1461x2 green; the 8099-served i18n.js bytes == on-disk bytes, proving a hard refresh picks up the new text.*
+
 ## [0.1.2] - 2026-11-30
 
 ### Changed / 变更
