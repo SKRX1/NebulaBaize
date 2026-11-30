@@ -70,8 +70,9 @@ A local-first agent you run entirely on your own machine, with the model of your
 - **Local-first gateway + agent loop.** An OpenAI-compatible gateway (`runtime/`) runs the full
   tool-calling agent loop locally. Your files, commands, and conversations stay on your machine.
 - **Works with any model.** Point it at the local **Strata** engine (incl. vision), or any
-  OpenAI-compatible cloud endpoint you add from the web UI (keys stay server-side, applied live
-  without a restart). Cloud models get the same local tools as long as they support function-calling.
+  OpenAI-compatible cloud endpoint you add from the web UI (keys stay local and never reach the
+  remote — see [Model API-key hosting](#security-model-api-keys-never-reach-the-remote) — applied
+  live without a restart). Cloud models get the same local tools as long as they support function-calling.
 - **~39 local tools over MCP.** File, shell, browser, web search, scheduling, memory, skill
   registry, and more — all executed locally, not in a cloud sandbox.
 - **A web UI, no framework.** The frontend (`serve/web/`) is plain HTML/JS with no external
@@ -86,6 +87,37 @@ A local-first agent you run entirely on your own machine, with the model of your
 - **Reproducible & auditable.** A full regression suite (jsdom gates + Python tests) guards both
   frontend and backend; deletions go to the OS recycle bin, and rolling git bundles back up the
   whole repo at tagged rollback points.
+
+## Security: model API keys never reach the remote
+
+External cloud models (DeepSeek, OpenAI, ...) need an API key. `models.json` is pushed to the remote
+repo, so it **never holds a plaintext key** — it stores a *path* to a gitignored file instead:
+
+```jsonc
+{
+  "id": "deepseek-flash",
+  "kind": "custom",
+  "base_url": "https://api.deepseek.com",
+  "model": "deepseek-flash",
+  "api_key_file": "../.Nebula-secrets/deepseek-flash.key",   // just a path; the secret lives elsewhere
+  "context_window": 1024000
+}
+```
+
+The secret itself sits in a single gitignored line: `Nebula-agent/.Nebula-secrets/deepseek-flash.key`.
+The backend `serve/model_registry.py` reads that file into memory at `load()` and fills `api_key` for
+the gateway to forward; the frontend only ever sees `api_key_set: true` and never displays the plaintext.
+
+- **Your key never enters git and never reaches the remote.**
+- **Someone who clones the source:** the file is absent, the key resolves to empty, so they just paste
+  their own key in the model editor in the web UI (or create a matching file under `.Nebula-secrets/`) —
+  no edit to `models.json` required.
+- Adding a key for a new model: type it once in the editor and save, or point an `api_key_file` at your
+  own `.Nebula-secrets/<id>.key`.
+
+> `tests/test_secret_scan.py` + `tools/secret_scan.py` scan every git-tracked file on each commit/CI and
+> flag red on any plaintext token (`sk-…`, `ghp_…`, real credential shapes) — baking "keys never in git"
+> into a machine-enforced gate.
 
 ## Getting started
 

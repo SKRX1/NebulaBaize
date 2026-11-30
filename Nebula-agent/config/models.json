@@ -144,6 +144,24 @@
       "think_default": "auto",
       "ctx_in": 131072,
       "context_window": 131072
+    },
+    {
+      "id": "deepseek-flash",
+      "name": "deepseek-flash",
+      "kind": "custom",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "tools": true,
+      "vision": true,
+      "think_modes": [
+        "off",
+        "low",
+        "medium",
+        "high"
+      ],
+      "think_default": "auto",
+      "ctx_in": 131072,
+      "context_window": 1024000
     }
   ]
 }

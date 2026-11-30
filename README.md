@@ -67,7 +67,8 @@
 - **本地优先的网关 + 智能体循环。** 一个 OpenAI 兼容的网关（`runtime/`）在本地跑完整的工具调用
   智能体循环。你的文件、命令与对话都留在本机。
 - **适配任意模型。** 既可指向本地的 **Strata** 引擎（含视觉），也可在网页 UI 里添加任意
-  OpenAI 兼容的云端端点（密钥只存服务端，即时生效无需重启）。只要云端模型支持 function-calling，
+  OpenAI 兼容的云端端点（密钥只存本机、永不推远端，详见[模型密钥托管](#安全模型密钥不进远端)；
+  即时生效无需重启）。只要云端模型支持 function-calling，
   它能调用同样的本地工具。
 - **约 39 个本地工具（经 MCP）。** 文件、命令、浏览器、联网搜索、调度、记忆、技能注册表等——
   全部在本地执行，不在云端沙箱里。
@@ -80,6 +81,34 @@
   你未必需要的推理引擎。
 - **可复现、可审计。** 一整套回归（jsdom 门禁 + Python 测试）同时守护前端与后端；删除送系统回收站，
   且用滚动 git bundle 在打了 tag 的回滚点上备份整个仓库。
+
+## 安全：模型密钥不进远端
+
+外部云端模型（如 DeepSeek、OpenAI）需要 API 密钥。`models.json` 会被推送到远端仓库，所以**绝不在
+里面写明文密钥**——它存的是一个指向被 Git 忽略文件的**路径**：
+
+```jsonc
+{
+  "id": "deepseek-flash",
+  "kind": "custom",
+  "base_url": "https://api.deepseek.com",
+  "model": "deepseek-flash",
+  "api_key_file": "../.Nebula-secrets/deepseek-flash.key",   // 只存路径，密钥本体不在这里
+  "context_window": 1024000
+}
+```
+
+密钥本体单独放在被 `.gitignore` 屏蔽的 `Nebula-agent/.Nebula-secrets/deepseek-flash.key`（纯文本一行）。
+后端 `serve/model_registry.py` 在 `load()` 时把该文件内容读进内存、填回 `api_key` 供网关转发使用；
+前端只看到 `api_key_set: true`，永不回显明文。这样：
+
+- **你的密钥永不进 git、永不推远端**，也不会被 `secret_scan` 门禁之外的途径泄露；
+- **别人 clone 源码后**：该文件不存在 → 解析出空密钥 → 在网页 UI 的模型编辑框填入自己的 API 密钥即可
+  （或在 `.Nebula-secrets/` 下自建同名文件），无需改动 `models.json`；
+- 想加新模型的密钥：在编辑框填一次密钥并保存，或手写 `api_key_file` 指向你的 `.Nebula-secrets/<id>.key`。
+
+> `tests/test_secret_scan.py` + `tools/secret_scan.py` 会在每次提交/CI 扫一遍**所有被 Git 跟踪的文件**，
+> 一旦发现明文 token（`sk-…`、`ghp_…` 等真实凭据形态）立即判红——把「密钥不入库」固化成机器门禁。
 
 ## 开始使用
 

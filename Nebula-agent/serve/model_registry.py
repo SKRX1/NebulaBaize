@@ -82,8 +82,11 @@ def normalize_entry(raw: dict, taken: set | None = None) -> dict:
         rid, n = f"{base_id}-{n}", n + 1
     taken.add(rid)
     out = {"id": rid, "name": name, "kind": kind, "base_url": base, "model": model or name}
+    keyf = str(raw.get("api_key_file") or "").strip()
+    if keyf:
+        out["api_key_file"] = keyf
     key = str(raw.get("api_key") or "").strip()
-    if key:
+    if key and not keyf:
         out["api_key"] = key
     for flag in ("tools", "vision"):
         if flag in raw:
@@ -136,12 +139,40 @@ def example_doc() -> dict:
 
 # --------------------------------------------------------------------------- io
 
+def _resolve_key_file(value: str) -> str:
+    """Read a secret from a file path (relative to the config dir). Missing/empty -> "".
+
+    The whole point of api_key_file: models.json (tracked) stores only a path, while the
+    secret itself lives in a gitignored file, so no plaintext token ever reaches the remote.
+    """
+    if not value:
+        return ""
+    pth = value if os.path.isabs(value) else os.path.join(os.path.dirname(config_path()), value)
+    try:
+        with open(pth, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def _hydrate_keys(doc: dict) -> dict:
+    """Fill each entry's in-memory api_key from its api_key_file, right after load().
+
+    Downstream readers (http_server, gateway, scheduler, model_forward, probe) read
+    entry["api_key"] and stay untouched; the plaintext lives only in memory, never on disk.
+    """
+    for m in doc.get("models", []):
+        if m.get("api_key_file"):
+            m["api_key"] = _resolve_key_file(str(m["api_key_file"]))
+    return doc
+
+
 def load(path: str | None = None) -> dict:
     """Read the registry; a missing file yields the example list (never an exception for a first run)."""
     p = path or config_path()
     try:
         with open(p, "r", encoding="utf-8") as f:
-            return normalize_doc(json.load(f))
+            return _hydrate_keys(normalize_doc(json.load(f)))
     except (OSError, ValueError):
         return example_doc()
 

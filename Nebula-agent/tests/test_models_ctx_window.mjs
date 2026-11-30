@@ -36,7 +36,10 @@ const check = (label, cond, extra = "") => {
 };
 
 const j = JSON.parse(fs.readFileSync(CFG, "utf8"));
-const custom = (j.models || []).filter((m) => m.kind === "custom");
+const custom = (j.models || []).filter((m) => m.kind === "custom" &&
+  String(m.base_url || "").includes("47831"));   // P1/P2/P3 scope: the 47831 front-instance pool only
+  // (a genuinely different upstream, e.g. a real 1M cloud model, carries its own true context_window and
+  //  is guarded by P4 instead -- pinning it to 131072 would shrink the runtime ctx_window() denominator).
 
 console.log("MODELS CONTEXT_WINDOW (static anchor, custom/47831):");
 
