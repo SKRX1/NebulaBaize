@@ -337,3 +337,8 @@ schedule__list 工具反映的是守护进程运行态（deliver/last_run 等已
 gw_watchdog.py 是 i/lf w/lf 纯 LF 文件，行尾改动用 newline='' 二进制读保留 LF；它是常驻进程，改 launch/main 后须等看门狗进程重启才生效（自杀型，归主人决定时机）。
 续做被打断任务时先用 git rev-list --left-right --count origin/main...HEAD 核实真实遗留：本地 ahead 且 behind=0 即纯快进，唯一未做项常是 push（commit 已落地则勿重复改码/回归）
 账本补登脚本的「tag 只出现 ≥2 次」守卫必须在拼 section 之后/读回结果上判，不能在插入 bullet 后、拼 section 前的中间 blob 上判（那时只有 1 次会误 ABORT）
+run_tests.py 的 run_suite 用 cmd=[解释器, 裸路径] 执行 SUITES 条目、不带命令行参数；要把「锁数字」类探针登记进回归网，须写纯 stdlib wrapper（tests/test_*.py）自己 subprocess 调探针传 --expect-* 并断 rc==0，登记 wrapper 而非裸探针。
+model_registry 的 api_key 现支持 api_key_file 间接引用：models.json(tracked)只存路径，密钥本体落 gitignore 的 .Nebula-secrets/<id>.key；load() 时读入内存回填 api_key，normalize/save 只认路径，明文只活在内存不落盘——给外部模型加密钥一律用此法，勿再写明文进 models.json
+test_models_ctx_window.mjs 的 P1/P2/P3 已收窄到「kind=custom 且 base_url 含 47831」的本地前置实例池(锁 131072)；异源真实云端 custom(如 deepseek api.deepseek.com)由 P4 守(声明 context_window 即可)，可填真实值(如 1024000)不被硬锁
+model_registry.merge() 对 api_key_file 须与 api_key 同构处理（incoming 缺该字段时保留 existing 存量值）：浏览器 public 视图不回传 api_key_file/api_key，否则任意一次网页保存即静默丢失 gitignored 密钥引用（http_server 调 merge(existing=doc 含 models 列表, entry)，existing 必传 doc 而非单 entry，否则 find() 取不到存量）
+models_ctx_window 门禁分工：P1 只锁 kind=custom 且 base_url 含 47831 的本地前置池==131072；P4 守「凡 base_url 非空的 external 条目声明 context_window>0 即可(不锁具体值)」；local 自连(base_url 空)不进 P4 也不被锁值——故他人改 local/异源云端 context_window 不会触发门禁红
