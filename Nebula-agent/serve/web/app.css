@@ -1766,10 +1766,8 @@ audio.md-media { height: 38px; }
 .st-btn--link { background: transparent; border: 0; padding: 2px 4px; color: var(--st-accent);
                font: inherit; font-size: var(--st-fs-xs); cursor: pointer; text-decoration: underline; }
 .st-btn--link:hover { color: var(--st-accent-hover, var(--st-accent)); }
-/* 2026-12 方案A：用户气泡改固定深墨绿后，.st-url 默认的 var(--st-info-text) 在浅色主题=#0668c2
-   压深墨绿仅 2.25 不可读。气泡内网址强制浅色蓝 #7cc4ff(6.69 AA)，任何主题都清晰；hover 提亮一档。 */
-.st-msg--user .st-bubble .st-url { color: #7cc4ff; }
-.st-msg--user .st-bubble .st-url:hover { color: #a9d8ff; }
+/* 2026-12-06 方案C：user 气泡已跟随主题(accent-tint 底)，气泡内 .st-url 回退通用 token
+   var(--st-info-text)(浅=深蓝 #0668c2 / 深=亮蓝 #7cc4ff)，随主题自动切换，不再写死。 */
 .st-url { color: var(--st-info-text, var(--st-accent)); cursor: pointer; text-decoration: underline;
           word-break: break-all; }
 .st-url:hover { color: var(--st-focus, var(--st-info-text, var(--st-accent))); }

@@ -64,11 +64,10 @@ a{color:var(--st-accent-text);text-decoration:none} a:hover{text-decoration:unde
 .st-msg{display:flex;flex-direction:column;gap:6px;max-width:var(--st-chat-w)}
 .st-msg--user{align-self:flex-end;align-items:flex-end}
 .st-bubble{padding:12px 16px;border-radius:var(--st-r-lg);font-size:var(--st-fs-base);line-height:1.55;color:var(--st-ink-soft)}
-/* 2026-12 方案A：实心 accent 绿饱和高、可搭配字色少(2/9 AA)。改固定深墨绿 #0c3b2a：
-   白/蓝/绿/橙/红 5 类语义字色均 AA 达标，保留星云绿品牌基因，深浅主题一致。正文随之固定近白
-   #eafff6(对比 12.02 AAA)——accent-ink 是为亮绿底配的(深主题=墨绿#052e20)，若只换底会与深墨绿底
-   撞成 1.18 看不见，故正文一并改。 */
-.st-msg--user .st-bubble{background:#0c3b2a;color:#eafff6;border-bottom-right-radius:6px}
+/* 2026-12-06 方案C：user 气泡跟随主题切换。背景用 accent-tint(浅=近白绿 #ecfdf5 / 深=半透暗绿)、
+   正文用 --st-ink(浅=深字 / 深=近白)，两主题均高对比且随暗/亮自动切换；加 --st-line 细边框与
+   assistant 气泡对称分层(浅色下 tint 与页面 bg 偏近，需边框区分)。撤销此前写死的深墨绿 #0c3b2a。 */
+.st-msg--user .st-bubble{background:var(--st-accent-tint);color:var(--st-ink);border:1px solid var(--st-line);border-bottom-right-radius:6px}
 .st-msg--assistant .st-bubble{background:var(--st-surface);border:1px solid var(--st-line);border-bottom-left-radius:6px}
 .st-msg__meta{font-size:var(--st-fs-xs);color:var(--st-ink-muted);display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
 .st-msg__meta .meta-text{white-space:nowrap}
