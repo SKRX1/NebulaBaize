@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-01-c`（commit `a90d8d17b47e185097f1037f9e3662e1e63d4325`，固化「状态语义裸 hex 抽 token、双主题单一真源」的文档补登：tokens.css 顶部总注释 + DESIGN.md §8 逐族登记 --st-avoid/--st-avoid-tint/--st-avoid-ink（建议条不推荐红档，浅底 #d42a10/暗底 #ff4326 随主题切换）、--st-wf-queue/think/gen/tool/tail（单轮耗时瀑布分段，两主题同值）、--st-proposal-warn（决策卡待拍板徽章，琥珀 #e0a23b 独立于橙 warn）三族语义 token 的取值与用途；本轮先跑全套 --full 回归（含真浏览器 e2e）ALL GREEN，post-green 复验 v-baseline-2026-11-30-m→cb9f2d0 为 WORKING ROLLBACK POINT，再按"先 push 后 bundle"固化最终权威 HEAD a90d8d1 进 E/F 双盘 bundle（含 tag -m，双盘 14 份集合一致）；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -c 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 已含本 tag））
 > 当前最新回滚点 = `v-baseline-2026-11-30-k`（commit `f71b1dacb113343546de084d9a3edb58fe10b4aa`，固化「看门狗重启 8099 时新建控制台窗口默认最小化」：gw_watchdog.py launch() 的 win32 分支原用 CREATE_NEW_CONSOLE 拉起 run_standalone.bat 会弹出抢焦点的正常显示命令行窗口，现配 STARTUPINFO.dwFlags=STARTF_USESHOWWINDOW + wShowWindow=SW_SHOWMINIMIZED(2) 让新控制台以最小化态启动、保留 CREATE_NEW_CONSOLE 使其独立于看门狗不被带倒；POSIX 分支本就走 start_new_session 后台无窗口无需改；实测 Popen 参数合法（进程正常起+退出码 0），看门狗跨平台派发门禁 W1-W5 + 全套 quick 回归 ALL GREEN，numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -k 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 含本 tag）；它是 DAG 当前最新回滚点，章节按命名日期归 11-30 系列）
 > 当前最新回滚点 = `v-baseline-2026-11-30-j`（commit `5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9`，固化「共享显存池争用自动续跑改走压缩而非立即重发（方案A）」：maybeAutoResume 新增 context_contention 专用子道改走 compactConversation 而非默认立即 send()，压缩缩小本会话 prompt 挤过共享池后自动续跑，独立 contentionChain 熔断（暂复用空轮配额）反复卡池交回人工；全套 283 suites 回归 ALL GREEN。**当前最新回滚点**）
 > 当前最新回滚点 = `v-baseline-2026-12-01-b`（commit `f8a4535e9a5e2709da964b44b60f013980048f14`，垃圾回收出厂默认值升级：保留期 72→1 小时前（index.html `<option value="1" selected>` + app.js populateRecycleControls/recycleRetentionH 两处兜底 72→1）+ 类别默认勾选 4→7 全勾（run_logs/dir_logs/tool_log 加 checked）+ 类别标题文案"默认4项/4 by default"→"默认7项/7 by default"（i18n recycle.category 中英各一处）；node --check 绿、i18n 1461×2 绿、run_tests --full 含 post-green checkout -b 复验 WORKING ROLLBACK POINT、numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -b 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 已含本 tag）
@@ -1629,4 +1630,22 @@ git tag -a v-baseline-2026-12-01-a 2166d085d0fd0985799b50680bff133c4b068cd3 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-01-b f8a4535e9a5e2709da964b44b60f013980048f14 -F <msg-file>
+```
+
+
+
+## 2026-12-01 系列（续）：当前最新回滚点升级到 c（状态语义 token 文档补登：tokens.css 顶部注释 + DESIGN §8，全套 --full 含真浏览器 e2e 绿）
+
+本轮在 commit `a90d8d17b47e185097f1037f9e3662e1e63d4325`（纯文档补登，commit a90d8d1）打命名回滚点 `v-baseline-2026-12-01-c`（**当前最新回滚点**），固化「状态语义裸 hex 抽 token、双主题单一真源」的文档补登：为 commit cb9f2d0（tag v-baseline-2026-11-30-m）引入的三族语义状态 token 补齐说明——tokens.css 顶部总注释逐族登记语义、DESIGN.md 新增 §8 记录「状态语义色从裸 hex 抽 token、双主题单一真源」的背景/决策/实测/锁/代价。三族 = --st-avoid/--st-avoid-tint/--st-avoid-ink（next-step 建议条「不推荐」红档：浅底 #d42a10 深红 / 暗底 #ff4326 亮红，随主题自动切换，ink=实心 chip 上的白字）、--st-wf-queue/-think/-gen/-tool/-tail（单轮耗时瀑布图分段色，两主题同值、中等饱和度两底皆可读）、--st-proposal-warn（决策卡「待拍板」警示徽章，琥珀 #e0a23b 独立于橙 --st-warn）。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-c | `a90d8d17b47e185097f1037f9e3662e1e63d4325` | 状态语义 token 文档补登：tokens.css 顶部注释逐族登记 + DESIGN §8；本轮全套 --full 回归（含真浏览器 e2e）ALL GREEN、post-green 复验 -m→cb9f2d0 WORKING ROLLBACK POINT、bundle 固化最终 HEAD a90d8d1 进 E/F 双盘（含 tag -m，双盘 14 份集合一致）；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -c 仅本地不推、E/F 双盘 bundle 兜底（bundle 含本 tag） |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 实测为空 refs/tags/v-baseline-2026-12-01-c）；origin/main 已同步至本轮账本登记 commit（含 fix cb9f2d0 + doc a90d8d1 + 本账本补登）。
+
+### 重建命令（如需精确恢复命名回滚点 c）
+
+```bash
+git tag -a v-baseline-2026-12-01-c a90d8d17b47e185097f1037f9e3662e1e63d4325 -F <msg-file>
 ```
