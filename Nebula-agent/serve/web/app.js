@@ -9117,7 +9117,9 @@ function ensureEditUI() {
 let editingIndex = -1;
 let editAttachments = [];             // modal-scoped images (never shared with the composer globals)
 function openEditModal(i) {
-  if (busy) abortStream();                 // streaming protection: stop any in-flight generation first
+  // 2026-12 (plan A): NO abort on open. Opening / closing / cancelling the modal must NOT
+  // stop an in-flight task. The stream is aborted later, only when the user presses 重新生成 -- editResend
+  // calls abortStream() right before it truncates the tail and re-streams from scratch. See editResend.
   const msg = messages[i];
   if (!msg || msg.role !== "user") return;
   ensureEditUI();
