@@ -34,6 +34,20 @@ A one-line picture of "what this repo ships" vs "what it runs on top of":
 
 The arrow `--url` is the *only* link between the two. This repository = the top box only.
 
+### An architectural trade-off: why MCP, rather than an either/or with CLI/API
+
+A common argument is "CLI is cheaper than MCP." 星云白泽's answer: **use all three, each where it's strongest** — MCP is the standard tool layer, the `shell` tool is itself a full CLI channel (git / python / pipes run directly), and external services can hit an API straight. That is exactly the hybrid shape the 2026 reports recommend.
+
+Lay out the shortfalls MCP is often criticized for, then check whether they actually bite here:
+
+| Common concern | Measured in 星云 | Verdict |
+|---|---|---|
+| Tool schema eats context (e.g. one MCP's 93 tools ≈55K tokens) | all 39 tools' schema ≈ **4.5K tokens**, only **~3.4%** of a 131K window | nothing left to save, not a bottleneck |
+| stdio resident-process overhead | change an MCP tool and a panel reload swaps the subprocess — **no gateway restart** | the cost buys live reload + process isolation |
+| many servers, tool bloat, unpredictable behavior | 308 regression checks (jsdom gates + Python) + tagged rollback points lock the tool surface | stability is already locked; ripping it out for CLI is net-negative |
+
+In short: **the few context tokens a pure-CLI setup saves don't outweigh losing live reload, ecosystem discovery, and audit-reversible tooling.** 星云 already sits on the optimal hybrid point.
+
 ---
 
 ## What this is
@@ -56,7 +70,7 @@ A local-first agent you run entirely on your own machine, with the model of your
 - **Works with any model.** Point it at the local **Strata** engine (incl. vision), or any
   OpenAI-compatible cloud endpoint you add from the web UI (keys stay server-side, applied live
   without a restart). Cloud models get the same local tools as long as they support function-calling.
-- **~36 local tools over MCP.** File, shell, browser, web search, scheduling, memory, skill
+- **~39 local tools over MCP.** File, shell, browser, web search, scheduling, memory, skill
   registry, and more — all executed locally, not in a cloud sandbox.
 - **A web UI, no framework.** The frontend (`serve/web/`) is plain HTML/JS with no external
   network dependencies; served straight from the gateway at `http://127.0.0.1:8099`.
