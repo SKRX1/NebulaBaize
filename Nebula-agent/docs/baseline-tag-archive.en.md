@@ -12,9 +12,10 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-11-30-d`> (commit `4a5a5315598850836d42549c5c94e899b605c8ef`, two chore registers after schedShowLabel -c: RULES.md off-line sunk-memory register ca8c8af + mcp_servers.json log-size-rotation daily-task register 4a5a531; full --full REGRESSION ALL GREEN, post-green re-verified this tag as a WORKING ROLLBACK POINT)
+> Current latest rollback point = `v-baseline-2026-11-30-e`> (commit `5fca9b021dc567386313b63737edac83944507d3`, 11 friendlier out-of-the-box factory defaults 24b6d5d + sync 2 control hints' stale default numbers 3a0263d + CHANGELOG [Unreleased] register 5fca9b0; i18n bilingual 1461x2 green, numstat==--ignore-cr-at-eol zero EOL pollution, the 8099-served i18n.js bytes == on-disk bytes proving a hard refresh picks up the new text)
+> (commit `4a5a5315598850836d42549c5c94e899b605c8ef`, two chore registers after schedShowLabel -c: RULES.md off-line sunk-memory register ca8c8af + mcp_servers.json log-size-rotation daily-task register 4a5a531; full --full REGRESSION ALL GREEN, post-green re-verified this tag as a WORKING ROLLBACK POINT)
 > (commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`, bump the 8080 engine parked-conversation cache slots 12 -> 20 (on the owner's go-ahead): the out-of-repo live config E:\Program Files\Strata-0.2.13\strata-iq3_s.json args entry --conversation-cache-slots 12 -> 20 (only that one slot value touched; mib still 24576, max-context 131072 untouched, LF line endings preserved; backed up as .bak-cache-20261129181135), and the in-repo authoritative snapshot docs/engine-cache-baseline.json updated in lockstep (slots=20 / previous_slots=12 / restore_flags now 20); restarted via _restart_8080.ps1 self-respawn, netstat confirms the listener swapped 15660 -> 10676 and /metrics live-measures slots=20 mib=24576; the full run_tests --full is ALL GREEN (incl post-green, 120.5s); this round pushed origin main fast-forward to 894ddfe; baseline tag -h is kept local per recent convention (not pushed), backed by the E/F dual-disk bundles. Also includes a separate-line RULES.md three-entry chore commit b4d63ad.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h/i/j/k … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-30-b) section wins.
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h/i/j/k … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-30-e) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1267,4 +1268,23 @@ Rebuild command:
 
 ```
 git tag -a v-baseline-2026-11-30-d 4a5a5315598850836d42549c5c94e899b605c8ef -F <msg-file>
+```
+
+
+## 2026-11-30 series: current latest rollback point upgraded to e (frontend 11 friendlier factory defaults + hint sync + CHANGELOG register)
+
+This round cut the named rollback point `v-baseline-2026-11-30-e` at commit `5fca9b021dc567386313b63737edac83944507d3` (HEAD) as the **current latest rollback point**, freezing this session's three frontend commits: `24b6d5d` tuned 11 sampling/memory/compaction drawer factory defaults to friendlier out-of-the-box values (compactPct 0->80, compactTarget 25->5, sparkFreezeN 10->30, sparkMaxBars 24->30, speedDropPct 50->80, archiveOn default on->off, cnThink default off->on, autoMemory default off->on, memCompactIdleSec 12->30, memActivityGraceSec 6->30; precondenseMax already shipped at 2, unchanged) and legitimately re-pinned the contracts upended by the new defaults (test_mem_field_specs_parity / test_auto_memory / test_autorules_* / test_stream_intel / _archive_gate / test_ctxspark_bars / test_memory_compact / test_precondense_loopcap); `3a0263d` synced the two hints that hard-coded stale defaults (sparkmax 24->30, sparkfreeze 10->30, zh+en); `5fca9b0` registered the two above into the new CHANGELOG [Unreleased] section (bilingual).
+
+i18n bilingual gate 1461x2 green; numstat==--ignore-cr-at-eol confirmed zero EOL pollution; the 8099-served i18n.js bytes == on-disk bytes (hard refresh picks up the new text). The full `tools\run_tests.py --full` re-verification at wrap-up is recorded in the closing log (the pre-existing test_shell_timeout high-load flaky was four-way-diffed into a known non-regression).
+
+| current rollback-point tag | commit pointed to | that-day semantics |
+|---|---|---|
+| v-baseline-2026-11-30-e | `5fca9b021dc567386313b63737edac83944507d3` | frontend 11 friendlier factory defaults + hint sync + CHANGELOG register; i18n bilingual green, zero EOL pollution |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-30-e); origin/main already synced to 3a0263d, and this round's CHANGELOG/ledger register commits advance it further.
+
+Rebuild command:
+
+```
+git tag -a v-baseline-2026-11-30-e 5fca9b021dc567386313b63737edac83944507d3 -F <msg-file>
 ```
