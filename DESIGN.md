@@ -337,3 +337,31 @@ BaseException
 - 九个类的 raise / except 调用点全在 server.py 内，经 try/except 双路径 import 兜回，调用点名称不变；
   读代码时须知「异常定义不在 server.py，在 serve/exceptions.py」。
 
+## §8 状态语义色从裸 hex 抽成 token：暗/亮双主题单一真源（2026-11-30 落地，commit cb9f2d0 / tag v-baseline-2026-11-30-m）
+
+### 背景
+app.css 里三族状态色（建议条不推荐红档、单轮耗时瀑布图分段、决策卡待拍板徽章）
+写死 hex 且靠手写 `[data-theme=light]` 覆盖块切换主题，违背「CSS 新样式只用主题 token、
+禁硬编码颜色」铁律，也难以保证暗/亮两态都可读。
+
+### 决策（抽 token，单一真源）
+将三族色全部收入 tokens.css `:root` 与 `[data-theme="dark"]` 两处，交由浏览器自动切换：
+- `--st-avoid` / `--st-avoid-tint` / `--st-avoid-ink`：next-step 「不推荐」红档（浅底 #d42a10
+  深红 / 暗底 #ff4326 亮红，ink=实心 chip 上的白字）；据此删除 app.css 末尾一个 7 行的
+  `[data-theme=light]` avoid 覆盖块（已被 token 取代）。
+- `--st-wf-queue/-think/-gen/-tool/-tail`：单轮耗时瀑布图分段色（两主题同值，
+  中等饱和度、两种底色均可读）。
+- `--st-proposal-warn`：决策卡「待拍板」警示徽章（琥珀 #e0a23b，故意独立于橙色 `--st-warn`）。
+
+### 实测依据（工具实测，非估算）
+browser__render / screenshot 两主题：avoid 随 token 在 dark=#ff4326 / light=#d42a10 切换；
+proposal warn、wf-seg、user 气泡两态均可读，user 气泡跟随主题未被破坏。
+
+### 锁（防退化）
+把这些色收入 tokens.css 后，色值只在两主题块出现一次；app.css 一律引 `var(--st-*)`，
+无再写死的 avoid/wf/proposal-warn 裸 hex。tokens.css 顶部总注释已逐族登记语义。
+
+### 代价（诚实记录）
+无：纯重构无行为变更，仅把已存在的视觉效果从「手写覆盖」改为「token 自动切换」，
+可读性与之前一致；后续新增状态色只需在 tokens.css 两处各加一行，免再造主题覆盖块。
+
