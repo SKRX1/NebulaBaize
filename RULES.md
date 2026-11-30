@@ -332,3 +332,4 @@ release tag 与 baseline tag 推送惯例不同：release tag vX.Y.Z（如 v0.1.
 schedule__list 工具反映的是守护进程运行态（deliver/last_run 等已写盘反映磁盘 json），核实"配置改动是否已生效"须双管：读磁盘 json 字节 + 读 schedule__list 运行态字段一致，二者一致即真实生效可落账
 测试里对函数 toString() 做源码静态锁时，函数体内解释性注释若含被匹配的 API 名会被正则误命中（本轮 S1 假红即此）；须先按行 filter(l=>!l.trim().startsWith("//")) 剥离注释再匹配。
 判 editResend 这类「截断 messages.length=i+1 后 streamAssistant 立即 push 新 assistant 占位」是否真丢弃旧回复，不能用 messages.length 净变化（截断后 stream 立刻补回致净长不变），应看发往上游的 completion payload 是否以 EDITED 提示结尾且旧回复不在其中。
+弹窗关闭按钮图标铁律：凡 .st-modal__head/.st-drawer__head/.img-viewer__head 的关闭按钮一律用 sprite 现成 i-close（X，M6 6L18 18M18 6L6 18），禁用 i-chevron——app.css .st-modal__head .st-icon{rotate(-90deg)} 会把 chevron 旋转成误导性的向右 >；收起/展开类按钮（sidebar-collapse/inspector-collapse）才保留 chevron 靠旋转表意。
