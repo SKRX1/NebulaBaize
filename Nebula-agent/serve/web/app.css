@@ -537,6 +537,27 @@ main { flex: 1; min-height: 0; display: flex; }
 
 @keyframes donate-fade-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .donate-hero { animation: donate-fade-in 400ms var(--st-ease) both; }
+/* 捐助页深色皮肤（方案A：固定深底 + 全页统一白字，两主题都可读） */
+#view-donate {
+  background: #1b1f2a; color: #fff;
+  padding: var(--st-s-6, 24px) var(--st-s-5, 20px);
+}
+#view-donate .donate { max-width: 860px; margin: 0 auto; }
+#view-donate .st-card { background: #262b38; color: #fff; border-color: rgba(255,255,255,0.10); }
+#view-donate .donate-hero__title,
+#view-donate .donate-hero__story,
+#view-donate .donate-hero__cta,
+#view-donate .donate-card .muted,
+#view-donate .card-title,
+#view-donate .donate-addr code,
+#view-donate .donate-warn,
+#view-donate .donate-thanks,
+#view-donate .donate-signature,
+#view-donate code { color: #fff; }
+#view-donate .donate-qr-wrap { background: #fff; }
+#view-donate .st-btn--secondary { background: rgba(255,255,255,0.10); color: #fff; border-color: rgba(255,255,255,0.25); }
+#view-donate .st-btn--secondary:hover { background: rgba(255,255,255,0.18); }
+
 @media (prefers-reduced-motion: reduce) { .donate-hero { animation: none; } .donate-card:hover { transform: none; } }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: var(--st-s-4); font-size: var(--st-fs-sm);
               font-weight: var(--st-fw-medium); color: var(--st-ink-soft); }
