@@ -76,6 +76,19 @@
 
 ---
 
+## 3.6 模型密钥与上下文窗口（clone 源码后必读）
+
+clone 源码到新机器（或换显卡升级）后，**不必照搬原作者的密钥或显存参数**——这套配置是「各机器各填各的」：
+
+- **外部模型密钥**：`config/models.json` 里只存 `api_key_file` 路径（如 `../.Nebula-secrets/deepseek-flash.key`），**密钥本体从不进 git**（被 `.gitignore` 屏蔽）。clone 拿不到该 `.key` 文件时，**在「模型」编辑弹窗里填入自己的密钥即可**；`public()` 只暴露 `api_key_set`、不回传任何明文。网页保存不会擦掉 `api_key_file`（merge 与 api_key 同构保留存量），由 `tests/test_model_registry.py` 的 T9 锁定。密钥本体落 `Nebula-agent/.Nebula-secrets/<id>.key`，永不进 git；secret_scan 门禁确保无明文。
+- **上下文窗口（context_window）**：
+  - **本地 Strata / gguf 模型**：按各机显存声明；留空 = **运行时自动探测引擎真实 n_ctx 回退**（`ctx_window()` 读引擎 /health 的 n_ctx，无需手填）。显存更大、想设更大窗口：在「模型」编辑「高级」展开区手填更大的数（或直接调引擎启动的 n_ctx）即可，门禁只锁本地 `47831` 前置池、异源云端由 P4 放行（声明 context_window>0 即可）。
+  - **外部云端模型**：窗口由服务商规格定死（如 DeepSeek 官方 1M context），与本地显存无关，无需改。
+
+即：模型密钥=自己填、本地窗口=自己按需声明或留空自动探测、云端窗口=服务商固定。
+
+---
+
 ## 4. 提交范围
 
 只 add 本轮相关代码/文档/测试；以下**不裹入** commit：

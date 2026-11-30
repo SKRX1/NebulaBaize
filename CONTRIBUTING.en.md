@@ -86,6 +86,19 @@ The fact "reload children swaps the children, not the gateway process" is locked
 
 ---
 
+## 3.6 Model API keys & context window (READ after cloning the source)
+
+After cloning the source onto a new machine (or after a GPU upgrade), **you do not have to copy the original author's keys or VRAM-specific numbers** -- this configuration is meant to be per-machine:
+
+- **External model API keys**: `config/models.json` stores only an `api_key_file` path (e.g. `../.Nebula-secrets/deepseek-flash.key`); the **secret body never enters git** (gitignored). When that `.key` file is absent on a fresh clone, **just paste your own key in the model edit dialog**; `public()` only exposes `api_key_set`, never the plaintext. A web save does not wipe `api_key_file` (merge preserves it symmetrically with api_key), locked by `tests/test_model_registry.py`'s T9. The secret body lives in `Nebula-agent/.Nebula-secrets/<id>.key`, never in git; the secret_scan gate guarantees no plaintext ever lands in git.
+- **Context window (`context_window`)**:
+  - **Local Strata / gguf model**: declare what fits YOUR VRAM; leave it **empty = the gateway probes the engine's real n_ctx at runtime** (`ctx_window()` reads `/health` n_ctx, no manual entry needed). Bigger VRAM and want a bigger window: fill a bigger number in the model editor's Advanced section (or raise the engine's own `n_ctx`). The `models_ctx_window` gate only locks the local `47831` pre-pool; off-origin cloud models are guarded by P4 (a declared `context_window>0` is enough).
+  - **Cloud API model**: the window is fixed by the provider spec (e.g. DeepSeek's official 1M context), independent of local VRAM -- nothing to change.
+
+In short: model key = fill your own; local window = declare per your VRAM or leave empty for runtime probing; cloud window = whatever the provider fixes.
+
+---
+
 ## 4. What to include in a commit
 
 Only add code/docs/tests related to the current task; do **not** bundle the following:
