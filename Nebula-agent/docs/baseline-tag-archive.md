@@ -9,7 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-11-30-c`> （commit `0e336786488c4885bb05d323ca1ef9bfa9b2da91`，schedShowLabel 显示层 token 本地化三轮修复：trigger/next 全 6 类触发器中英双语（今天/明天、weekly/monthly/yearly 裸前缀、every min/h）；quick 回归全套 ALL GREEN）
+> 当前最新回滚点 = `v-baseline-2026-11-30-d`> （commit `4a5a5315598850836d42549c5c94e899b605c8ef`，schedShowLabel -c 之后的两笔 chore 落账：RULES.md 别线已沉淀记忆条目落账 ca8c8af + mcp_servers.json 日志体积轮转每日任务落账 4a5a531；全套 --full REGRESSION ALL GREEN，post-green 复验本 tag 为 WORKING ROLLBACK POINT）
 > （commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`，8080 引擎停放对话缓存升档 conversation-cache-slots 12→20（主人授权）：仓库外活配置 E:\Program Files\Strata-0.2.13\strata-iq3_s.json 的 args 里 --conversation-cache-slots 12→20（仅改 slots 一处、mib 仍 24576、max-context 131072 未误动、LF 不变；备份 .bak-cache-20261129181135），仓库内权威快照 docs/engine-cache-baseline.json 同步更新（slots=20 / previous_slots=12 / restore_flags 含 20）；经 _restart_8080.ps1 自愈拉起，netstat 坐实 listener 换血 15660→10676、/metrics 实测 slots=20 mib=24576；全套 run_tests --full ALL GREEN（含 post-green，120.5s）；本轮 push main 同步远端至 894ddfe，baseline tag -h 按惯例本地保留、E/F 双盘 bundle 兜底。另含别线 RULES.md 三条 chore 落账 b4d63ad）。
 > 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g/h/i/j/k、11-30-a/b … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-30-b）为准。
 
@@ -1449,4 +1449,22 @@ git tag -a v-baseline-2026-11-30-b f84be58bc34a54a0c3b27e11c2e670180b7e2139 -F <
 
 ```
 git tag -a v-baseline-2026-11-30-c 0e336786488c4885bb05d323ca1ef9bfa9b2da91 -F <msg-file>
+```
+
+## 2026-11-30 系列：当前最新回滚点升级到 d（sched chore 落账：RULES 别线条目 + mcp 日志轮转任务，全套 full 绿）
+
+本轮在 commit `4a5a5315598850836d42549c5c94e899b605c8ef`（HEAD）打命名回滚点 `v-baseline-2026-11-30-d`（**当前最新回滚点**），固化 schedShowLabel `-c`（0e33678）之后的两笔 chore 落账：`ca8c8af` 落账别线 RULES.md 中 4 条早已写入磁盘、每轮注入生效但一直未 commit 的有效记忆条目（numstat==--ignore-cr-at-eol 零行尾污染）；`4a5a531` 落账 mcp_servers.json 中配套已 commit 功能 b210b61（feat(logs) rotate_logs）但当时被当 config 漂移漏掉的「日志体积轮转」每日任务（daily 03:30）。
+
+全套 `tools\run_tests.py --full` 坐实 `ca8c8af..4a5a531` 两笔 chore **零回归**（REGRESSION ALL GREEN；post-green 钩子 checkout 本 tag `-d` 复验 = WORKING ROLLBACK POINT ALL GREEN）。首轮 full 唯一 FAIL 的 `test_recycle_job_model` 经 4 次单跑全 rc=0 坐实为 Windows 回收站 COM 时序 flaky（本轮 diff 仅碰 mcp_servers.json + RULES.md，零代码改动，与回收站模块无关联），非本轮回归。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+|---|---|---|
+| v-baseline-2026-11-30-d | `4a5a5315598850836d42549c5c94e899b605c8ef` | sched chore 落账（RULES 别线 4 条记忆条目 + mcp 日志体积轮转每日任务）；全套 full 绿、post-green 复验通过 |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-30-d）；远端 origin/main 已同步至 ca8c8af，本轮账本补登 commit 一并推进。
+
+重建命令：
+
+```
+git tag -a v-baseline-2026-11-30-d 4a5a5315598850836d42549c5c94e899b605c8ef -F <msg-file>
 ```
