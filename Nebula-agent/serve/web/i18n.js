@@ -39,7 +39,7 @@
       "donate.usdc.warn": "该地址只接收 USDC (Arbitrum One) 资产，请勿转入其它币种网络的资产——转错链资产无法找回。",
       "donate.copy": "复制地址",
       "donate.copied": "已复制",
-      "donate.thanks": "谢谢每一位捐助支持的朋友。是你们的这份心意，让我能把它继续做下去。",
+      "donate.thanks": "谢谢每一位捐助支持的朋友，是你们的这份心意，让我能把他继续做下去。",
       "donate.signature": "—— 时空象容",
       "tab.schedule": "定时",
       /* ── Notes (便签) ── */
