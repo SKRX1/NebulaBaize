@@ -544,7 +544,6 @@ main { flex: 1; min-height: 0; display: flex; }
 }
 #view-donate .donate { max-width: 860px; margin: 0 auto; }
 #view-donate .st-card { background: #262b38; color: #fff; border-color: rgba(255,255,255,0.10); }
-#view-donate .donate-hero__title,
 #view-donate .donate-hero__story,
 #view-donate .donate-hero__cta,
 #view-donate .donate-card .muted,
