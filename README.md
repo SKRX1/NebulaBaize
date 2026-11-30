@@ -42,11 +42,13 @@
 
 | 常见顾虑 | 星云实测 | 结论 |
 |---|---|---|
-| 工具 schema 吃 context（如某 MCP 93 工具≈55K tokens） | 全部 39 个工具的 schema ≈ **4.5K tokens**，仅占 131K 窗口 **~3.4%** | 省无可省，非瓶颈 |
+| 工具 schema 吃 context（如某 MCP 93 工具≈55K tokens） | 发给模型的 40 个工具 schema ≈ **4.0K tokens**，仅占 131K 窗口 **~3.1%** | 省无可省，非瓶颈 |
 | stdio 常驻进程有开销 | 改 MCP 工具经面板 reload 换子进程即生效，**不重启网关** | 换来的是热生效与进程隔离 |
 | 多 server 工具膨胀致行为不可预测 | 308 项回归（jsdom 门禁 + Python）+ 打 tag 回滚点锁死工具面 | 稳定已被锁死，推翻改 CLI 是负收益 |
 
 一句话：**纯 CLI 省的那点上下文，抵不过失去热重载、生态发现与审计可还原的代价。** 星云已经在最优的混合点上。
+
+> **数据来源**：上表数字由可复跑的探针脚本 [`Nebula-agent/tools/tool_count_probe.py`](Nebula-agent/tools/tool_count_probe.py) 现场实测——它按网关同款 `Executor` 拉起全部 MCP server 再计数（40 = 39 个 MCP 工具 + 1 个合成工具 `recall_tool_log`），token 为混合编码估算值。**工具数会随注册表增减而浮动**，跑一次该脚本即可重取最新快照。
 
 ---
 

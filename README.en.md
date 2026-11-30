@@ -42,11 +42,13 @@ Lay out the shortfalls MCP is often criticized for, then check whether they actu
 
 | Common concern | Measured in 星云 | Verdict |
 |---|---|---|
-| Tool schema eats context (e.g. one MCP's 93 tools ≈55K tokens) | all 39 tools' schema ≈ **4.5K tokens**, only **~3.4%** of a 131K window | nothing left to save, not a bottleneck |
+| Tool schema eats context (e.g. one MCP's 93 tools ≈55K tokens) | the 40 tools advertised to the model ≈ **4.0K tokens**, only **~3.1%** of a 131K window | nothing left to save, not a bottleneck |
 | stdio resident-process overhead | change an MCP tool and a panel reload swaps the subprocess — **no gateway restart** | the cost buys live reload + process isolation |
 | many servers, tool bloat, unpredictable behavior | 308 regression checks (jsdom gates + Python) + tagged rollback points lock the tool surface | stability is already locked; ripping it out for CLI is net-negative |
 
 In short: **the few context tokens a pure-CLI setup saves don't outweigh losing live reload, ecosystem discovery, and audit-reversible tooling.** 星云 already sits on the optimal hybrid point.
+
+> **Data source**: the numbers above come from a re-runnable probe script, [`Nebula-agent/tools/tool_count_probe.py`](Nebula-agent/tools/tool_count_probe.py) — it boots every MCP server through the gateway's own `Executor` and counts them (40 = 39 MCP tools + 1 synthetic `recall_tool_log`); the token figure is a mixed-encoding estimate. **The tool count floats up or down as the registry changes** — run the script once to refresh the snapshot.
 
 ---
 
