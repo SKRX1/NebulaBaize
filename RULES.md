@@ -333,3 +333,7 @@ schedule__list 工具反映的是守护进程运行态（deliver/last_run 等已
 测试里对函数 toString() 做源码静态锁时，函数体内解释性注释若含被匹配的 API 名会被正则误命中（本轮 S1 假红即此）；须先按行 filter(l=>!l.trim().startsWith("//")) 剥离注释再匹配。
 判 editResend 这类「截断 messages.length=i+1 后 streamAssistant 立即 push 新 assistant 占位」是否真丢弃旧回复，不能用 messages.length 净变化（截断后 stream 立刻补回致净长不变），应看发往上游的 completion payload 是否以 EDITED 提示结尾且旧回复不在其中。
 弹窗关闭按钮图标铁律：凡 .st-modal__head/.st-drawer__head/.img-viewer__head 的关闭按钮一律用 sprite 现成 i-close（X，M6 6L18 18M18 6L6 18），禁用 i-chevron——app.css .st-modal__head .st-icon{rotate(-90deg)} 会把 chevron 旋转成误导性的向右 >；收起/展开类按钮（sidebar-collapse/inspector-collapse）才保留 chevron 靠旋转表意。
+看门狗 gw_watchdog.py launch() 用 CREATE_NEW_CONSOLE 拉起 run_standalone.bat 时，要"重启不弹抢焦点命令行窗口"须配 subprocess.STARTUPINFO().dwFlags|=STARTF_USESHOWWINDOW + wShowWindow=SW_SHOWMINIMIZED(2)，二者并用（只设 startupinfo 不设 NEW_CONSOLE 会继承看门狗控制台被带倒）。
+gw_watchdog.py 是 i/lf w/lf 纯 LF 文件，行尾改动用 newline='' 二进制读保留 LF；它是常驻进程，改 launch/main 后须等看门狗进程重启才生效（自杀型，归主人决定时机）。
+续做被打断任务时先用 git rev-list --left-right --count origin/main...HEAD 核实真实遗留：本地 ahead 且 behind=0 即纯快进，唯一未做项常是 push（commit 已落地则勿重复改码/回归）
+账本补登脚本的「tag 只出现 ≥2 次」守卫必须在拼 section 之后/读回结果上判，不能在插入 bullet 后、拼 section 前的中间 blob 上判（那时只有 1 次会误 ABORT）
