@@ -12453,7 +12453,7 @@ function populateRecycleControls() {
     if (sel.selectedIndex < 0) sel.value = "__this__";
   }
   const rs = $("recycle-retention");
-  if (rs) { rs.value = String(store.get("recycle.retention", 72)); if (rs.selectedIndex < 0) rs.value = "72"; }
+  if (rs) { rs.value = String(store.get("recycle.retention", 1)); if (rs.selectedIndex < 0) rs.value = "1"; }
   const savedCats = store.get("recycle.cats", null);
   if (sel && Array.isArray(savedCats)) document.querySelectorAll(".recycle-cat").forEach((c) => { c.checked = savedCats.indexOf(c.dataset.cat) >= 0; });
 }
@@ -12479,7 +12479,7 @@ function recycleCheckedCats() {
 }
 function recycleRetentionH() {
   const rs = $("recycle-retention");
-  return rs ? parseInt(rs.value, 10) || 72 : 72;
+  return rs ? parseInt(rs.value, 10) || 1 : 1;
 }
 async function renderRecycle() {
   const box = $("recycle-list"); if (!box) return;
