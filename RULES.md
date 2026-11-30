@@ -329,3 +329,4 @@ baseline tag 仅本地保留不推远端（含本轮 -b）；速览/独立节补
 发版版本 bump 三方落点单一真源：Nebula-agent/VERSION（权威源，api/version 每次请求实时读、改即生效无需重启 8099）+ serve/web/index.html 的 brand-version 兜底文本（防降级/加载前闪现旧值）+ git release tag vX.Y.Z；VERSION 是 i/lf w/crlf，改后用 numstat==--ignore-cr-at-eol 验零行尾污染。
 release tag 与 baseline tag 推送惯例不同：release tag vX.Y.Z（如 v0.1.1/v0.1.2）须推远端（先 push main 后 git push origin vX.Y.Z 单推）；baseline tag v-baseline-* 仅本地不推。
 改某项出厂默认值时，说明文案散落点不止 DEFAULTS/index.html value/i18n range 三处：还散在各字段 drawer.<field>.hint/.desc/.tip 里写死的旧默认数字（且非每个字段都有，如 compactPct/speeddrop 的 hint 不含数字、sparkmax/sparkfreeze 含）；改完须解码 i18n 全文按语义扫描，并甄别同名数字属别字段默认勿误改（如 autoresume.hint 的 "default 24" 是续跑硬止损计数、与 sparkMaxBars 无关）。
+schedule__list 工具反映的是守护进程运行态（deliver/last_run 等已写盘反映磁盘 json），核实"配置改动是否已生效"须双管：读磁盘 json 字节 + 读 schedule__list 运行态字段一致，二者一致即真实生效可落账
