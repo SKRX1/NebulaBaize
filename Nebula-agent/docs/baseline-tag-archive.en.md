@@ -12,6 +12,8 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-12-01-e` (commit `5290a1332df723b7244c95376be36f8928c98377`, README architecture-trade-offs section gained a 'data source' footnote and the tool-surface number was calibrated to the probe value (pure doc); baseline tag -e kept local-only per convention, E/F dual-drive bundle as backstop)
+> Current latest rollback point = `v-baseline-2026-12-01-d` (commit `cc3d8afc4f8197ed8771a096d8fc067f501d16e8`, the pure-doc commit that registered the -c current-rollback-point section into the ledgers, the direct parent of -e; ledger S8 gate + quick full regression ALL GREEN; baseline tag -d kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-01-c` (commit `a90d8d17b47e185097f1037f9e3662e1e63d4325`, locking the doc-backfill of "state-semantics raw hex extracted into tokens, single source for dark/light themes": tokens.css top header comment + DESIGN.md §8 register, per family, the values and purpose of the three semantic token families --st-avoid/--st-avoid-tint/--st-avoid-ink (the next-step "avoid" red tier: deep red #d42a10 on light / bright red #ff4326 on dark, auto-switching by theme), --st-wf-queue/think/gen/tool/tail (per-turn timing waterfall segments, same value in both themes, medium-saturation readable on both surfaces) and --st-proposal-warn (decision-card pending-approval badge, amber #e0a23b distinct from orange warn); this round first ran the full --full regression (incl. real-browser e2e) ALL GREEN, post-green re-verified v-baseline-2026-11-30-m -> cb9f2d0 as a WORKING ROLLBACK POINT, then --keep 14 backup-bundle fixed the final authoritative HEAD a90d8d1 into the E/F dual-disk bundle (carrying tag -m; both disks hold an identical 14-bundle set); numstat==--ignore-cr-at-eol zero EOL pollution; baseline tag -c kept local-only per convention, E/F dual-drive bundle as backstop (the bundle already carries this tag))
 > Current latest rollback point = `v-baseline-2026-11-30-k` (commit `f71b1dacb113343546de084d9a3edb58fe10b4aa`, locking "the watchdog relaunch of 8099 now minimizes the new console window": gw_watchdog.py's launch() win32 branch used CREATE_NEW_CONSOLE to spawn run_standalone.bat, which popped a focus-stealing normally-shown command-line window on every self-heal; it now sets STARTUPINFO.dwFlags=STARTF_USESHOWWINDOW + wShowWindow=SW_SHOWMINIMIZED(2) so the new console starts minimized, keeping CREATE_NEW_CONSOLE so the gateway stays independent of the watchdog; the POSIX branch already runs detached via start_new_session (no window) and needed no change; runtime-tested the Popen args are valid (child starts, rc=0), watchdog xplat-dispatch gate W1-W5 + full quick regression ALL GREEN, numstat==--ignore-cr-at-eol zero EOL pollution; baseline tag -k kept local-only per convention, E/F dual-drive bundle as backstop (bundle carries this tag); it is the DAG-current latest rollback point, section grouped under its 11-30 naming date)
 > Current latest rollback point = `v-baseline-2026-11-30-j` (commit `5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9`, locking "shared KV/VRAM-pool contention auto-resume routes to compaction instead of the immediate resend (Plan A) maybeAutoResume gained a context_contention sub-lane routing to compactConversation (not the default immediate send), compaction shrinks this conversation prompt so it fits the pool then auto-resumes, with an independent contentionChain fuse (currently reusing the empty-round budget) handing back to the human when the pool stays stuck; full 283-suite regression ALL GREEN. **current latest rollback point**)
@@ -1448,4 +1450,36 @@ This round cut the named rollback point `v-baseline-2026-12-01-c` at commit `a90
 
 ```bash
 git tag -a v-baseline-2026-12-01-c a90d8d17b47e185097f1037f9e3662e1e63d4325 -F <msg-file>
+```
+
+## 2026-12-01 series (cont.): current latest rollback point upgraded to d (the doc commit cc3d8af that registered the -c section, doc-only)
+
+This round cut the named rollback point `v-baseline-2026-12-01-d` at commit `cc3d8afc4f8197ed8771a096d8fc067f501d16e8` (pure doc: only appended the `-c` current-rollback-point section to both the zh and en ledgers and synced both overviews, no code change) as the **then-current latest rollback point**, locking the "ledger-register commit of the state-semantic token doc-backfill" as the direct-parent rollback anchor for the later `-e`. Pure doc; `ledger_tag_parity` S8 gate ALL GREEN, quick full regression ALL GREEN (RETURN_CODE 0); numstat==--ignore-cr-at-eol zero EOL pollution. `-d` kept local-only per baseline convention, E/F dual-drive bundle as backstop.
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-01-d | `cc3d8afc4f8197ed8771a096d8fc067f501d16e8` | the pure-doc commit (cc3d8af, direct parent of -e) that registered the -c current-rollback-point section into the ledgers; ledger S8 gate + quick full regression ALL GREEN; baseline tag -d local-only, E/F dual-drive bundle as backstop (bundle carries this tag) |
+
+**Already on remote?**: local tag, per convention not pushed (baseline tags are kept local-only; the remote carries only main, with the E/F dual-disk bundles as backstop).
+
+### Rebuild command (to precisely restore named rollback point d)
+
+```bash
+git tag -a v-baseline-2026-12-01-d cc3d8afc4f8197ed8771a096d8fc067f501d16e8 -F <msg-file>
+```
+
+## 2026-12-01 series (cont.): current latest rollback point upgraded to e (README architecture-trade-offs section gained a 'data source' footnote and the tool-surface number was calibrated to the probe value, doc-only)
+
+This round cut the named rollback point `v-baseline-2026-12-01-e` at commit `5290a1332df723b7244c95376be36f8928c98377` (HEAD, pure doc) as the **current latest rollback point**, locking "the README architecture-trade-offs section gained a 'data source' footnote and the tool-count in the text was calibrated to the probe-measured tool-surface number": the README adds a footnote at the architecture-trade-offs point annotating the source of the tools/numbers, and aligns the described tool count to the total registered-tool count printed by the probe script (under tools/, run once to emit the current total). Pure doc; no code / regression-scope change. `-e` kept local-only per baseline convention, E/F dual-drive bundle as backstop.
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-01-e | `5290a1332df723b7244c95376be36f8928c98377` | README architecture-trade-offs 'data source' footnote + tool-surface number calibrated to the probe value (pure doc, this round HEAD); baseline tag -e local-only, E/F dual-drive bundle as backstop (bundle carries this tag) |
+
+**Already on remote?**: local tag, per convention not pushed (baseline tags are kept local-only; the remote carries only main, with the E/F dual-disk bundles as backstop).
+
+### Rebuild command (to precisely restore named rollback point e)
+
+```bash
+git tag -a v-baseline-2026-12-01-e 5290a1332df723b7244c95376be36f8928c98377 -F <msg-file>
 ```

@@ -9,6 +9,8 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-01-e`（commit `5290a1332df723b7244c95376be36f8928c98377`，README 架构取舍小节加「数据来源」脚注并校准工具面数字到探针值（纯文档）；baseline tag -e 按惯例本地保留不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-01-d`（commit `cc3d8afc4f8197ed8771a096d8fc067f501d16e8`，账本补登 -c 当前回滚点节的纯文档提交（-e 的直接父）；ledger S8 门禁 + quick 全套 ALL GREEN；baseline tag -d 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-c`（commit `a90d8d17b47e185097f1037f9e3662e1e63d4325`，固化「状态语义裸 hex 抽 token、双主题单一真源」的文档补登：tokens.css 顶部总注释 + DESIGN.md §8 逐族登记 --st-avoid/--st-avoid-tint/--st-avoid-ink（建议条不推荐红档，浅底 #d42a10/暗底 #ff4326 随主题切换）、--st-wf-queue/think/gen/tool/tail（单轮耗时瀑布分段，两主题同值）、--st-proposal-warn（决策卡待拍板徽章，琥珀 #e0a23b 独立于橙 warn）三族语义 token 的取值与用途；本轮先跑全套 --full 回归（含真浏览器 e2e）ALL GREEN，post-green 复验 v-baseline-2026-11-30-m→cb9f2d0 为 WORKING ROLLBACK POINT，再按"先 push 后 bundle"固化最终权威 HEAD a90d8d1 进 E/F 双盘 bundle（含 tag -m，双盘 14 份集合一致）；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -c 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 已含本 tag））
 > 当前最新回滚点 = `v-baseline-2026-11-30-k`（commit `f71b1dacb113343546de084d9a3edb58fe10b4aa`，固化「看门狗重启 8099 时新建控制台窗口默认最小化」：gw_watchdog.py launch() 的 win32 分支原用 CREATE_NEW_CONSOLE 拉起 run_standalone.bat 会弹出抢焦点的正常显示命令行窗口，现配 STARTUPINFO.dwFlags=STARTF_USESHOWWINDOW + wShowWindow=SW_SHOWMINIMIZED(2) 让新控制台以最小化态启动、保留 CREATE_NEW_CONSOLE 使其独立于看门狗不被带倒；POSIX 分支本就走 start_new_session 后台无窗口无需改；实测 Popen 参数合法（进程正常起+退出码 0），看门狗跨平台派发门禁 W1-W5 + 全套 quick 回归 ALL GREEN，numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -k 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 含本 tag）；它是 DAG 当前最新回滚点，章节按命名日期归 11-30 系列）
 > 当前最新回滚点 = `v-baseline-2026-11-30-j`（commit `5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9`，固化「共享显存池争用自动续跑改走压缩而非立即重发（方案A）」：maybeAutoResume 新增 context_contention 专用子道改走 compactConversation 而非默认立即 send()，压缩缩小本会话 prompt 挤过共享池后自动续跑，独立 contentionChain 熔断（暂复用空轮配额）反复卡池交回人工；全套 283 suites 回归 ALL GREEN。**当前最新回滚点**）
@@ -1648,4 +1650,36 @@ git tag -a v-baseline-2026-12-01-b f8a4535e9a5e2709da964b44b60f013980048f14 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-01-c a90d8d17b47e185097f1037f9e3662e1e63d4325 -F <msg-file>
+```
+
+## 2026-12-01 系列（续）：当前最新回滚点升级到 d（账本补登 -c 的文档提交 cc3d8af，纯文档）
+
+本轮在 commit `cc3d8afc4f8197ed8771a096d8fc067f501d16e8`（纯文档：仅向中英账本追加 `-c` 当前回滚点节并同步两本速览，无代码改动）打命名回滚点 `v-baseline-2026-12-01-d`（**当时最新回滚点**），固化「状态语义 token 文档补登的账本登记提交」这一一致点，作为其后 `-e` 的直接父提交回滚锚。纯文档；`ledger_tag_parity` S8 门禁 ALL GREEN、quick 全套回归 ALL GREEN（RETURN_CODE 0）；numstat==--ignore-cr-at-eol 零行尾污染。`-d` 按 baseline 惯例本地保留不推、E/F 双盘 bundle 兜底。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-d | `cc3d8afc4f8197ed8771a096d8fc067f501d16e8` | 账本补登 -c 当前回滚点节的纯文档提交（cc3d8af，-e 的直接父）；ledger S8 门禁 + quick 全套 ALL GREEN；baseline tag -d 仅本地不推、E/F 双盘 bundle 兜底（bundle 含本 tag） |
+
+**是否已在远端**：本地 tag、按惯例未推（baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 重建命令（如需精确恢复命名回滚点 d）
+
+```bash
+git tag -a v-baseline-2026-12-01-d cc3d8afc4f8197ed8771a096d8fc067f501d16e8 -F <msg-file>
+```
+
+## 2026-12-01 系列（续）：当前最新回滚点升级到 e（README 架构取舍小节加「数据来源」脚注并校准工具面数字到探针值，纯文档）
+
+本轮在 commit `5290a1332df723b7244c95376be36f8928c98377`（HEAD，纯文档）打命名回滚点 `v-baseline-2026-12-01-e`（**当前最新回滚点**），固化「README 架构取舍小节补「数据来源」脚注 + 把工具面数字校准到探针实测值」：README 在架构取舍处新增脚注标注工具/数字来源，并将文中描述的工具数量对齐到探针脚本实测的工具面数字（探针脚本落 tools/ 下、跑一次输出当前注册工具总数）。纯文档；无代码 / 回归范围变更。`-e` 按 baseline 惯例本地保留不推、E/F 双盘 bundle 兜底。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-e | `5290a1332df723b7244c95376be36f8928c98377` | README 架构取舍小节「数据来源」脚注 + 工具面数字校准到探针值（纯文档，本轮 HEAD）；baseline tag -e 仅本地不推、E/F 双盘 bundle 兜底（bundle 含本 tag） |
+
+**是否已在远端**：本地 tag、按惯例未推（baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 重建命令（如需精确恢复命名回滚点 e）
+
+```bash
+git tag -a v-baseline-2026-12-01-e 5290a1332df723b7244c95376be36f8928c98377 -F <msg-file>
 ```
