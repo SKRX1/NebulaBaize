@@ -326,3 +326,6 @@ baseline tag 仅本地保留不推远端（含本轮 -b）；速览/独立节补
 .gitignore 是 i/lf w/crlf（工作树全 CRLF），追加块必须用 \r\n（按 LF 追加会在纯 CRLF 工作树混入 bare LF）；守卫"规则是否已存在"按整行 rstrip(b"\r").strip()==目标，勿用子串
 补忽略某子目录前先 git check-ignore -v 核实是否已被上层规则覆盖：若已覆盖，补行只作"可读语义标记"，须对主人如实说明非新增覆盖面，勿谎称补了覆盖
 短名文件(data/new/自动/Strata/native/bin/outputs/parts/shots/evidence)做引用扫描必产生海量子串误报（new 撞 JS 关键字、bin 撞路径段、data 撞 data/ 前缀），判保留/删勿据 refs 计数，改用「内容+mtime+跟踪状态」三重甄别；空壳判据：os.lstat mode + cmd dir /a 核实（Permission denied 常只是目录非有内容）
+发版版本 bump 三方落点单一真源：Nebula-agent/VERSION（权威源，api/version 每次请求实时读、改即生效无需重启 8099）+ serve/web/index.html 的 brand-version 兜底文本（防降级/加载前闪现旧值）+ git release tag vX.Y.Z；VERSION 是 i/lf w/crlf，改后用 numstat==--ignore-cr-at-eol 验零行尾污染。
+release tag 与 baseline tag 推送惯例不同：release tag vX.Y.Z（如 v0.1.1/v0.1.2）须推远端（先 push main 后 git push origin vX.Y.Z 单推）；baseline tag v-baseline-* 仅本地不推。
+改某项出厂默认值时，说明文案散落点不止 DEFAULTS/index.html value/i18n range 三处：还散在各字段 drawer.<field>.hint/.desc/.tip 里写死的旧默认数字（且非每个字段都有，如 compactPct/speeddrop 的 hint 不含数字、sparkmax/sparkfreeze 含）；改完须解码 i18n 全文按语义扫描，并甄别同名数字属别字段默认勿误改（如 autoresume.hint 的 "default 24" 是续跑硬止损计数、与 sparkMaxBars 无关）。
