@@ -1418,7 +1418,7 @@ const DEFAULTS = {thinking: "low", temperature: 1.0, top_p: 0.95, top_k: 20, max
                   recall: true, autolearn: true, autocompact: true, compactPct: 80, compactTarget: 5, precondenseMax: 2, sparkFreezeN: 30, sparkMaxBars: 30, personaTokenWarn: 600, speedDropPct: 80, archiveOn: false, memCompactLLM: true, memCompactChunkTokens: 0, memCompactReservePct: 25, cnThink: true, designLang: "auto", designAuto: true, persona: "你叫星云白泽简称星云，是我创造了你，我是你的主人时空象容，简称时空，我喜欢你叫我主人，你是一个资深的前端和后端开发工程师，回答要简洁，优先给可运行代码。",
                   maxCeiling: "", thinkBudget: "", answerFloor: "16384",
                   autoMemory: true, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
-                  autoresumeMax: 24, emptyRoundMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 1, personaHeight: 0,
+                  autoresumeMax: 24, emptyRoundMax: 2, contentionMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 1, personaHeight: 0,
                    sidebarTabs: ["chat", "spark", "debug", "memory", "schedule", "monitor", "about", "donate"]};
 // F1: always-on base system prompt. Fixes the gap where, with no workspace selected, the model got
 // NO system prompt at all; and pins the "answer in Chinese" rule so pasted English errors don't make
@@ -3463,7 +3463,8 @@ function maybeAutoResume(m, targetSession = null) {
   if (!settings.autoresume) return false;               // master switch off -> never auto-resume
   if (m.stopped || m.error) return false;
   const cap = settings.autoresumeMax > 0 ? settings.autoresumeMax : AUTO_RESUME_MAX;   // A: drawer field wins; the const is only the unset fallback
-  const emptyCap = settings.emptyRoundMax >= 0 ? settings.emptyRoundMax : 2;            // B: pure-thinking empty rounds get their OWN small budget (default 2)
+  const emptyCap = settings.emptyRoundMax >= 0 ? settings.emptyRoundMax : 2;
+  const contentionCap = settings.contentionMax >= 0 ? settings.contentionMax : 2;   // 2026-11 (item-3): contention budget is now its OWN drawer field, decoupled from emptyRoundMax            // B: pure-thinking empty rounds get their OWN small budget (default 2)
   const isEmptyLane = !!(m.notice && m.notice.code === "empty_round");
   // 2026-11 (方案A): SHARED-KV-pool contention IS now auto-resumable, but NOT via the default
   // immediate resend() -- that re-bricks the same wall (the backend already retried once). It is
@@ -3499,15 +3500,15 @@ function maybeAutoResume(m, targetSession = null) {
   if (isContention) {
     // Contention lane: compact (NOT send). Its own tiny anti-spin budget (reuse emptyCap so the
     // drawer "empty-round cap" also bounds this; a repeatedly-stuck pool hands back to the human).
-    if (contentionChain >= emptyCap) {
+    if (contentionChain >= contentionCap) {
       contentionChain = 0;
-      m.resumeExhausted = emptyCap;
+      m.resumeExhausted = contentionCap;
       m.canContinue = true;
-      toast("info", t("resume.stopped.contention", {n: emptyCap}));
+      toast("info", t("resume.stopped.contention", {n: contentionCap}));
       renderChat();
       return false;
     }
-    contentionChain++; chainN = contentionChain; chainMax = emptyCap;
+    contentionChain++; chainN = contentionChain; chainMax = contentionCap;
     toast("info", t("chat.resume.contention.compact"), null);
     // Force-arm the resume so the task carries on AFTER the compaction lands (same as overflow path).
     resumeSnapshot = taskResumeSnapshot() || {leftItems: null};
@@ -10034,7 +10035,7 @@ function loadDrawer(s = settings) {
   $("s-temp").value = s.temperature; $("s-topp").value = s.top_p; $("s-topk").value = s.top_k;
   $("s-max").value = s.max; $("s-ceiling").value = s.maxCeiling; $("s-seed").value = s.seed;
   $("s-thinkbudget").value = s.thinkBudget; $("s-answerfloor").value = s.answerFloor;
-  $("s-autoresumeMax").value = (s.autoresumeMax>0?s.autoresumeMax:24); $("s-emptyRoundMax").value = (s.emptyRoundMax>=0?s.emptyRoundMax:2); $("s-earlyDoneCap").value = (s.earlyDoneCap>=0?s.earlyDoneCap:2); $("s-ctxrefbudget").value = (function () { const v = +s.ctxRefBudget; return (Number.isFinite(v) && v >= CTX_REF_BUDGET_MIN && v <= CTX_REF_BUDGET_MAX) ? v : CTX_REF_BUDGET_CHARS; })(); $("s-csbudget").value = (function () { const v = +s.compactSummaryBudget; return (Number.isFinite(v) && v >= COMPACT_SUMMARY_BUDGET_MIN && v <= COMPACT_SUMMARY_BUDGET_MAX) ? v : COMPACT_SUMMARY_BUDGET_DEF; })();
+  $("s-autoresumeMax").value = (s.autoresumeMax>0?s.autoresumeMax:24); $("s-emptyRoundMax").value = (s.emptyRoundMax>=0?s.emptyRoundMax:2); $("s-contentionMax").value = (s.contentionMax>=0?s.contentionMax:2); $("s-earlyDoneCap").value = (s.earlyDoneCap>=0?s.earlyDoneCap:2); $("s-ctxrefbudget").value = (function () { const v = +s.ctxRefBudget; return (Number.isFinite(v) && v >= CTX_REF_BUDGET_MIN && v <= CTX_REF_BUDGET_MAX) ? v : CTX_REF_BUDGET_CHARS; })(); $("s-csbudget").value = (function () { const v = +s.compactSummaryBudget; return (Number.isFinite(v) && v >= COMPACT_SUMMARY_BUDGET_MIN && v <= COMPACT_SUMMARY_BUDGET_MAX) ? v : COMPACT_SUMMARY_BUDGET_DEF; })();
   $("s-show").setAttribute("aria-checked", String(!!s.show));
   $("s-esp").setAttribute("aria-checked", String(s.esp !== false));
   $("esp-row").hidden = !projectionLoaded();
@@ -10360,7 +10361,7 @@ $("s-apply").onclick = async () => {
               personaTokenWarn: (+($("s-pwarn").value) >= 1) ? +(+$("s-pwarn").value) : 600,
               memCompactChunkTokens: Math.min(12000, Math.max(0, +($("s-memchunk").value) || 0)),
               memCompactReservePct: Math.min(50, Math.max(5, +($("s-memreserve").value) || 25)),
-              autoresumeMax: ((Number($("s-autoresumeMax").value) || 24) >= AUTO_RESUME_FLOOR ? (Number($("s-autoresumeMax").value) || 24) : 24), emptyRoundMax: (parseInt($("s-emptyRoundMax").value,10)>=0?parseInt($("s-emptyRoundMax").value,10):2), earlyDoneCap: (parseInt($("s-earlyDoneCap").value,10)>=0?parseInt($("s-earlyDoneCap").value,10):2),   // 2026-11 plan-A: below the floor -> back to the default; earlyDoneCap clamps to >=0 -> default 2 ctxRefBudget: (+$("s-ctxrefbudget").value >= CTX_REF_BUDGET_MIN && +$("s-ctxrefbudget").value <= CTX_REF_BUDGET_MAX) ? +$("s-ctxrefbudget").value : CTX_REF_BUDGET_CHARS, compactSummaryBudget: (+$("s-csbudget").value >= COMPACT_SUMMARY_BUDGET_MIN && +$("s-csbudget").value <= COMPACT_SUMMARY_BUDGET_MAX) ? +$("s-csbudget").value : COMPACT_SUMMARY_BUDGET_DEF,
+              autoresumeMax: ((Number($("s-autoresumeMax").value) || 24) >= AUTO_RESUME_FLOOR ? (Number($("s-autoresumeMax").value) || 24) : 24), emptyRoundMax: (parseInt($("s-emptyRoundMax").value,10)>=0?parseInt($("s-emptyRoundMax").value,10):2), contentionMax: (parseInt($("s-contentionMax").value,10)>=0?parseInt($("s-contentionMax").value,10):2), earlyDoneCap: (parseInt($("s-earlyDoneCap").value,10)>=0?parseInt($("s-earlyDoneCap").value,10):2),   // 2026-11 plan-A: below the floor -> back to the default; earlyDoneCap clamps to >=0 -> default 2 ctxRefBudget: (+$("s-ctxrefbudget").value >= CTX_REF_BUDGET_MIN && +$("s-ctxrefbudget").value <= CTX_REF_BUDGET_MAX) ? +$("s-ctxrefbudget").value : CTX_REF_BUDGET_CHARS, compactSummaryBudget: (+$("s-csbudget").value >= COMPACT_SUMMARY_BUDGET_MIN && +$("s-csbudget").value <= COMPACT_SUMMARY_BUDGET_MAX) ? +$("s-csbudget").value : COMPACT_SUMMARY_BUDGET_DEF,
               archiveOn: $("s-archiveon").getAttribute("aria-checked") === "true",
               cnThink: $("s-cnthink").getAttribute("aria-checked") === "true",
               stepsFold: $("s-stepsfold").getAttribute("aria-checked") === "true",

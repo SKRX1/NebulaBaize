@@ -71,7 +71,7 @@ const contMsg = () => ({ notice: { code: "context_contention", resumable: true }
 console.log("\n=== L1 + L5: contention + budget -> COMPACT (true), NEVER send, force-arms resume ===");
 {
   const h = harness(GATE);
-  const r = h.run({ autoresume: true, autoresumeMax: 24, emptyRoundMax: 2 }, 0, contMsg());
+  const r = h.run({ autoresume: true, autoresumeMax: 24, emptyRoundMax: 2, contentionMax: 2 }, 0, contMsg());
   const tl = h.tlog();
   check("L1 contention + budget available -> returns TRUE", r === true);
   check("L1 routes to COMPACT (tlog has COMPACT:auto)", tl.some((x) => x.includes("COMPACT:auto")), JSON.stringify(tl));
@@ -85,8 +85,8 @@ console.log("\n=== L2: contention lane fused AT its own budget -> FALSE + conten
 {
   const h = harness(GATE);
   const mEx = contMsg();
-  // emptyRoundMax=2 -> contention budget (reuses emptyCap) is 2; start chain at 2 -> >=cap fires fuse.
-  const r = h.run({ autoresume: true, autoresumeMax: 24, emptyRoundMax: 2 }, 2, mEx);
+  // contentionMax=2 -> contention budget (its OWN field, item-3) is 2; start chain at 2 -> >=cap fires fuse.
+  const r = h.run({ autoresume: true, autoresumeMax: 24, emptyRoundMax: 2, contentionMax: 2 }, 2, mEx);
   const tl = h.tlog();
   check("L2 fused at its own budget -> returns FALSE (hands back to human)", r === false);
   check("L2 stamps resumeExhausted == contention budget (2)", mEx.resumeExhausted === 2, "stamp=" + mEx.resumeExhausted);
@@ -99,8 +99,36 @@ console.log("\n=== L3 decoy: gate-pass line dropping the isContention guard -> s
   const decoy = GATE.replace("if (!isEarlyLane && !mainResumable && !isContention) return false;", "if (!isEarlyLane && !mainResumable) return false;");
   check("L3 decoy string actually differs from shipped GATE", decoy !== GATE);
   const h = harness(decoy);
-  const r = h.run({ autoresume: true, autoresumeMax: 24, emptyRoundMax: 2 }, 0, contMsg());
+  const r = h.run({ autoresume: true, autoresumeMax: 24, emptyRoundMax: 2, contentionMax: 2 }, 0, contMsg());
   check("L3 decoy contention msg bounces (false) [the !isContention放行 is load-bearing]", r === false);
+}
+
+console.log("\n=== L6: contention budget is its OWN field contentionMax (decoupled from emptyRoundMax) ===");
+{
+  // T1: emptyRoundMax=0 (empty lane disabled) but contentionMax=5 -> contention STILL carries.
+  //     Pre-decoupling this shared emptyCap, so emptyRoundMax=0 would have fused it. Load-bearing.
+  const h = harness(GATE);
+  const r1 = h.run({ autoresume: true, autoresumeMax: 24, emptyRoundMax: 0, contentionMax: 5 }, 0, contMsg());
+  check("L6 T1 contention carries on its OWN contentionMax even when emptyRoundMax=0", r1 === true);
+
+  // T2: contentionMax=1, chain already at 1 -> fuse stamps 1 (proves the cap reads contentionMax, NOT emptyRoundMax).
+  const h2 = harness(GATE);
+  const mEx = contMsg();
+  const r2 = h2.run({ autoresume: true, autoresumeMax: 24, emptyRoundMax: 9, contentionMax: 1 }, 1, mEx);
+  check("L6 T2 fuse AT contentionMax=1 (ignores the bigger emptyRoundMax=9)", r2 === false && mEx.resumeExhausted === 1, "stamp=" + mEx.resumeExhausted);
+
+  // T3: contentionMax=0 -> never auto-compact-resume, hands back immediately even with emptyRoundMax large.
+  const h3 = harness(GATE);
+  const m0 = contMsg();
+  const r3 = h3.run({ autoresume: true, autoresumeMax: 24, emptyRoundMax: 9, contentionMax: 0 }, 0, m0);
+  check("L6 T3 contentionMax=0 -> refuses immediately (own-knob is load-bearing)", r3 === false && m0.resumeExhausted === 0, "stamp=" + m0.resumeExhausted);
+
+  // T4 decoy: collapse contentionCap back onto emptyRoundMax -> T1 bounces (decoupled field is load-bearing, not decorative).
+  const dg = GATE.replace("const contentionCap = settings.contentionMax >= 0 ? settings.contentionMax : 2;", "const contentionCap = settings.emptyRoundMax >= 0 ? settings.emptyRoundMax : 2;");
+  check("L6 T4 decoy differs from shipped GATE", dg !== GATE);
+  const h4 = harness(dg);
+  const r4 = h4.run({ autoresume: true, autoresumeMax: 24, emptyRoundMax: 0, contentionMax: 5 }, 0, contMsg());
+  check("L6 T4 decoy (contentionCap=emptyRoundMax) makes T1 bounce [decoupling is load-bearing]", r4 === false);
 }
 
 console.log("");
