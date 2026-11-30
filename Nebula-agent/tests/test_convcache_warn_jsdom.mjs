@@ -71,6 +71,11 @@ const base = { enabled: true, parked: 0, slots: 4, bytes: 0, budget_mib: 8192, r
   console.log("\n=== W4. slots=0 → hidden（未知上限/除零不弹）===");
   api.renderConvCache({ ...base, parked: 0, slots: 0 });
   check("W4 slots=0 → hidden=true", $("cc-warn").hidden === true, "hidden=" + $("cc-warn").hidden);
+  console.log("\n=== W5. parked 卡片小字标注（cc-parked-hint）经 i18n 渲染进可见 DOM ===");
+  check("W5 cc-parked-hint 节点存在", $("cc-parked-hint") !== null && $("cc-parked-hint") !== undefined);
+  check("W5 cc-parked-hint 文案含 prompt（load-bearing：i18n 已填 hint，ASCII 词）", /prompt/i.test($("cc-parked-hint").textContent), "text=" + $("cc-parked-hint").textContent);
+  check("W5 cc-parked-hint 未被 hidden（标注可见）", $("cc-parked-hint").hidden !== true, "hidden=" + $("cc-parked-hint").hidden);
+
 
   console.log("\n" + (FAILURES.length ? "CONVCACHE-WARN: " + FAILURES.length + " FAILED -> " + FAILURES.join(" | ") : "CONVCACHE-WARN: ALL GREEN"));
   process.exit(FAILURES.length ? 1 : 0);
