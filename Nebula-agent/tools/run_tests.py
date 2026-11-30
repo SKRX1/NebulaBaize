@@ -105,6 +105,7 @@ SUITES = [
     "tests/test_dual_backup_forward.py",   # 2026-11-29 lock tools/_dual_backup.py thin-forwarder contract: argv verbatim + child exit-code verbatim + missing target returns 2; a decoy forwarder that hard-codes rc=0 flips the rc-propagation assert red (load-bearing)
 
     "tests/test_i18n.mjs",
+    "tests/test_ilog_i18n_cells.mjs",   # 2026-12 interrupt-log cell i18n lock: grab-closure ilogKindLabel/ilogToolLabel + fake t() mirror -> kind semantics (stopped/truncated/error/limit) + notice codes (context_overflow/max_tokens/turn_budget -> 提示:X) + tool id (shell__exec -> shell 执行) all localized; REVERSE-DIFF unknown code/tool/kind fall back to RAW (proves not hardcoded passthrough); + GPU/CPU/RAM tags via t(); + zh/en parity counts (ilog.reading x2, cfg.mtp x1 server-sourced exempt)
 
     "tests/test_spark.mjs",
     "tests/test_spark_edit_nodrag.mjs",   # 2026-11-24 ROOT-CAUSE: 便签编辑弹窗里划选文字到卡片空白处会变成拖整卡 -- .spark-item 模板常驻 draggable="true"(重排序用)，进编辑态没关掉，光标一滑出文字原生 dragstart 就接管。修复=editSpark 进编辑态对这张卡 setAttribute(draggable,false)，退出走 renderSpark() 重建自动恢复。本门禁驱动真实 handler：非编辑=draggable true、编辑态=draggable false、取消后恢复 true；与 test_spark.mjs M3-C(非编辑态重排序仍可用) 互补。

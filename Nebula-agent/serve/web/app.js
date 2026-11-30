@@ -883,9 +883,9 @@ function renderAbout(eng, hw, st) {
     [t("mon.fact.proj"), projectionText(eng.cvec)],
   ]);
   facts($("facts-hw"), [
-    ["GPU", st.gpu_name ? `${st.gpu_name}${hw.gpu_mem_total ? `, ${gb(hw.gpu_mem_total, 0)} GB` : ""}` : (st.gpu_note || t("mon.fact.gpu.noread"))],
-    ["CPU", st.cpu_name ? `${st.cpu_name}${st.threads ? `, ${st.threads} threads` : ""}` : null],
-    ["RAM", hw.ram_total ? `${gb(hw.ram_total, 0)} GB` : null],
+    [t("mon.fact.hw.gpu"), st.gpu_name ? `${st.gpu_name}${hw.gpu_mem_total ? `, ${gb(hw.gpu_mem_total, 0)} GB` : ""}` : (st.gpu_note || t("mon.fact.gpu.noread"))],
+    [t("mon.fact.hw.cpu"), st.cpu_name ? `${st.cpu_name}${st.threads ? `, ${st.threads} threads` : ""}` : null],
+    [t("mon.fact.hw.ram"), hw.ram_total ? `${gb(hw.ram_total, 0)} GB` : null],
   ]);
   const base = location.origin;
   facts($("facts-api"), [
@@ -3421,12 +3421,32 @@ async function loadInterruptLog() {
     : `<p class="muted small">${esc(t("about.ilog.empty"))}</p>`;
   card.hidden = false;
 }
+// Interrupt-log cell localization. The raw stored values (kind / tool id) stay what they
+// are; only the visible cell text is localized. Unknown tokens fall back to the raw value
+// (never invent a label) so a new server tool or notice code still reads correctly.
+function ilogKindLabel(k) {
+  if (!k) return "";
+  if (k === "truncated" || k === "error" || k === "limit" || k === "stopped") {
+    const loc = t("ilog.kind." + k); return loc === "ilog.kind." + k ? k : loc;
+  }
+  if (k.indexOf("notice:") === 0) {
+    const code = k.slice(7) || "notice";
+    const pre = t("ilog.kind.notice"); const preZh = pre !== "ilog.kind.notice";
+    const cp = t("ilog.notice." + code); const cpZh = cp !== "ilog.notice." + code;
+    return (preZh ? pre : "notice") + ":" + (cpZh ? cp : code);
+  }
+  return k;
+}
+function ilogToolLabel(tool) {
+  if (!tool) return "";
+  const loc = t("ilog.tool." + tool); return loc === "ilog.tool." + tool ? tool : loc;
+}
 function ilogRowHtml(e) {
   const when = String(e.ts || "").replace("T", " ").slice(0, 19);
-  const what = e.phase === "tool" ? (e.tool || t("ilog.unknown")) : t("ilog." + (e.phase || "unknown"));
+  const what = e.phase === "tool" ? (e.tool ? ilogToolLabel(e.tool) : t("ilog.unknown")) : t("ilog." + (e.phase || "unknown"));
   const extra = e.idleS != null ? `${e.idleS}s ${t("ilog.idle")}` : "";
   return `<div class="ilog-row"><code>${esc(when)}</code>` +
-         `<span class="ilog-kind">${esc(e.kind || "")}</span>` +
+         `<span class="ilog-kind">${esc(ilogKindLabel(e.kind))}</span>` +
          `<span class="ilog-what">${esc(what)}</span>` +
          `<span class="muted small">${esc(extra)}</span></div>`;
 }
