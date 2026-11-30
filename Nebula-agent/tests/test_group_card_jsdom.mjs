@@ -286,8 +286,8 @@ const gclose = doc.getElementById("group-close");
 check("the modal HAS a close button", !!gclose);
 const closeUse = gclose ? gclose.querySelector("use") : null;
 const closeHref = closeUse ? (closeUse.getAttribute("href") || closeUse.getAttribute("xlink:href") || "") : "";
-check("close button references a real sprite symbol (#i-chevron, not a missing id)  href=" + closeHref,
-      closeHref.endsWith("#i-chevron"));
+check("close button references a real sprite symbol (#i-close, the modal-dismiss X), not a missing id and not a chevron)  href=" + closeHref,
+      closeHref.endsWith("#i-close"));
 // trigger element (simulates the "..." / memory-page button that opened the modal).
 const trigger = doc.createElement("button"); trigger.id = "fake-trigger"; doc.body.appendChild(trigger);
 trigger.focus();   // openGroupPicker reads document.activeElement, so focus THIS first as the opener
