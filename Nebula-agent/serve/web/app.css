@@ -533,6 +533,10 @@ main { flex: 1; min-height: 0; display: flex; }
 .donate-thanks::before { content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
   width: 120px; height: 1px; background: linear-gradient(90deg, transparent, var(--st-line), transparent); }
 .donate-signature { font-weight: var(--st-fw-bold); color: var(--st-accent-text); letter-spacing: 2px; }
+/* 捐助页正文/副标题提为主色：暗色 #eef1f3 近白、浅色仍深字，两主题都不崩 */
+#view-donate .donate-hero__story,
+#view-donate .donate-hero__cta,
+#view-donate .donate-card .muted { color: var(--st-ink); }
 .donate-card:hover { transform: translateY(-2px); box-shadow: var(--st-sh-bar); }
 
 @keyframes donate-fade-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
