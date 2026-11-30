@@ -322,3 +322,7 @@ bundle 必须固化「最终权威 HEAD」：若 bundle 之后又产生了新 co
 前端 CSS 视觉改动须 browser__screenshot 截图实测真实像素定稿，WCAG 对比脚本只作前置代理，二者缺一不可
 git 提交前用 git diff --cached --numstat 对比 --ignore-cr-at-eol 版，两数相等才=零行尾污染，方可 commit
 输入框「粘贴单条网页链接只留 URL 且彩色可点」是一套统一机制，新增输入框直接复用勿另造轮子：输入侧由 app.js 的 pasteLinkOnlyIfNeeded(e, editable) 承载（composer / bugbox-am-desc / sched-task 三框各 addEventListener("paste") 调它：剪贴板恰含一条外链时折叠成只含 URL 的原子彩色 chip，image-paste、散文包裹或含多条链接不劫持）；渲染侧把消息里的裸 http(s)/mailto 转彩色可点 <a target=_blank> 由 linkifyUrls(raw) 承载（esc 一次后包链，防双重转义）。新输入框要同款体验 = 挂 paste 监听调前者，新渲染文本要裸链可点 = 走后者。
+baseline tag 仅本地保留不推远端（含本轮 -b）；速览/独立节补登走中英两本对称 CRLF 追加，门禁 test_ledger_tag_parity S8 自举坐实"中英日内连续+deref全符+集合一致"后才 commit
+.gitignore 是 i/lf w/crlf（工作树全 CRLF），追加块必须用 \r\n（按 LF 追加会在纯 CRLF 工作树混入 bare LF）；守卫"规则是否已存在"按整行 rstrip(b"\r").strip()==目标，勿用子串
+补忽略某子目录前先 git check-ignore -v 核实是否已被上层规则覆盖：若已覆盖，补行只作"可读语义标记"，须对主人如实说明非新增覆盖面，勿谎称补了覆盖
+短名文件(data/new/自动/Strata/native/bin/outputs/parts/shots/evidence)做引用扫描必产生海量子串误报（new 撞 JS 关键字、bin 撞路径段、data 撞 data/ 前缀），判保留/删勿据 refs 计数，改用「内容+mtime+跟踪状态」三重甄别；空壳判据：os.lstat mode + cmd dir /a 核实（Permission denied 常只是目录非有内容）
