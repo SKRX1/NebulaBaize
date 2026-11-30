@@ -80,10 +80,17 @@ existing_gateway_pids.streak = 0
 
 def launch() -> None:
     # win32：新建控制台窗口，独立于看门狗；run_standalone.bat 内部已含重启循环。
+    # 2026-12-01: 新控制台以最小化态启动（STARTF_USESHOWWINDOW + SW_SHOWMINIMIZED），
+    # 根治看门狗每次重启 8099 都弹出抢焦点的正常显示命令行窗口；保留
+    # CREATE_NEW_CONSOLE 使其独立于看门狗、不随看门狗退出而被带倒。
     if sys.platform == "win32":
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 2  # SW_SHOWMINIMIZED
         subprocess.Popen(
             f'cmd /c "{STANDALONE}"',
             creationflags=subprocess.CREATE_NEW_CONSOLE,
+            startupinfo=si,
         )
         return
     # POSIX：脱离当前会话后台拉起 run_standalone.sh（其内部已含重启循环）。
