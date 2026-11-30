@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-11-30-i` (commit `96ece6a85293930ffe4b2db69f067ae748102963`, locking the plan-A fix "edit modal open/cancel no longer aborts an in-flight generation round": removed the premature abortStream in openEditModal + added the jsdom gate test_edit_open_no_abort.mjs (with differential load-bearing) + registered it in run_tests SUITES (96ece6a) + HEAD a40e676 registers 2 regression rules; ledger gate S8 green, quick full regression ALL GREEN; this round push main synced the remote, baseline tag -i kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-11-30-h` (commit `cfb7fa431ced224688ff22d3563434c7b9b198d5`, the FULL rollback point: rules-only register 63b773d + tools dead-scaffold clean-up eb225b5 + ledger register of the -f/-g sections cfb7fa4; ledger gate S8 green, quick full regression RETURN_CODE 0; this round push main synced remote to cfb7fa4, baseline tag -h kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-11-30-g` (commit `63b773d698e527c7d37a83c22c82fb685cb45b8c`, schedule-list dual-check register rule (a single rules-only memory line, 63b773d); quick full regression ALL GREEN (RETURN_CODE 0); this round push main synced remote to the clean-up commit, baseline tag -g kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-11-30-e`> (commit `5fca9b021dc567386313b63737edac83944507d3`, 11 friendlier out-of-the-box factory defaults 24b6d5d + sync 2 control hints' stale default numbers 3a0263d + CHANGELOG [Unreleased] register 5fca9b0; i18n bilingual 1461x2 green, numstat==--ignore-cr-at-eol zero EOL pollution, the 8099-served i18n.js bytes == on-disk bytes proving a hard refresh picks up the new text)
@@ -1335,4 +1336,21 @@ This round cut the named rollback point `v-baseline-2026-11-30-h` at commit `cfb
 
 ```bash
 git tag -a v-baseline-2026-11-30-h cfb7fa431ced224688ff22d3563434c7b9b198d5 -F <msg-file>
+```
+
+
+## 2026-11-30 series: current latest rollback point upgraded to i (edit modal no longer aborts an in-flight generation + jsdom gate + regression-rule register)
+
+This round cut the named rollback point `v-baseline-2026-11-30-i` at commit `96ece6a85293930ffe4b2db69f067ae748102963` (the fix itself) as the **current latest rollback point**, locking the plan-A fix "edit modal open/cancel no longer aborts an in-flight generation round": `96ece6a` removed the premature `abortStream()` inside openEditModal (the old stream is stopped only on confirm-resend confirmEdit -> editResend, which itself calls abortStream inline before truncating + regenerating) + added the jsdom gate `tests/test_edit_open_no_abort.mjs` (OPEN/CLOSE keep `signal.aborted=false` and busy untouched; only editResend sets `aborted=true` and its completion payload ends on the EDITED prompt with the old reply dropped; S1/S2 strip comments then statically lock; with differential load-bearing) + registered into `tools/run_tests.py` SUITES (quick tier); `a40e676` (HEAD) registers 2 regression rules sunk last round (a toString() source static lock must strip comment lines line-by-line before matching; judge editResend drop-and-regenerate by the upstream completion payload ending on EDITED, not by messages.length net change). `-i` adds the front-end fix + gate + rule register over `-h` (cfb7fa4), making it the current latest rollback point. Verified: jsdom gate test_edit_open_no_abort ALL PASSED + headless-browser harness (open/close keep signal.aborted=false & busy set; regenerate aborts and the completion payload ends on the EDITED prompt with the old reply dropped) + quick full regression ALL GREEN.
+
+| current rollback-point tag | commit pointed to | that-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-11-30-i | `96ece6a85293930ffe4b2db69f067ae748102963` | edit modal open/cancel no longer aborts an in-flight generation (plan A): removed the premature abortStream in openEditModal + added the jsdom gate test_edit_open_no_abort.mjs + registered run_tests (96ece6a) + HEAD a40e676 registers 2 regression rules; ledger S8 green, quick ALL GREEN |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-30-i); origin/main is synced to a40e676 (ahead of this register commit, carrying the fix 96ece6a and the rule register a40e676, all deliverables).
+
+### Rebuild command (to restore the current rollback point i exactly)
+
+```bash
+git tag -a v-baseline-2026-11-30-i 96ece6a85293930ffe4b2db69f067ae748102963 -F <msg-file>
 ```

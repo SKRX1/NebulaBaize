@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-11-30-i`（commit `96ece6a85293930ffe4b2db69f067ae748102963`，固化方案A修复「编辑弹窗打开/取消不再误杀正在生成的那一轮」：删除 openEditModal 过早 abortStream + 新增 jsdom 门禁 test_edit_open_no_abort.mjs（含差分 load-bearing）+ 登记 run_tests SUITES（96ece6a）+ HEAD a40e676 落账 2 条回归规则；ledger 门禁 S8 全绿、quick 全套回归 ALL GREEN；本轮 push main 同步远端，baseline tag -i 按惯例本地保留不推、E/F 双盘 bundle 兜底）。
 > 当前最新回滚点 = `v-baseline-2026-11-30-h`（commit `cfb7fa431ced224688ff22d3563434c7b9b198d5`，固化完整回滚点：rules-only 落账 63b773d + tools 死脚手架清理 eb225b5 + 账本补登 -f/-g 节 cfb7fa4 三笔成果；ledger 门禁 S8 全绿、quick 全套回归 RETURN_CODE 0；本轮 push main 同步远端至 cfb7fa4，baseline tag -h 按惯例本地保留不推、E/F 双盘 bundle 兜底）。
 > 当前最新回滚点 = `v-baseline-2026-11-30-g`（commit `63b773d698e527c7d37a83c22c82fb685cb45b8c`，schedule__list 双管核实配置生效规则落账（rules-only 单行记忆条目 63b773d）；quick 全套回归 ALL GREEN（RETURN_CODE 0）；本轮 push main 同步远端含清理 commit，baseline tag -g 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-11-30-e`> （commit `5fca9b021dc567386313b63737edac83944507d3`，11 项出厂默认更省心开箱值 24b6d5d + 同步 2 处控件说明旧默认数字 3a0263d + CHANGELOG [Unreleased] 补登 5fca9b0；i18n 双语 1461×2 绿、numstat==--ignore-cr-at-eol 零行尾污染、8099 在线下发 i18n.js 字节==磁盘坐实硬刷新即生效）
@@ -1535,4 +1536,21 @@ git tag -a v-baseline-2026-11-30-g 63b773d698e527c7d37a83c22c82fb685cb45b8c -F <
 
 ```bash
 git tag -a v-baseline-2026-11-30-h cfb7fa431ced224688ff22d3563434c7b9b198d5 -F <msg-file>
+```
+
+
+## 2026-11-30 系列：当前最新回滚点升级到 i（前端编辑弹窗不再误杀生成流 + jsdom 门禁 + 回归规则落账）
+
+本轮在 commit `96ece6a85293930ffe4b2db69f067ae748102963`（fix 本体）打命名回滚点 `v-baseline-2026-11-30-i`（**当前最新回滚点**），固化按方案A修复「编辑弹窗打开/取消不再打断正在生成的那一轮」：`96ece6a` 删除 openEditModal 中过早的 `abortStream()`（仅在确认重发 confirmEdit→editResend 时才停旧流，editResend 自身行内已 abortStream 后才截断+重生成）+ 新增 jsdom 门禁 `tests/test_edit_open_no_abort.mjs`（OPEN/CLOSE 保持 `signal.aborted=false` 且 busy 不动，仅 editResend 置 `aborted=true` 且 completion payload 以 EDITED 提示结尾、旧回复被丢弃；S1/S2 去注释后静态锁；含差分 load-bearing）+ 登记进 `tools/run_tests.py` SUITES（quick 档）；`a40e676`（HEAD）落账上轮沉淀的 2 条回归规则（toString() 源码静态锁须先按行剥离注释再匹配；判 editResend 丢弃重生成用上游 completion payload 末位 EDITED 判据、勿用 messages.length 净变化）。`-i` 较 `-h`（cfb7fa4）多出前端修复 + 门禁 + 规则落账，是当前最新回滚点。验证：jsdom 门禁 test_edit_open_no_abort 全 PASSED + 无头浏览器 harness（open/close 保持 signal.aborted=false & busy 集合；regenerate 中止且 completion payload 以 EDITED 提示结尾旧回复丢弃）+ quick 全套回归 ALL GREEN。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-11-30-i | `96ece6a85293930ffe4b2db69f067ae748102963` | 编辑弹窗打开/取消不再误杀生成流（方案A）：删 openEditModal 过早 abortStream + 新增 jsdom 门禁 test_edit_open_no_abort.mjs + 登记 run_tests（96ece6a）+ HEAD a40e676 落账 2 条回归规则；ledger S8 绿、quick ALL GREEN |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-30-i）；远端 origin/main 已同步至 a40e676（本登记 commit 之后，含 fix 96ece6a 与规则落账 a40e676 全部成果）。
+
+### 重建命令（如需精确恢复当前回滚点 i）
+
+```bash
+git tag -a v-baseline-2026-11-30-i 96ece6a85293930ffe4b2db69f067ae748102963 -F <msg-file>
 ```
