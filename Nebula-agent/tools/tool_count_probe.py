@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tool-surface probe — the reproducible data source behind README's "Architecture
-trade-off" section (and the "~39 local tools" figure).
+trade-off" section (and the "~40 local tools" figure).
 
 Spawns the REAL MCP servers from config/mcp_servers.json exactly the way the gateway
 does (same Executor, same `_load_servers` path as tools/startup_check.py), then reports:
@@ -8,7 +8,7 @@ does (same Executor, same `_load_servers` path as tools/startup_check.py), then 
   * the number of MCP-server tools, and
   * the total tool surface advertised to the model = those tools PLUS the synthetic
     `recall_tool_log` tool the Executor injects when its tool-result side-log is on
-    (which is the production default). 38 MCP tools + 1 synthetic = 39 advertised.
+    (which is the production default). 39 MCP tools + 1 synthetic = 40 advertised.
   * a size estimate of the full tool schema as sent in every request, expressed in
     tokens and as a share of the selected model's context window.
 
@@ -59,6 +59,10 @@ def main() -> int:
     ap.add_argument("--config", default=os.path.join(ROOT, "config", "mcp_servers.json"))
     ap.add_argument("--context", type=int, default=131072,
                     help="context window of the selected model (default 131072)")
+    ap.add_argument("--expect-total", type=int, default=None,
+                    help="regression lock: fail (rc=1) if advertised_total != N")
+    ap.add_argument("--expect-mcp", type=int, default=None,
+                    help="regression lock: fail (rc=1) if mcp_server_tools != N")
     args = ap.parse_args()
 
     servers, defaults = load_servers(args.config)
@@ -90,6 +94,21 @@ def main() -> int:
     print(f"schema_tokens_estimate : {tokens:.0f}")
     print(f"context_window         : {args.context}")
     print(f"schema_pct_of_window   : {pct:.1f}%")
+
+    # Regression lock (opt-in): when --expect-* is given, the advertised numbers
+    # become assertions and any drift fails the gate (rc=1). When omitted this
+    # stays a pure report (always rc=0), preserving its role as the README
+    # "data source" footnote. Lock the current surface: 39 MCP + 1 synthetic.
+    mismatches = []
+    if args.expect_total is not None and len(advertised) != args.expect_total:
+        mismatches.append("advertised_total=%d expected=%d" % (len(advertised), args.expect_total))
+    if args.expect_mcp is not None and len(mcp_only) != args.expect_mcp:
+        mismatches.append("mcp_server_tools=%d expected=%d" % (len(mcp_only), args.expect_mcp))
+    if mismatches:
+        print("TOOLCOUNT-DRIFT: " + "; ".join(mismatches))
+        return 1
+    if args.expect_total is not None or args.expect_mcp is not None:
+        print("TOOLCOUNT-OK: advertised/mcp match the locked expectations")
     return 0
 
 
