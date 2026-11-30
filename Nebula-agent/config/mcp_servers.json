@@ -125,6 +125,15 @@
           "E:\\Nebula\\NebulaBaize\\Nebula-agent"
         ],
         "approval": "full"
+      },
+      {
+        "name": "日志体积轮转",
+        "task": "cd /d \"E:\\Nebula\\NebulaBaize\\Nebula-agent\" && python tools\\rotate_logs.py logs --max-bytes 4194304 --keep 3 >> logs\\rotate-run.log 2>&1",
+        "daily_at": "03:30",
+        "roots": [
+          "E:\\Nebula\\NebulaBaize\\Nebula-agent"
+        ],
+        "approval": "full"
       }
     ]
   },
