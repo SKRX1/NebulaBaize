@@ -556,6 +556,9 @@ main { flex: 1; min-height: 0; display: flex; }
 .st-storepath__row .st-btn { flex: 0 0 auto; }
 .st-check { display: inline-flex; align-items: center; gap: 6px; font-size: var(--st-fs-sm); color: var(--st-ink-soft); cursor: pointer; }
 .st-check input { accent-color: var(--st-accent); }
+/* 默认人设框出厂默认显示 5 行（owner 2026-11-30）：用 min-height 兜底，避免抽屉 flex 容器把 rows=5 压成 ~2 行；拖拽时 inline style.height 优先级更高，不冲突 */
+#s-persona { min-height: calc(5 * 1.5 * var(--st-fs-sm) + 16px); }
+
 .st-textarea { width: 100%; min-height: 56px; resize: vertical; line-height: 1.5; font: 400 var(--st-fs-sm)/1.5 var(--st-font);
                padding: 8px 10px; }
 .st-divider { margin: var(--st-s-3) 0 var(--st-s-1); padding-top: var(--st-s-2); border-top: 1px solid var(--st-line-soft);

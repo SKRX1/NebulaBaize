@@ -1418,7 +1418,7 @@ const DEFAULTS = {thinking: "low", temperature: 1.0, top_p: 0.95, top_k: 20, max
                   recall: true, autolearn: true, autocompact: true, compactPct: 80, compactTarget: 5, precondenseMax: 2, sparkFreezeN: 30, sparkMaxBars: 30, personaTokenWarn: 600, speedDropPct: 80, archiveOn: false, memCompactLLM: true, memCompactChunkTokens: 0, memCompactReservePct: 25, cnThink: true, designLang: "auto", designAuto: true, persona: "你叫星云白泽简称星云，是我创造了你，我是你的主人时空象容，简称时空，我喜欢你叫我主人，你是一个资深的前端和后端开发工程师，回答要简洁，优先给可运行代码。",
                   maxCeiling: "", thinkBudget: "", answerFloor: "16384",
                   autoMemory: true, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
-                  autoresumeMax: 24, emptyRoundMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 1,
+                  autoresumeMax: 24, emptyRoundMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 1, personaHeight: 0,
                    sidebarTabs: ["chat", "spark", "debug", "memory", "schedule", "monitor", "about", "donate"]};
 // F1: always-on base system prompt. Fixes the gap where, with no workspace selected, the model got
 // NO system prompt at all; and pins the "answer in Chinese" rule so pasted English errors don't make
@@ -10049,6 +10049,8 @@ function loadDrawer(s = settings) {
   $("s-designlang").value = s.designLang || "auto";
   $("s-designauto").setAttribute("aria-checked", String(s.designAuto !== false));
   $("s-persona").value = s.persona || "";
+  // persona drag-height: restore saved height (0 = fall back to rows default)
+  { var _ph = +s.personaHeight; $("s-persona").style.height = (_ph > 0) ? (_ph + "px") : ""; }
   renderPersonaPresets();
   renderPersonaCount();
   renderSeedNote();               // "this turn used 823741" only shows while the field is empty
@@ -10338,6 +10340,8 @@ $("s-apply").onclick = async () => {
               designLang: $("s-designlang").value || "auto",
               designAuto: $("s-designauto").getAttribute("aria-checked") === "true",
               persona: $("s-persona").value.trim(),
+            // persona drag-height: persist textarea height (0 = use rows default)
+            personaHeight: (parseInt($("s-persona").style.height, 10) || 0),
                personaPresets: personaPresets()};
   store.set("sampling", settings);
   reportSampling();   // 方案C: 保存即上报整套设置给后端快照
