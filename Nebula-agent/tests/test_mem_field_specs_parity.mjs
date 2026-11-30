@@ -2,7 +2,7 @@
 // must agree between the app.js MEM_FIELD_SPECS single source of truth and the
 // index.html input fallback attributes. If a future edit changes a range/default
 // in ONE place only, this gate goes RED -- it is the drift guard the owner asked
-// for. It also pins the factory defaults (idle=12, grace=6) so the new debounce
+// for. It also pins the factory defaults (idle=30, grace=30) so the new debounce
 // default cannot silently regress. A decoy (flip the html value) proves the
 // comparison is load-bearing.
 import { readFileSync } from "node:fs";
@@ -54,9 +54,9 @@ function parity(spec, label, src) {
 parity(specIdle, "idle", IDX);
 parity(specGrace, "grace", IDX);
 
-// --- factory defaults pinned (idle=12 wait, grace=6 debounce) ---
-ok(specGrace.def === 6, "grace factory default == 6 (the requested new default)");
-ok(specIdle.def === 12, "idle factory default == 12");
+// --- factory defaults pinned (idle=30 wait, grace=30 debounce) ---
+ok(specGrace.def === 30, "grace factory default == 30 (owner-set new default, 2026-11-30)");
+ok(specIdle.def === 30, "idle factory default == 30 (owner-set new default, 2026-11-30)");
 ok(specGrace.min === 1, "grace min == 1 (>= waitIdle 1s poll step)");
 
 // --- decoy: a mismatched html value must break the grace parity (load-bearing proof) ---

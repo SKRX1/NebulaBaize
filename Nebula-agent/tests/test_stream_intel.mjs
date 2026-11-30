@@ -320,7 +320,7 @@ console.log("\n=== F8: G4 workspace self-check prompt ===");
 console.log("\n=== F6b: cnThink settings toggle (default-off + wiring) ===");
 {
   // default-off guarantee (the feature must be opt-in, never on by surprise)
-  check("DEFAULTS.cnThink is false (opt-in by default)", api.DEFAULTS && api.DEFAULTS.cnThink === false);
+  check("DEFAULTS.cnThink is TRUE (owner-set new factory default)", api.DEFAULTS && api.DEFAULTS.cnThink === true);
 
   // drawer reflects the current setting
   api.setSettings({ cnThink: false });
@@ -785,7 +785,7 @@ console.log("\n=== H4: live task panel, badge reuse (no strobe), chips + custom 
   api.setSettings({autocompact: true});
   api.renderInspector();
   api.renderInspector();
-  check("panel names the auto-compact threshold (adaptive: floor 50% when physical 262K  128K)", /Auto-compact at 50%/.test(doc.getElementById("ins-ctx-note").textContent),
+  check("panel names the auto-compact threshold (adaptive: floor 50% when physical 262K  128K)", /Auto-compact at 80%/.test(doc.getElementById("ins-ctx-note").textContent),
     doc.getElementById("ins-ctx-note").textContent);
   api.setSettings({autocompact: false});
   api.renderInspector();

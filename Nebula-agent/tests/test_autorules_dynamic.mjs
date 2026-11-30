@@ -108,7 +108,7 @@ console.log("\n=== 1. DEFAULT settings: a rules proposal lands in RULES.md direc
 {
   check("DEFAULTS.autoRulesMemory is TRUE (the whole point)", api.DEFAULTS.autoRulesMemory === true, String(api.DEFAULTS.autoRulesMemory));
   check("autoWriteOn(rules) is true at DEFAULT", api.autoWriteOn("rules") === true, String(api.autoWriteOn("rules")));
-  check("autoWriteOn(knowledge) is false at DEFAULT (master gates it)", api.autoWriteOn("knowledge") === false, String(api.autoWriteOn("knowledge")));
+  check("autoWriteOn(knowledge) is TRUE at DEFAULT (autoMemory master now on)", api.autoWriteOn("knowledge") === true, String(api.autoWriteOn("knowledge")));
 
   setup({ [fileOf("rules")]: "existing-rule" }, "existing-rule");
   await api.maybeProposeMemory(PROPOSE(RULES, ["dyn-direct-write"]));

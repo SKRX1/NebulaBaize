@@ -121,9 +121,10 @@ function setup(storeFiles = {}, rules = "") {
 // ================================================================ 1. default OFF + prompt truth
 console.log("\n=== 1. default OFF and truthful prompts for all three stores ===");
 {
-  check("DEFAULTS.autoMemory is false", api.DEFAULTS.autoMemory === false, String(api.DEFAULTS.autoMemory));
-  check("settings.autoMemory starts false", !api.getSettings().autoMemory, String(api.getSettings().autoMemory));
+  check("DEFAULTS.autoMemory is TRUE (owner-set new factory default)", api.DEFAULTS.autoMemory === true, String(api.DEFAULTS.autoMemory));
+  check("settings.autoMemory starts TRUE (default-on)", !!api.getSettings().autoMemory, String(api.getSettings().autoMemory));
 
+  api.setSettings({ autoMemory: false });   // 现默认 ON，OFF 文案锁需显式关闭再验
   const off = api.workspaceSystem(WS);
   check("OFF prompt: every store staged for review", /待审批/.test(off) && !/直接写入/.test(off));
   api.setSettings({ autoMemory: true });

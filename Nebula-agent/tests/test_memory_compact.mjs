@@ -283,8 +283,8 @@ console.log("\n=== 8.6 the mouse/keyboard debounce window is its own knob, separ
 
   // Factory default: with the knob set to its out-of-the-box value (6s) and no override,
   // the debounce window really is 6000ms -- a mouse/scroll wave keeps the tidy deferred and
-  // it only fires after 6 full seconds of stillness (pairs with the parity gate pinning
-  // MEM_FIELD_SPECS.memActivityGraceSec.def === 6). Removing the spec default -> RED.
+  // it only fires after 6 full seconds of stillness (the probe pins the 6->6000ms mapping;
+  // the spec def is now 30, which the parity gate pins separately).
   api.setSettings({ memActivityGraceSec: 6 });
   check("factory default 6s => 6000ms debounce window", api.memActivityGraceMs() === 6000, "got " + api.memActivityGraceMs());
   api.setMemActivityGraceMs(-1);
@@ -301,19 +301,19 @@ console.log("\n=== 9. the two number fields reject out-of-range on blur, snap to
 
   const blur = (el) => el.dispatchEvent(new win.Event("blur", { bubbles: false }));
 
-  // out-of-range HIGH on the wait field (max 600) -> snaps to 12, reveals a localized hint.
+  // out-of-range HIGH on the wait field (max 600) -> snaps to 30, reveals a localized hint.
   A.value = "999"; blur(A);
-  check("s-memidle 999 (>max600) snaps to default 12", A.value === "12", "got " + A.value);
+  check("s-memidle 999 (>max600) snaps to default 30", A.value === "30", "got " + A.value);
   check("s-memidle 999 reveals the range hint", AW.hidden === false && (AW.textContent || "").length > 0, "hidden=" + AW.hidden);
 
-  // out-of-range LOW on the debounce field (min 1) -> snaps to 3, reveals its hint.
+  // out-of-range LOW on the debounce field (min 1) -> snaps to the default 30, reveals its hint.
   B.value = "0"; blur(B);
-  check("s-memidle2 0 (<min1) snaps to default 6", B.value === "6", "got " + B.value);
+  check("s-memidle2 0 (<min1) snaps to default 30", B.value === "30", "got " + B.value);
   check("s-memidle2 0 reveals the range hint", BW.hidden === false && (BW.textContent || "").length > 0, "hidden=" + BW.hidden);
 
-  // a NON-INTEGER on the wait field -> also rejected (Number.isInteger gate), snaps to 12.
+  // a NON-INTEGER on the wait field -> also rejected (Number.isInteger gate), snaps to 30.
   A.value = "5.5"; blur(A);
-  check("s-memidle 5.5 (non-integer) snaps to 12", A.value === "12", "got " + A.value);
+  check("s-memidle 5.5 (non-integer) snaps to 30", A.value === "30", "got " + A.value);
 
   // IN-range value is accepted, kept, and the hint is cleared again. Deleting the bindNumGuard
   // wiring would make the snaps above fail (value would stay 999) -> proves the wiring is load-bearing.
@@ -325,18 +325,18 @@ console.log("\n=== 9. the two number fields reject out-of-range on blur, snap to
   check("s-memidle2 9 clears the range hint", BW.hidden === true, "hidden=" + BW.hidden);
 
   // ---- end-to-end: the field really drives the value that lands in localStorage. ----
-  // Type an out-of-range 999, blur (bindNumGuard snaps to the factory default 6), then click
+  // Type an out-of-range 999, blur (bindNumGuard snaps to the factory default 30), then click
   // the Apply button. collectSettings() reads the snapped field through MEM_FIELD_SPECS and
-  // store.set("sampling", settings) persists it -- so what ends up in localStorage MUST be 6,
+  // store.set("sampling", settings) persists it -- so what ends up in localStorage MUST be 30,
   // not 999 and not the pre-convergence stale default 3. This is the on-disk proof the owner
   // asked for: reverting the SPECS wiring to a hardcoded 3 (or letting 999 through) turns RED.
   B.value = "999"; blur(B);
-  check("E2E: #s-memidle2 999 snaps to 6 before save", B.value === "6", "got " + B.value);
+  check("E2E: #s-memidle2 999 snaps to 30 before save", B.value === "30", "got " + B.value);
   try { win.document.getElementById("s-apply").click(); } catch (e) { /* best-effort */ }
   let saved = null;
   try { saved = JSON.parse(win.localStorage.getItem("strata.sampling") || "null"); } catch (e) {}
-  check("E2E: Apply persists memActivityGraceSec == 6 to localStorage",
-        !!saved && saved.memActivityGraceSec === 6,
+  check("E2E: Apply persists memActivityGraceSec == 30 to localStorage",
+        !!saved && saved.memActivityGraceSec === 30,
         "got " + (saved ? JSON.stringify(saved.memActivityGraceSec) : "no strata.sampling key"));
 }
 

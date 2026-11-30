@@ -1411,13 +1411,13 @@ function patchSteps(node, group, m, streaming, liveSlot) {
 // purely as a no-JS fallback; boot re-applies these exact values so the live DOM
 // always matches this table (locked by tests/test_mem_field_specs_parity.mjs).
 const MEM_FIELD_SPECS = {
-  memCompactIdleSec:   { inputId: "s-memidle",  warnId: "s-memidle-warn",  min: 0, max: 600, def: 12, floor: 0, rangeKey: "drawer.memidle.range" },
-  memActivityGraceSec: { inputId: "s-memidle2", warnId: "s-memidle2-warn", min: 1, max: 600, def: 6,  floor: 1, rangeKey: "drawer.memidle2.range" }
+  memCompactIdleSec:   { inputId: "s-memidle",  warnId: "s-memidle-warn",  min: 0, max: 600, def: 30, floor: 0, rangeKey: "drawer.memidle.range" },
+  memActivityGraceSec: { inputId: "s-memidle2", warnId: "s-memidle2-warn", min: 1, max: 600, def: 30, floor: 1, rangeKey: "drawer.memidle2.range" }
 };
 const DEFAULTS = {thinking: "low", temperature: 1.0, top_p: 0.95, top_k: 20, max: "", seed: "", show: true, esp: true, mcp: true,
-                  recall: true, autolearn: true, autocompact: true, compactPct: 0, compactTarget: 25, precondenseMax: 2, sparkFreezeN: 10, sparkMaxBars: 24, personaTokenWarn: 600, speedDropPct: 50, archiveOn: true, memCompactLLM: true, memCompactChunkTokens: 0, memCompactReservePct: 25, cnThink: false, designLang: "auto", designAuto: true, persona: "你叫星云白泽简称星云，是我创造了你，我是你的主人时空象容，简称时空，我喜欢你叫我主人，你是一个资深的前端和后端开发工程师，回答要简洁，优先给可运行代码。",
+                  recall: true, autolearn: true, autocompact: true, compactPct: 80, compactTarget: 5, precondenseMax: 2, sparkFreezeN: 30, sparkMaxBars: 30, personaTokenWarn: 600, speedDropPct: 80, archiveOn: false, memCompactLLM: true, memCompactChunkTokens: 0, memCompactReservePct: 25, cnThink: true, designLang: "auto", designAuto: true, persona: "你叫星云白泽简称星云，是我创造了你，我是你的主人时空象容，简称时空，我喜欢你叫我主人，你是一个资深的前端和后端开发工程师，回答要简洁，优先给可运行代码。",
                   maxCeiling: "", thinkBudget: "", answerFloor: "16384",
-                  autoMemory: false, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
+                  autoMemory: true, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
                   autoresumeMax: 24, emptyRoundMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 1,
                    sidebarTabs: ["chat", "spark", "debug", "memory", "schedule", "monitor", "about", "donate"]};
 // F1: always-on base system prompt. Fixes the gap where, with no workspace selected, the model got

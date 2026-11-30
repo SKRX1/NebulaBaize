@@ -204,7 +204,7 @@ const main = async () => {
   check("loopstop toast key used in finalize", src.includes('t("insp.compact.loopstop.title")') && src.includes('t("insp.compact.loopstop.msg")'));
   check("success path resets precondenseDepth", src.includes("precondenseDepth = 0;   // A: a real compaction succeeded"));
   check("manual compact resets precondenseDepth", src.includes("if (!auto) precondenseDepth = 0;"));
-  check("DEFAULTS carries precondenseMax: 2", /compactTarget: 25, precondenseMax: 2,/.test(src));
+  check("DEFAULTS carries precondenseMax: 2", /compactTarget: 5, precondenseMax: 2,/.test(src));
   check("drawer loads s-precondmax from settings.precondenseMax", src.includes('$("s-precondmax").value = (+s.precondenseMax >= 1) ? +s.precondenseMax : 2;'));
   check("drawer saves precondenseMax from slider", src.includes('precondenseMax: (+(+$("s-precondmax").value) || 2) >= 1 ? +(+$("s-precondmax").value) : 2,'));
   check("compactReqBudgetChars injectTok uses shared _compactInjectTok (measuredInjectTokens floor)", /const injectTok = _compactInjectTok\(\)/.test(src) && /function _compactInjectTok\(\)[\s\S]*?measuredInjectTokens\(\)/.test(src));

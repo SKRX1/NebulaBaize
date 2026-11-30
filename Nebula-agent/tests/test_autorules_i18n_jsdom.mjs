@@ -123,7 +123,7 @@ console.log("\n=== B. propose 直写契约（开关→autoWriteOn）===");
 check("settings.autoRulesMemory 默认 true", p.B_settingsAutoRules === true, String(p.B_settingsAutoRules));
 check("autoWriteOn(rules)=true（默认开直写）", p.B_autoWriteOn_default === true, String(p.B_autoWriteOn_default));
 check("关掉开关 autoWriteOn(rules)=false", p.B_autoWriteOn_off === false, String(p.B_autoWriteOn_off));
-check("knowledge 走总闸默认 false（对照）", p.B_autoWriteOn_knowledge_default === false, String(p.B_autoWriteOn_knowledge_default));
+check("knowledge 走总闸默认 true（autoMemory 现默认开）", p.B_autoWriteOn_knowledge_default === true, String(p.B_autoWriteOn_knowledge_default));
 
 console.log("\n=== C. 端到端实跑 propose（默认开=直写 / 关=落draft）===");
 check("默认开：写 RULES.md（直写）", hasWrite(writesOn, "/RULES.md", false), JSON.stringify(writesOn));

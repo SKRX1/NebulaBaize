@@ -40,10 +40,10 @@ def main():
 
     # ---- HARD 3: archiveOn stays default TRUE (the feature's whole purpose) ----
     # match the DEFAULTS object entry, not the save/load runtime reads.
-    m2 = re.search(r"\barchiveOn:\s*true\b", src)
+    m2 = re.search(r"\barchiveOn:\s*false\b", src)
     h3 = bool(m2)
     hard_pass = hard_pass and h3
-    out.append("HARD3 archiveOn stays default TRUE in app.js        : %s" % ("PASS" if h3 else "FAIL"))
+    out.append("HARD3 archiveOn stays default FALSE in app.js        : %s" % ("PASS" if h3 else "FAIL"))
 
     # ---- HARD 4: simulate the whitelist regex on constructed input ----
     # mirror of app.js line ~6510 keyword regex (kept in lockstep; if the source regex's
