@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-01-b`（commit `f8a4535e9a5e2709da964b44b60f013980048f14`，垃圾回收出厂默认值升级：保留期 72→1 小时前（index.html `<option value="1" selected>` + app.js populateRecycleControls/recycleRetentionH 两处兜底 72→1）+ 类别默认勾选 4→7 全勾（run_logs/dir_logs/tool_log 加 checked）+ 类别标题文案"默认4项/4 by default"→"默认7项/7 by default"（i18n recycle.category 中英各一处）；node --check 绿、i18n 1461×2 绿、run_tests --full 含 post-green checkout -b 复验 WORKING ROLLBACK POINT、numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -b 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 已含本 tag）
 > 当前最新回滚点 = `v-baseline-2026-12-01-a`（commit `2166d085d0fd0985799b50680bff133c4b068cd3`，弹窗右上角关闭按钮由 i-chevron（被 app.css rotate(-90deg) 显示成误导性的 >）统一改为 sprite 现成 i-close（X）：index.html 11 处关闭钮 i-chevron→i-close、收起类按钮（sidebar-collapse/inspector-collapse 等）保留 chevron 靠旋转表意；连带 test_group_card_jsdom.mjs a11y 锁语义正当更新为 #i-close（仍 load-bearing）；全套 --full ALL GREEN（含 post-green checkout -i 复验），numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -a 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 已含本 tag），后续 HEAD 2e8f54f 落账 RULES.md 别线条目
 > 当前最新回滚点 = `v-baseline-2026-11-30-i`（commit `96ece6a85293930ffe4b2db69f067ae748102963`，固化方案A修复「编辑弹窗打开/取消不再误杀正在生成的那一轮」：删除 openEditModal 过早 abortStream + 新增 jsdom 门禁 test_edit_open_no_abort.mjs（含差分 load-bearing）+ 登记 run_tests SUITES（96ece6a）+ HEAD a40e676 落账 2 条回归规则；ledger 门禁 S8 全绿、quick 全套回归 ALL GREEN；本轮 push main 同步远端，baseline tag -i 按惯例本地保留不推、E/F 双盘 bundle 兜底）。
 > 当前最新回滚点 = `v-baseline-2026-11-30-h`（commit `cfb7fa431ced224688ff22d3563434c7b9b198d5`，固化完整回滚点：rules-only 落账 63b773d + tools 死脚手架清理 eb225b5 + 账本补登 -f/-g 节 cfb7fa4 三笔成果；ledger 门禁 S8 全绿、quick 全套回归 RETURN_CODE 0；本轮 push main 同步远端至 cfb7fa4，baseline tag -h 按惯例本地保留不推、E/F 双盘 bundle 兜底）。
@@ -1571,4 +1572,21 @@ git tag -a v-baseline-2026-11-30-i 96ece6a85293930ffe4b2db69f067ae748102963 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-01-a 2166d085d0fd0985799b50680bff133c4b068cd3 -F <msg-file>
+```
+
+
+## 2026-12-01 系列（续）：当前最新回滚点升级到 b（垃圾回收出厂默认值升级：保留期 72→1 小时前 + 类别默认 4→7 全勾）
+
+本轮在 commit `f8a4535e9a5e2709da964b44b60f013980048f14`（feat 本体）打命名回滚点 `v-baseline-2026-12-01-b`（**当前最新回滚点**），固化「垃圾回收（debug 页 recycle 卡）出厂默认值升级」：保留期 72→1 小时前（index.html `<option value="1" selected>` + app.js populateRecycleControls/recycleRetentionH 两处兜底 72→1）；类别默认勾选 4→7 全勾（index.html 给 run_logs/dir_logs/tool_log 加 checked）；类别标题文案"默认4项/4 by default"→"默认7项/7 by default"（i18n recycle.category 中英各一处）。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-b | `f8a4535e9a5e2709da964b44b60f013980048f14` | 垃圾回收出厂默认升级：保留期 72→1 小时 + 类别 4→7 全勾 + i18n 文案同步（中英各一处）；node --check 绿、i18n 1461×2 绿、--full 含 post-green checkout -b 复验 WORKING ROLLBACK POINT；baseline tag -b 仅本地不推、E/F 双盘 bundle 兜底（bundle 含本 tag） |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-12-01-b）；origin/main 已同步至本轮账本登记 commit（含 fix f8a4535 与本账本补登）。
+
+### 重建命令（如需精确恢复当前回滚点 b）
+
+```bash
+git tag -a v-baseline-2026-12-01-b f8a4535e9a5e2709da964b44b60f013980048f14 -F <msg-file>
 ```

@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-12-01-b` (commit `f8a4535e9a5e2709da964b44b60f013980048f14`, garbage-recycle factory-defaults upgrade: retention 72->1 hours ago (index.html `<option value="1" selected>` + the two fallbacks 72->1 in app.js populateRecycleControls/recycleRetentionH) + category default checks 4->7 all-on (run_logs/dir_logs/tool_log get checked) + category-title wording "4 by default"->"7 by default" (i18n recycle.category one per language); node --check green, i18n 1461x2 green, --full incl. post-green checkout of -b re-verified WORKING ROLLBACK POINT, numstat==--ignore-cr-at-eol zero EOL pollution; baseline tag -b kept local-only per convention, E/F dual-drive bundle as backstop (the bundle already carries this tag)
 > Current latest rollback point = `v-baseline-2026-12-01-a` (commit `2166d085d0fd0985799b50680bff133c4b068cd3`, modal top-right close buttons unified from i-chevron (shown as a misleading > by app.css rotate(-90deg)) to the ready-made sprite i-close (X): 11 close buttons in index.html i-chevron->i-close; collapse-style buttons (sidebar-collapse/inspector-collapse etc.) keep the chevron via rotation to express expand/collapse; in lockstep test_group_card_jsdom.mjs a11y lock semantics legitimately updated to #i-close (still load-bearing); full --full ALL GREEN (incl. post-green checkout -i re-verify), numstat==--ignore-cr-at-eol zero EOL pollution; baseline tag -a kept local-only per convention, E/F dual-drive bundle as backstop (the bundle already carries this tag), follow-up HEAD 2e8f54f ledgers the off-line RULES.md entry (modal i-close rule)
 > Current latest rollback point = `v-baseline-2026-11-30-i` (commit `96ece6a85293930ffe4b2db69f067ae748102963`, locking the plan-A fix "edit modal open/cancel no longer aborts an in-flight generation round": removed the premature abortStream in openEditModal + added the jsdom gate test_edit_open_no_abort.mjs (with differential load-bearing) + registered it in run_tests SUITES (96ece6a) + HEAD a40e676 registers 2 regression rules; ledger gate S8 green, quick full regression ALL GREEN; this round push main synced the remote, baseline tag -i kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-11-30-h` (commit `cfb7fa431ced224688ff22d3563434c7b9b198d5`, the FULL rollback point: rules-only register 63b773d + tools dead-scaffold clean-up eb225b5 + ledger register of the -f/-g sections cfb7fa4; ledger gate S8 green, quick full regression RETURN_CODE 0; this round push main synced remote to cfb7fa4, baseline tag -h kept local-only per convention, E/F dual-drive bundle as backstop)
@@ -1371,4 +1372,21 @@ This round cut the named rollback point `v-baseline-2026-12-01-a` at commit `216
 
 ```bash
 git tag -a v-baseline-2026-12-01-a 2166d085d0fd0985799b50680bff133c4b068cd3 -F <msg-file>
+```
+
+
+## 2026-12-01 series (cont.): current latest rollback point upgraded to b (garbage-recycle factory-defaults upgrade: retention 72->1 hours ago + category defaults 4->7 all-on)
+
+This round cut the named rollback point `v-baseline-2026-12-01-b` at commit `f8a4535e9a5e2709da964b44b60f013980048f14` (the feat itself) as the **current latest rollback point**, locking "the garbage-recycle card (debug page) factory-defaults upgrade": retention 72->1 hours ago (index.html `<option value="1" selected>` + the two fallbacks 72->1 in app.js populateRecycleControls/recycleRetentionH); category default checks 4->7 all-on (index.html adds checked to run_logs/dir_logs/tool_log); category-title wording "4 by default"->"7 by default" (i18n recycle.category one per language).
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-01-b | `f8a4535e9a5e2709da964b44b60f013980048f14` | recycle factory-defaults upgrade: retention 72->1 hours + category 4->7 all-on + i18n wording sync (one per language); node --check green, i18n 1461x2 green, --full incl. post-green checkout of -b re-verified WORKING ROLLBACK POINT; baseline tag -b local-only, E/F dual-drive bundle as backstop (bundle carries this tag) |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-12-01-b); origin/main is synced to this round ledger-register commit (containing fix f8a4535 and this ledger append).
+
+### Rebuild command (to precisely restore current rollback point b)
+
+```bash
+git tag -a v-baseline-2026-12-01-b f8a4535e9a5e2709da964b44b60f013980048f14 -F <msg-file>
 ```
