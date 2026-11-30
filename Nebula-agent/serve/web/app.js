@@ -11694,6 +11694,11 @@ function schedShowLabel(raw) {
   if ((m = raw.match(/^weekly (\d):(?:(\d{1,2}:\d{2})(?::\d{2})?)$/))) return t("sched.show.weekly", { wd: t("sched.show.wd").split(",")[+m[1]] || m[1], t: m[2] || (m[1] + ":00") });
   if ((m = raw.match(/^monthly (\d{1,2}) (\d{1,2}:\d{2})$/))) return t("sched.show.monthly", { d: m[1], t: m[2] });
   if ((m = raw.match(/^yearly (\d{1,2}-\d{1,2}) (\d{1,2}:\d{2})$/))) return t("sched.show.yearly", { md: m[1], t: m[2] });
+  // next-column tokens for interval jobs: _next_fire returns "every N min" / "every N h"
+  // (the trigger column uses every_minutes N / every_hours N -- matched by the *_at-style
+  // branches above). Both describe the same cadence, so they share the everyMin/everyHour keys.
+  if ((m = raw.match(/^every (\d+) min$/))) return t("sched.show.everyMin", { n: m[1] });
+  if ((m = raw.match(/^every (\d+) h$/))) return t("sched.show.everyHour", { n: m[1] });
   return raw;
 }
 
