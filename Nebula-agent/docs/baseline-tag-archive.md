@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-11-30-j`（commit `5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9`，固化「共享显存池争用自动续跑改走压缩而非立即重发（方案A）」：maybeAutoResume 新增 context_contention 专用子道改走 compactConversation 而非默认立即 send()，压缩缩小本会话 prompt 挤过共享池后自动续跑，独立 contentionChain 熔断（暂复用空轮配额）反复卡池交回人工；全套 283 suites 回归 ALL GREEN。**当前最新回滚点**）
 > 当前最新回滚点 = `v-baseline-2026-12-01-b`（commit `f8a4535e9a5e2709da964b44b60f013980048f14`，垃圾回收出厂默认值升级：保留期 72→1 小时前（index.html `<option value="1" selected>` + app.js populateRecycleControls/recycleRetentionH 两处兜底 72→1）+ 类别默认勾选 4→7 全勾（run_logs/dir_logs/tool_log 加 checked）+ 类别标题文案"默认4项/4 by default"→"默认7项/7 by default"（i18n recycle.category 中英各一处）；node --check 绿、i18n 1461×2 绿、run_tests --full 含 post-green checkout -b 复验 WORKING ROLLBACK POINT、numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -b 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 已含本 tag）
 > 当前最新回滚点 = `v-baseline-2026-12-01-a`（commit `2166d085d0fd0985799b50680bff133c4b068cd3`，弹窗右上角关闭按钮由 i-chevron（被 app.css rotate(-90deg) 显示成误导性的 >）统一改为 sprite 现成 i-close（X）：index.html 11 处关闭钮 i-chevron→i-close、收起类按钮（sidebar-collapse/inspector-collapse 等）保留 chevron 靠旋转表意；连带 test_group_card_jsdom.mjs a11y 锁语义正当更新为 #i-close（仍 load-bearing）；全套 --full ALL GREEN（含 post-green checkout -i 复验），numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -a 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 已含本 tag），后续 HEAD 2e8f54f 落账 RULES.md 别线条目
 > 当前最新回滚点 = `v-baseline-2026-11-30-i`（commit `96ece6a85293930ffe4b2db69f067ae748102963`，固化方案A修复「编辑弹窗打开/取消不再误杀正在生成的那一轮」：删除 openEditModal 过早 abortStream + 新增 jsdom 门禁 test_edit_open_no_abort.mjs（含差分 load-bearing）+ 登记 run_tests SUITES（96ece6a）+ HEAD a40e676 落账 2 条回归规则；ledger 门禁 S8 全绿、quick 全套回归 ALL GREEN；本轮 push main 同步远端，baseline tag -i 按惯例本地保留不推、E/F 双盘 bundle 兜底）。
@@ -1555,6 +1556,25 @@ git tag -a v-baseline-2026-11-30-h cfb7fa431ced224688ff22d3563434c7b9b198d5 -F <
 
 ```bash
 git tag -a v-baseline-2026-11-30-i 96ece6a85293930ffe4b2db69f067ae748102963 -F <msg-file>
+```
+
+
+## 2026-11-30 系列（续）：v-baseline-2026-11-30-j（争用自动续跑走压缩 + 独立熔断配额字段，全套绿）
+
+本节登记 `v-baseline-2026-11-30-j`。它在 commit `5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9`（fix 本体 `feat 争用改走压缩`）上打命名回滚点，固化「方案A：context_contention 自动续跑从立即 send 改为 compactConversation」（注：争用熔断配额拆为独立抽屉字段 contentionMax 是其后续 commit 014fce9，未单列 baseline tag）。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-11-30-j | `5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9` | 争用自动续跑走压缩：maybeAutoResume 加 context_contention 子道（compact 非 send）+ contentionChain 熔断 + test_contention_lane.mjs 差分门禁 |
+
+**是否已在远端**：本地 tag、按惯例未推（`ls-remote` 为空 refs/tags/v-baseline-2026-11-30-j）。
+
+**注意时序**：本 tag 命名日期为 2026-11-30，但其 commit/DAG 时序晚于下方「2026-12-01 系列」（它是 f8a4535=12-01-b 的后代），故按账本「章节按 tag 命名日期归组」的惯例登记于本节（11-30 系列），但**它是当前最新回滚点**（见上方速览首行）。
+
+### 重建命令（如需精确恢复当前回滚点 j）
+
+```bash
+git tag -a v-baseline-2026-11-30-j 5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9 -F <msg-file>
 ```
 
 

@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-11-30-j` (commit `5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9`, locking "shared KV/VRAM-pool contention auto-resume routes to compaction instead of the immediate resend (Plan A) maybeAutoResume gained a context_contention sub-lane routing to compactConversation (not the default immediate send), compaction shrinks this conversation prompt so it fits the pool then auto-resumes, with an independent contentionChain fuse (currently reusing the empty-round budget) handing back to the human when the pool stays stuck; full 283-suite regression ALL GREEN. **current latest rollback point**)
 > Current latest rollback point = `v-baseline-2026-12-01-b` (commit `f8a4535e9a5e2709da964b44b60f013980048f14`, garbage-recycle factory-defaults upgrade: retention 72->1 hours ago (index.html `<option value="1" selected>` + the two fallbacks 72->1 in app.js populateRecycleControls/recycleRetentionH) + category default checks 4->7 all-on (run_logs/dir_logs/tool_log get checked) + category-title wording "4 by default"->"7 by default" (i18n recycle.category one per language); node --check green, i18n 1461x2 green, --full incl. post-green checkout of -b re-verified WORKING ROLLBACK POINT, numstat==--ignore-cr-at-eol zero EOL pollution; baseline tag -b kept local-only per convention, E/F dual-drive bundle as backstop (the bundle already carries this tag)
 > Current latest rollback point = `v-baseline-2026-12-01-a` (commit `2166d085d0fd0985799b50680bff133c4b068cd3`, modal top-right close buttons unified from i-chevron (shown as a misleading > by app.css rotate(-90deg)) to the ready-made sprite i-close (X): 11 close buttons in index.html i-chevron->i-close; collapse-style buttons (sidebar-collapse/inspector-collapse etc.) keep the chevron via rotation to express expand/collapse; in lockstep test_group_card_jsdom.mjs a11y lock semantics legitimately updated to #i-close (still load-bearing); full --full ALL GREEN (incl. post-green checkout -i re-verify), numstat==--ignore-cr-at-eol zero EOL pollution; baseline tag -a kept local-only per convention, E/F dual-drive bundle as backstop (the bundle already carries this tag), follow-up HEAD 2e8f54f ledgers the off-line RULES.md entry (modal i-close rule)
 > Current latest rollback point = `v-baseline-2026-11-30-i` (commit `96ece6a85293930ffe4b2db69f067ae748102963`, locking the plan-A fix "edit modal open/cancel no longer aborts an in-flight generation round": removed the premature abortStream in openEditModal + added the jsdom gate test_edit_open_no_abort.mjs (with differential load-bearing) + registered it in run_tests SUITES (96ece6a) + HEAD a40e676 registers 2 regression rules; ledger gate S8 green, quick full regression ALL GREEN; this round push main synced the remote, baseline tag -i kept local-only per convention, E/F dual-drive bundle as backstop)
@@ -1355,6 +1356,25 @@ This round cut the named rollback point `v-baseline-2026-11-30-i` at commit `96e
 
 ```bash
 git tag -a v-baseline-2026-11-30-i 96ece6a85293930ffe4b2db69f067ae748102963 -F <msg-file>
+```
+
+
+## 2026-11-30 series (cont.): v-baseline-2026-11-30-j (contention auto-resume via compaction + independent fuse-budget field, all green)
+
+This section registers `v-baseline-2026-11-30-j`, cut at commit `5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9` (the "contention routes to compaction" feat body), locking "Plan A: context_contention auto-resume changed from the immediate send to compactConversation" (note: the contention fuse budget split into its own drawer field contentionMax came in the later commit 014fce9 and was not given its own baseline tag).
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-11-30-j | `5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9` | contention auto-resume via compaction: maybeAutoResume gained a context_contention sub-lane (compact not send) + contentionChain fuse + test_contention_lane.mjs differential gate |
+
+**Already on remote?**: local tag, per convention not pushed (`ls-remote` is empty refs/tags/v-baseline-2026-11-30-j).
+
+**Ordering note**: this tag’s naming date is 2026-11-30, but its commit/DAG order is LATER than the "2026-12-01 series" below (it is a descendant of f8a4535=12-01-b). By the ledger convention of grouping sections by the tag’s naming date it is registered here (the 11-30 series), yet it is the **current latest rollback point** (see the overview top line above).
+
+### Rebuild command (to precisely restore current rollback point j)
+
+```bash
+git tag -a v-baseline-2026-11-30-j 5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9 -F <msg-file>
 ```
 
 
