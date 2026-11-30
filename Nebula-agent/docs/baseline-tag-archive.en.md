@@ -12,10 +12,11 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-11-30-g` (commit `63b773d698e527c7d37a83c22c82fb685cb45b8c`, schedule-list dual-check register rule (a single rules-only memory line, 63b773d); quick full regression ALL GREEN (RETURN_CODE 0); this round push main synced remote to the clean-up commit, baseline tag -g kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-11-30-e`> (commit `5fca9b021dc567386313b63737edac83944507d3`, 11 friendlier out-of-the-box factory defaults 24b6d5d + sync 2 control hints' stale default numbers 3a0263d + CHANGELOG [Unreleased] register 5fca9b0; i18n bilingual 1461x2 green, numstat==--ignore-cr-at-eol zero EOL pollution, the 8099-served i18n.js bytes == on-disk bytes proving a hard refresh picks up the new text)
 > (commit `4a5a5315598850836d42549c5c94e899b605c8ef`, two chore registers after schedShowLabel -c: RULES.md off-line sunk-memory register ca8c8af + mcp_servers.json log-size-rotation daily-task register 4a5a531; full --full REGRESSION ALL GREEN, post-green re-verified this tag as a WORKING ROLLBACK POINT)
 > (commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`, bump the 8080 engine parked-conversation cache slots 12 -> 20 (on the owner's go-ahead): the out-of-repo live config E:\Program Files\Strata-0.2.13\strata-iq3_s.json args entry --conversation-cache-slots 12 -> 20 (only that one slot value touched; mib still 24576, max-context 131072 untouched, LF line endings preserved; backed up as .bak-cache-20261129181135), and the in-repo authoritative snapshot docs/engine-cache-baseline.json updated in lockstep (slots=20 / previous_slots=12 / restore_flags now 20); restarted via _restart_8080.ps1 self-respawn, netstat confirms the listener swapped 15660 -> 10676 and /metrics live-measures slots=20 mib=24576; the full run_tests --full is ALL GREEN (incl post-green, 120.5s); this round pushed origin main fast-forward to 894ddfe; baseline tag -h is kept local per recent convention (not pushed), backed by the E/F dual-disk bundles. Also includes a separate-line RULES.md three-entry chore commit b4d63ad.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h/i/j/k … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-30-e) section wins.
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h/i/j/k … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-30-g) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1287,4 +1288,35 @@ Rebuild command:
 
 ```
 git tag -a v-baseline-2026-11-30-e 5fca9b021dc567386313b63737edac83944507d3 -F <msg-file>
+```
+## 2026-11-30 series: current latest rollback point upgraded to f (donate-page copy/theme tweaks + persona default-5-lines/drag fix + three chore registers)
+
+This round cut the named rollback point `v-baseline-2026-11-30-f` at commit `d0ecb6bfdc1a2ce7913e0879b34fee61cf373b10` (HEAD) as the **current latest rollback point**, locking a batch of 15 commits after `v-baseline-2026-11-30-e` (5fca9b0): the donate hero/story/thanks/cta copy and anthropomorphism series ("it -> he", a "spark of fire can start a prairie blaze" vision line, dev-roster completion) + removing the plan-A dark skin to follow theme tokens across dark/light + restoring the accent color; `c160bf8` default-persona box shows 5 lines by default and fixes a manually dragged height not being saved; three chore registers `8bf40ca` sinks 3 rules, `61a2527` daily-backup deliver back to default, `d0ecb6b` gitignore the runtime sentinel .gw_opened.flag.
+
+| current rollback-point tag | commit pointed to | that-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-11-30-f | `d0ecb6bfdc1a2ce7913e0879b34fee61cf373b10` | donate-page copy/theme tweaks + persona default-5-lines/drag fix + rules/schedule/gitignore three chore registers |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-30-f); origin/main already synced along this register round.
+
+### Rebuild command (to restore the current rollback point f exactly)
+
+```bash
+git tag -a v-baseline-2026-11-30-f d0ecb6bfdc1a2ce7913e0879b34fee61cf373b10 -F <msg-file>
+```
+
+## 2026-11-30 series: current latest rollback point upgraded to g (schedule-list dual-check register rule + tools dead-scaffold clean-up)
+
+This round cut the named rollback point `v-baseline-2026-11-30-g` at commit `63b773d698e527c7d37a83c22c82fb685cb45b8c` (HEAD) as the **current latest rollback point**, locking two pure register/clean-up commits after `v-baseline-2026-11-30-f` (d0ecb6b): `63b773d` registers one already-sunk rule (the schedule__list tool reflects daemon run-time state; verifying whether a config change took effect requires both reading the on-disk json AND reading the schedule__list run-time fields, they must agree to be truly in effect); shortly after, `eb225b5` cleans 7 zero-reference historical dead scaffolds under tools/ (_autorules_gate_register / _repro_build / _repro_run / _knowledge_sched_route / _obs_anchor(.py/.txt) / _zip_web_snapshot; reference scan excluded history streams, zero external references, sent to the Windows Recycle Bin restorably, 350 deletions). This register also back-fills the previously omitted `-f` section to keep the 11-30 registration-day a->g letter continuity. No front-end/back-end code change, quick full regression ALL GREEN (RETURN_CODE 0).
+
+| current rollback-point tag | commit pointed to | that-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-11-30-g | `63b773d698e527c7d37a83c22c82fb685cb45b8c` | schedule-list dual-check register rule (+ tools dead-scaffold clean-up eb225b5); quick full regression ALL GREEN |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-30-g); origin/main already synced along this register round.
+
+### Rebuild command (to restore the current rollback point g exactly)
+
+```bash
+git tag -a v-baseline-2026-11-30-g 63b773d698e527c7d37a83c22c82fb685cb45b8c -F <msg-file>
 ```

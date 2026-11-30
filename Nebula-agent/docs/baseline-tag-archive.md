@@ -9,10 +9,11 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-11-30-g`（commit `63b773d698e527c7d37a83c22c82fb685cb45b8c`，schedule__list 双管核实配置生效规则落账（rules-only 单行记忆条目 63b773d）；quick 全套回归 ALL GREEN（RETURN_CODE 0）；本轮 push main 同步远端含清理 commit，baseline tag -g 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-11-30-e`> （commit `5fca9b021dc567386313b63737edac83944507d3`，11 项出厂默认更省心开箱值 24b6d5d + 同步 2 处控件说明旧默认数字 3a0263d + CHANGELOG [Unreleased] 补登 5fca9b0；i18n 双语 1461×2 绿、numstat==--ignore-cr-at-eol 零行尾污染、8099 在线下发 i18n.js 字节==磁盘坐实硬刷新即生效）
 > （commit `4a5a5315598850836d42549c5c94e899b605c8ef`，schedShowLabel -c 之后的两笔 chore 落账：RULES.md 别线已沉淀记忆条目落账 ca8c8af + mcp_servers.json 日志体积轮转每日任务落账 4a5a531；全套 --full REGRESSION ALL GREEN，post-green 复验本 tag 为 WORKING ROLLBACK POINT）
 > （commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`，8080 引擎停放对话缓存升档 conversation-cache-slots 12→20（主人授权）：仓库外活配置 E:\Program Files\Strata-0.2.13\strata-iq3_s.json 的 args 里 --conversation-cache-slots 12→20（仅改 slots 一处、mib 仍 24576、max-context 131072 未误动、LF 不变；备份 .bak-cache-20261129181135），仓库内权威快照 docs/engine-cache-baseline.json 同步更新（slots=20 / previous_slots=12 / restore_flags 含 20）；经 _restart_8080.ps1 自愈拉起，netstat 坐实 listener 换血 15660→10676、/metrics 实测 slots=20 mib=24576；全套 run_tests --full ALL GREEN（含 post-green，120.5s）；本轮 push main 同步远端至 894ddfe，baseline tag -h 按惯例本地保留、E/F 双盘 bundle 兜底。另含别线 RULES.md 三条 chore 落账 b4d63ad）。
-> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g/h/i/j/k、11-30-a/b/c/d/e … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-30-e）为准。
+> 下方各章节标题里的「当前回滚点 / 当前最新回滚点」字样，是打该 tag 当时的历史快照（11-21-i、11-22-d、11-23-c、11-24-f、11-25-n/o/p/q/r/s/t/u、11-26-a/b/c/d/e/f/g、11-28-a…g、11-29-a/b/c/d/e/f/g/h/i/j/k、11-30-a/b/c/d/e/f/g … 各为其当时最新基线）；凡与本速览不一致，一律以本节（最新 = 11-30-e）为准。
 
 ## 2026-11-21 系列清理（保留 -h = v0.1.0 当前回滚点）
 
@@ -1487,4 +1488,35 @@ i18n 双语门禁 1461×2 绿；numstat==--ignore-cr-at-eol 坐实零行尾污�
 
 ```
 git tag -a v-baseline-2026-11-30-e 5fca9b021dc567386313b63737edac83944507d3 -F <msg-file>
+```
+## 2026-11-30 系列：当前最新回滚点升级到 f（捐助页文案/主题微调系列 + 人设框默认5行/拖拽修复 + 三笔 chore 落账）
+
+本轮在 commit `d0ecb6bfdc1a2ce7913e0879b34fee61cf373b10`（HEAD）打命名回滚点 `v-baseline-2026-11-30-f`（**当前最新回滚点**），固化 `v-baseline-2026-11-30-e`（5fca9b0）之后领先 15 个 commit 的一批改动：捐助页 donate.hero/story/thanks/cta 文案与拟人化（「它→他」「星星之火可以燎原」愿景段、开发阵容补全）系列 + 移除方案A深色皮肤回归主题 token 跟随暗/亮 + 强调色恢复；`c160bf8` 默认人设框默认显示 5 行并修复手动拖拽高度不被保存；三笔 chore 落账 `8bf40ca` 沉淀 3 条规则、`61a2527` 每日备份 deliver 改回默认、`d0ecb6b` gitignore 忽略运行时哨兵 .gw_opened.flag。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-11-30-f | `d0ecb6bfdc1a2ce7913e0879b34fee61cf373b10` | 捐助页文案/主题微调系列 + 人设框默认 5 行/拖拽修复 + rules/schedule/gitignore 三笔 chore 落账 |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-30-f）；远端 origin/main 已随本轮同步至该链。
+
+### 重建命令（如需精确恢复当前回滚点 f）
+
+```bash
+git tag -a v-baseline-2026-11-30-f d0ecb6bfdc1a2ce7913e0879b34fee61cf373b10 -F <msg-file>
+```
+
+## 2026-11-30 系列：当前最新回滚点升级到 g（schedule__list 双管核实规则落账 + tools 死脚手架清理）
+
+本轮在 commit `63b773d698e527c7d37a83c22c82fb685cb45b8c`（HEAD）打命名回滚点 `v-baseline-2026-11-30-g`（**当前最新回滚点**），固化 `v-baseline-2026-11-30-f`（d0ecb6b）之后的两笔纯落账/清理：`63b773d` 落账 1 条已沉淀规则（schedule__list 工具反映守护进程运行态，核实配置生效须读磁盘 json + 读 schedule__list 运行态双管，二者一致即真实生效可落账）；紧随其后 `eb225b5` 清理 tools/ 7 个零引用历史死脚手架（_autorules_gate_register / _repro_build / _repro_run / _knowledge_sched_route / _obs_anchor(.py/.txt) / _zip_web_snapshot，引用扫描已排除历史流水、零外部引用、送 Windows 回收站可还原，350 行删除）。本账本补登同时补齐此前遗漏的 `-f` 节以维持 11-30 登记日 a→g 字母连续。无前端/后端代码改动，quick 全套回归 ALL GREEN（RETURN_CODE 0）。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-11-30-g | `63b773d698e527c7d37a83c22c82fb685cb45b8c` | schedule__list 双管核实规则落账（+ tools 死脚手架清理 eb225b5）；quick 全套 ALL GREEN |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-11-30-g）；远端 origin/main 已随本轮同步至该链。
+
+### 重建命令（如需精确恢复当前回滚点 g）
+
+```bash
+git tag -a v-baseline-2026-11-30-g 63b773d698e527c7d37a83c22c82fb685cb45b8c -F <msg-file>
 ```
