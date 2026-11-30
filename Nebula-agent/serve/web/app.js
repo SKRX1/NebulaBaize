@@ -3465,6 +3465,13 @@ function maybeAutoResume(m, targetSession = null) {
   const cap = settings.autoresumeMax > 0 ? settings.autoresumeMax : AUTO_RESUME_MAX;   // A: drawer field wins; the const is only the unset fallback
   const emptyCap = settings.emptyRoundMax >= 0 ? settings.emptyRoundMax : 2;            // B: pure-thinking empty rounds get their OWN small budget (default 2)
   const isEmptyLane = !!(m.notice && m.notice.code === "empty_round");
+  // 2026-11 (方案A): SHARED-KV-pool contention IS now auto-resumable, but NOT via the default
+  // immediate resend() -- that re-bricks the same wall (the backend already retried once). It is
+  // carried on via the compact path instead: compaction shrinks THIS conversation's prompt, and a
+  // small-prompt request fits the pool (the same reason a brand-new session clears). Reuses the
+  // already-shipped compact + its backoff-retry. Kept OFF the "mainResumable" send chain so the
+  // original anti-spam intent still holds for plain refusals.
+  const isContention = !!(m.notice && m.notice.code === "context_contention");
   const openPlan = (m.plan || []).filter((p) => !p.done).length;   // D(early-done): the model's OWN unchecked checklist - strongest premature-close signal.
   const mainResumable = m.truncated ||
     // A (2026-11): a contention notice is SHARED-KV-pool pressure, NOT a real cut. The
@@ -3487,8 +3494,27 @@ function maybeAutoResume(m, targetSession = null) {
   // Disjoint from the plan sub-lane (openPlan === 0) so the existing openPlan>0 path is untouched.
   const earlyNarration = openPlan === 0 && looksLikeNarration((m.text || "").trim());
   const isEarlyLane = !mainResumable && (openPlan > 0 || earlyNarration) && !awaitingReply && !!(m.text || "").trim();   // early lane = no other lane took it, NOT waiting on the human, AND either its plan has boxes left OR (no plan AND text is dangling narration) AND there is real text
-  if (!isEarlyLane && !mainResumable) return false;   // early lane IS a mainResumable=false case, so let it through the gate too
+  if (!isEarlyLane && !mainResumable && !isContention) return false;   // early lane / contention lane are both mainResumable=false cases, let them through
   let chainN, chainMax;                                  // per-lane count/max so the toast never mixes the two chains
+  if (isContention) {
+    // Contention lane: compact (NOT send). Its own tiny anti-spin budget (reuse emptyCap so the
+    // drawer "empty-round cap" also bounds this; a repeatedly-stuck pool hands back to the human).
+    if (contentionChain >= emptyCap) {
+      contentionChain = 0;
+      m.resumeExhausted = emptyCap;
+      m.canContinue = true;
+      toast("info", t("resume.stopped.contention", {n: emptyCap}));
+      renderChat();
+      return false;
+    }
+    contentionChain++; chainN = contentionChain; chainMax = emptyCap;
+    toast("info", t("chat.resume.contention.compact"), null);
+    // Force-arm the resume so the task carries on AFTER the compaction lands (same as overflow path).
+    resumeSnapshot = taskResumeSnapshot() || {leftItems: null};
+    continueRequested = true;   // it was refused by contention -> push the compaction past the guard
+    compactConversation(true);
+    return true;
+  }
   if (isEarlyLane) {                                  // D: its OWN counter + small budget; never borrows the main-chain count
   if (earlyDoneChain >= earlyCap) {                 // fuse reached -> say WHY and hand control back to the human
   earlyDoneChain = 0;
@@ -3548,6 +3574,7 @@ let resumeSnapshot = null;                                 // auto-resume: set b
 let resumeBadge = null;             // auto-resume badge for the next streamed turn (meta label + hidden autoResume flag)
 let pendingResume = null;             // auto-resume undo window: {timer} while the deferred send() waits; null once fired or cancelled
 let autoResumeChain = 0;              // consecutive AUTOMATIC resumes on the MAIN chain (capped by settings.autoresumeMax)
+let contentionChain = 0;              // consecutive auto-compact resumes on the CONTENTION lane (capped by emptyCap)
 let emptyRoundChain = 0;              // B: separate counter for the pure-thinking empty_round lane (own budget, default 2)
 let earlyDoneChain = 0;             // D: separate counter for the premature-close lane (own budget), mirroring emptyRoundChain on purpose.
 const AUTO_RESUME_MAX = 24;           // A: raise floor so a normal long task runs to finish; s-autoresumeMax (drawer) overrides it when set.
