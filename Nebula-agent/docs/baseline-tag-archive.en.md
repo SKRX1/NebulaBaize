@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-12-01-f` (commit `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435`, locking the end-to-end 'external-model API-key hosting' chain: `api_key_file` indirection (load() hydrates the in-memory api_key from a gitignored `.Nebula-secrets/<id>.key`, the four downstream readers http_server/gateway/scheduler/model_forward untouched, public() still only exposes api_key_set) + a `model_registry.merge()` fix so a browser UI save no longer wipes api_key_file (the public view never echoes that field back, so it must be preserved like api_key) + deepseek-flash keeps its true 1M context_window=1024000 (Plan A: P1 narrowed to the 47831 base_url custom pool only; genuine off-origin cloud models are now guarded by P4 instead) + a bilingual README 'model API keys never reach the remote' section. Verified: the real 8099 routes `/api/models/test` and `/models/test` both return HTTP200 `ok:true connected; 2 model(s)` (the key resolved from api_key_file and forwarded with Bearer), secret_scan ALL GREEN (no plaintext in git), models_ctx_window ALL GREEN, full regression REGRESSION ALL GREEN; baseline tag -f kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-01-e` (commit `5290a1332df723b7244c95376be36f8928c98377`, README architecture-trade-offs section gained a 'data source' footnote and the tool-surface number was calibrated to the probe value (pure doc); baseline tag -e kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-01-d` (commit `cc3d8afc4f8197ed8771a096d8fc067f501d16e8`, the pure-doc commit that registered the -c current-rollback-point section into the ledgers, the direct parent of -e; ledger S8 gate + quick full regression ALL GREEN; baseline tag -d kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-01-c` (commit `a90d8d17b47e185097f1037f9e3662e1e63d4325`, locking the doc-backfill of "state-semantics raw hex extracted into tokens, single source for dark/light themes": tokens.css top header comment + DESIGN.md §8 register, per family, the values and purpose of the three semantic token families --st-avoid/--st-avoid-tint/--st-avoid-ink (the next-step "avoid" red tier: deep red #d42a10 on light / bright red #ff4326 on dark, auto-switching by theme), --st-wf-queue/think/gen/tool/tail (per-turn timing waterfall segments, same value in both themes, medium-saturation readable on both surfaces) and --st-proposal-warn (decision-card pending-approval badge, amber #e0a23b distinct from orange warn); this round first ran the full --full regression (incl. real-browser e2e) ALL GREEN, post-green re-verified v-baseline-2026-11-30-m -> cb9f2d0 as a WORKING ROLLBACK POINT, then --keep 14 backup-bundle fixed the final authoritative HEAD a90d8d1 into the E/F dual-disk bundle (carrying tag -m; both disks hold an identical 14-bundle set); numstat==--ignore-cr-at-eol zero EOL pollution; baseline tag -c kept local-only per convention, E/F dual-drive bundle as backstop (the bundle already carries this tag))
@@ -1482,4 +1483,27 @@ This round cut the named rollback point `v-baseline-2026-12-01-e` at commit `529
 
 ```bash
 git tag -a v-baseline-2026-12-01-e 5290a1332df723b7244c95376be36f8928c98377 -F <msg-file>
+```
+
+## 2026-12-01 series (cont.): current latest rollback point upgraded to f (external-model API-key hosting: api_key_file indirection + merge preserves the key against UI saves + deepseek true 1M)
+
+This round cuts named rollback point `v-baseline-2026-12-01-f` (**the current latest rollback point**) at commit `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435` (fix(models): merge() must preserve api_key_file; restore it + e2e verify key chain), locking the 'external-model API keys never enter git / the remote' mechanism end-to-end:
+
+- `serve/model_registry.py`: `api_key_file` indirection -- `load()` reads the secret from a gitignored `Nebula-agent/.Nebula-secrets/deepseek-flash.key` into memory and fills `api_key`, leaving the four downstream readers untouched; `normalize/save` only carry the path while the plaintext lives only in memory, never on disk; `public()` still exposes only `api_key_set`. `merge()` fix: a browser UI save never echoes back api_key_file/api_key, so it must preserve the existing stored value symmetrically with api_key -- otherwise any single web edit silently drops the key (the field was erased by a gateway UI save right after the previous round's commit; this is the load-bearing fix for that defect).
+- `config/models.json`: deepseek-flash's plaintext sk- -> an `api_key_file` path; the secret body lives in the gitignored dir and never enters git (secret_scan GREEN). The owner's hand-set true `context_window=1024000` (DeepSeek official 1M) is preserved.
+- `tests/test_models_ctx_window.mjs`: P1 narrowed to the 47831 base_url custom pool only (Plan A, owner-ratified); a genuine off-origin cloud model is no longer pinned to 131072 and is guarded by P4 (it only needs a declared context_window); a load-bearing differential is included.
+- `README(.en).md`: a new bilingual 'model API keys never reach the remote' security section, with the key feature bullet pointing at it.
+
+Verified: the real 8099 routes `/api/models/test` and `/models/test` both return HTTP200 `ok:true connected; 2 model(s)` (the very `probe()` the web UI's 'Test connection' button calls behind it); secret_scan ALL GREEN; models_ctx_window ALL GREEN; full regression ALL GREEN.
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-01-f | `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435` | external-model API-key hosting chain: api_key_file indirection + merge preserves the key against UI saves + deepseek true 1M (Plan A) + bilingual README section; baseline tag -f local-only, E/F dual-drive bundle as backstop |
+
+**Already on remote?**: local tag, per convention not pushed (baseline tags are kept local-only; the remote carries only main, with the E/F dual-disk bundles as backstop).
+
+### Rebuild command (to precisely restore named rollback point f)
+
+```bash
+git tag -a v-baseline-2026-12-01-f 35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435 -F <msg-file>
 ```

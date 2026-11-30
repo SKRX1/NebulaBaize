@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-01-f`（commit `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435`，固化「外部模型密钥托管闭环」：api_key_file 间接引用（load() 时从 gitignored 的 `.Nebula-secrets/<id>.key` hydrate 进内存 api_key、四处下游 http_server/gateway/scheduler/model_forward 零改动、public 只暴露 api_key_set）+ 修复 `model_registry.merge()` 不再被前端 UI 保存擦除 api_key_file（浏览器 public 视图不回传该字段，须与 api_key 同构保留存量值）+ deepseek-flash 真实 1M context_window=1024000（方案A：P1 收窄到仅 47831 base_url 的 custom 池、异源真实云端改由 P4 守）+ README 双语「模型密钥不进远端」章节。实测：真实 8099 路由 `/api/models/test` 与 `/models/test` 均 HTTP200 `ok:true connected; 2 model(s)`（key 经 api_key_file 解析后带 Bearer 转发成功）、secret_scan 全绿（无明文进 git）、models_ctx_window 全绿、全套回归 REGRESSION ALL GREEN；baseline tag -f 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-e`（commit `5290a1332df723b7244c95376be36f8928c98377`，README 架构取舍小节加「数据来源」脚注并校准工具面数字到探针值（纯文档）；baseline tag -e 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-d`（commit `cc3d8afc4f8197ed8771a096d8fc067f501d16e8`，账本补登 -c 当前回滚点节的纯文档提交（-e 的直接父）；ledger S8 门禁 + quick 全套 ALL GREEN；baseline tag -d 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-c`（commit `a90d8d17b47e185097f1037f9e3662e1e63d4325`，固化「状态语义裸 hex 抽 token、双主题单一真源」的文档补登：tokens.css 顶部总注释 + DESIGN.md §8 逐族登记 --st-avoid/--st-avoid-tint/--st-avoid-ink（建议条不推荐红档，浅底 #d42a10/暗底 #ff4326 随主题切换）、--st-wf-queue/think/gen/tool/tail（单轮耗时瀑布分段，两主题同值）、--st-proposal-warn（决策卡待拍板徽章，琥珀 #e0a23b 独立于橙 warn）三族语义 token 的取值与用途；本轮先跑全套 --full 回归（含真浏览器 e2e）ALL GREEN，post-green 复验 v-baseline-2026-11-30-m→cb9f2d0 为 WORKING ROLLBACK POINT，再按"先 push 后 bundle"固化最终权威 HEAD a90d8d1 进 E/F 双盘 bundle（含 tag -m，双盘 14 份集合一致）；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -c 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 已含本 tag））
@@ -1682,4 +1683,27 @@ git tag -a v-baseline-2026-12-01-d cc3d8afc4f8197ed8771a096d8fc067f501d16e8 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-01-e 5290a1332df723b7244c95376be36f8928c98377 -F <msg-file>
+```
+
+## 2026-12-01 系列（续）：当前最新回滚点升级到 f（外部模型密钥托管闭环：api_key_file 间接引用 + merge 保 key 不被 UI 擦除 + deepseek 真实 1M）
+
+本轮在 commit `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435`（HEAD，fix(models): merge() must preserve api_key_file; restore it + e2e verify key chain）打命名回滚点 `v-baseline-2026-12-01-f`（**当前最新回滚点**），固化「外部模型 API 密钥永不进 git/远端」这套托管机制端到端可用：
+
+- `serve/model_registry.py`：`api_key_file` 间接引用——`load()` 时按该字段从 gitignored 的 `Nebula-agent/.Nebula-secrets/deepseek-flash.key` 读密钥进内存、回填 `api_key`，四处下游零改动；`normalize/save` 只认路径、明文只活在内存不落盘；`public()` 仍只暴露 `api_key_set`。`merge()` 修复：浏览器 UI 保存时不回传 api_key_file/api_key，须与 api_key 同构地保留 existing 存量值，否则任意一次网页编辑即静默丢 key（上轮 commit 后该字段即被网关的一次 UI save 擦除，本缺陷的 load-bearing 修复）。
+- `config/models.json`：deepseek-flash 明文 sk- → `api_key_file` 路径；密钥本体落 gitignored 目录、永不进 git（secret_scan 全绿）。保留主人手填真实 `context_window=1024000`（DeepSeek 官方 1M）。
+- `tests/test_models_ctx_window.mjs`：P1 收窄到仅 47831 base_url 的 custom 池（方案A，主人拍板），真实异源云端模型不被硬锁 131072、改由 P4 守（声明 context_window 即可）；含 load-bearing 差分。
+- `README(.en).md`：新增「模型密钥不进远端」双语安全章节 + 把密钥特性句指向它。
+
+实测：真实 8099 路由 `/api/models/test` 与 `/models/test` 均 HTTP200 `ok:true connected; 2 model(s)`（即网页 UI「测试连接」按钮背后的同一 `probe()`）；secret_scan 全绿；models_ctx_window 全绿；全套回归 ALL GREEN。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-f | `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435` | 外部模型密钥托管闭环：api_key_file 间接引用 + merge 保 key 不被 UI 擦除 + deepseek 真实 1M（方案A）+ README 双语章节；baseline tag -f 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 重建命令（如需精确恢复命名回滚点 f）
+
+```bash
+git tag -a v-baseline-2026-12-01-f 35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435 -F <msg-file>
 ```
