@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-01-a`（commit `2166d085d0fd0985799b50680bff133c4b068cd3`，弹窗右上角关闭按钮由 i-chevron（被 app.css rotate(-90deg) 显示成误导性的 >）统一改为 sprite 现成 i-close（X）：index.html 11 处关闭钮 i-chevron→i-close、收起类按钮（sidebar-collapse/inspector-collapse 等）保留 chevron 靠旋转表意；连带 test_group_card_jsdom.mjs a11y 锁语义正当更新为 #i-close（仍 load-bearing）；全套 --full ALL GREEN（含 post-green checkout -i 复验），numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -a 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 已含本 tag），后续 HEAD 2e8f54f 落账 RULES.md 别线条目
 > 当前最新回滚点 = `v-baseline-2026-11-30-i`（commit `96ece6a85293930ffe4b2db69f067ae748102963`，固化方案A修复「编辑弹窗打开/取消不再误杀正在生成的那一轮」：删除 openEditModal 过早 abortStream + 新增 jsdom 门禁 test_edit_open_no_abort.mjs（含差分 load-bearing）+ 登记 run_tests SUITES（96ece6a）+ HEAD a40e676 落账 2 条回归规则；ledger 门禁 S8 全绿、quick 全套回归 ALL GREEN；本轮 push main 同步远端，baseline tag -i 按惯例本地保留不推、E/F 双盘 bundle 兜底）。
 > 当前最新回滚点 = `v-baseline-2026-11-30-h`（commit `cfb7fa431ced224688ff22d3563434c7b9b198d5`，固化完整回滚点：rules-only 落账 63b773d + tools 死脚手架清理 eb225b5 + 账本补登 -f/-g 节 cfb7fa4 三笔成果；ledger 门禁 S8 全绿、quick 全套回归 RETURN_CODE 0；本轮 push main 同步远端至 cfb7fa4，baseline tag -h 按惯例本地保留不推、E/F 双盘 bundle 兜底）。
 > 当前最新回滚点 = `v-baseline-2026-11-30-g`（commit `63b773d698e527c7d37a83c22c82fb685cb45b8c`，schedule__list 双管核实配置生效规则落账（rules-only 单行记忆条目 63b773d）；quick 全套回归 ALL GREEN（RETURN_CODE 0）；本轮 push main 同步远端含清理 commit，baseline tag -g 按惯例本地保留不推、E/F 双盘 bundle 兜底）
@@ -1553,4 +1554,21 @@ git tag -a v-baseline-2026-11-30-h cfb7fa431ced224688ff22d3563434c7b9b198d5 -F <
 
 ```bash
 git tag -a v-baseline-2026-11-30-i 96ece6a85293930ffe4b2db69f067ae748102963 -F <msg-file>
+```
+
+
+## 2026-12-01 系列：当前最新回滚点升级到 a（弹窗关闭按钮 > 统一改 X + a11y 锁更新）
+
+本轮在 commit `2166d085d0fd0985799b50680bff133c4b068cd3`（fix 本体）打命名回滚点 `v-baseline-2026-12-01-a`（**当前最新回滚点**），固化「11 处弹窗右上角关闭按钮由 i-chevron 统一改为 sprite 现成 i-close（X）」：index.html 11 关闭钮 i-chevron→i-close；收起类按钮（sidebar-collapse/inspector-collapse 等）保留 chevron 靠旋转表意；连带 test_group_card_jsdom.mjs a11y 锁语义由「关闭钮必须 #i-chevron」正当更新为「必须 #i-close」（仍 load-bearing，防缺失 id / 防回退成 chevron）。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-a | `2166d085d0fd0985799b50680bff133c4b068cd3` | 弹窗关闭按钮统一 X：index.html 11 处 i-chevron→i-close + test_group_card a11y 锁正当更新为 #i-close；全套 --full ALL GREEN（含 post-green checkout -i 复验）；baseline tag -a 仅本地不推、E/F 双盘 bundle 兜底（bundle 含本 tag）；后续 HEAD 2e8f54f 落账 RULES.md 别线条目（弹窗 i-close 铁律） |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote 为空 refs/tags/v-baseline-2026-12-01-a）；origin/main 已同步至 2e8f54f（含 fix 2166d08 与 RULES 落账 2e8f54f）。
+
+### 重建命令（如需精确恢复当前回滚点 a）
+
+```bash
+git tag -a v-baseline-2026-12-01-a 2166d085d0fd0985799b50680bff133c4b068cd3 -F <msg-file>
 ```

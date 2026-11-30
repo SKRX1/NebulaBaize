@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-12-01-a` (commit `2166d085d0fd0985799b50680bff133c4b068cd3`, modal top-right close buttons unified from i-chevron (shown as a misleading > by app.css rotate(-90deg)) to the ready-made sprite i-close (X): 11 close buttons in index.html i-chevron->i-close; collapse-style buttons (sidebar-collapse/inspector-collapse etc.) keep the chevron via rotation to express expand/collapse; in lockstep test_group_card_jsdom.mjs a11y lock semantics legitimately updated to #i-close (still load-bearing); full --full ALL GREEN (incl. post-green checkout -i re-verify), numstat==--ignore-cr-at-eol zero EOL pollution; baseline tag -a kept local-only per convention, E/F dual-drive bundle as backstop (the bundle already carries this tag), follow-up HEAD 2e8f54f ledgers the off-line RULES.md entry (modal i-close rule)
 > Current latest rollback point = `v-baseline-2026-11-30-i` (commit `96ece6a85293930ffe4b2db69f067ae748102963`, locking the plan-A fix "edit modal open/cancel no longer aborts an in-flight generation round": removed the premature abortStream in openEditModal + added the jsdom gate test_edit_open_no_abort.mjs (with differential load-bearing) + registered it in run_tests SUITES (96ece6a) + HEAD a40e676 registers 2 regression rules; ledger gate S8 green, quick full regression ALL GREEN; this round push main synced the remote, baseline tag -i kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-11-30-h` (commit `cfb7fa431ced224688ff22d3563434c7b9b198d5`, the FULL rollback point: rules-only register 63b773d + tools dead-scaffold clean-up eb225b5 + ledger register of the -f/-g sections cfb7fa4; ledger gate S8 green, quick full regression RETURN_CODE 0; this round push main synced remote to cfb7fa4, baseline tag -h kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-11-30-g` (commit `63b773d698e527c7d37a83c22c82fb685cb45b8c`, schedule-list dual-check register rule (a single rules-only memory line, 63b773d); quick full regression ALL GREEN (RETURN_CODE 0); this round push main synced remote to the clean-up commit, baseline tag -g kept local-only per convention, E/F dual-drive bundle as backstop)
@@ -1353,4 +1354,21 @@ This round cut the named rollback point `v-baseline-2026-11-30-i` at commit `96e
 
 ```bash
 git tag -a v-baseline-2026-11-30-i 96ece6a85293930ffe4b2db69f067ae748102963 -F <msg-file>
+```
+
+
+## 2026-12-01 series: current latest rollback point upgraded to a (modal close buttons unified > -> X + a11y lock update)
+
+This round cut the named rollback point `v-baseline-2026-12-01-a` at commit `2166d085d0fd0985799b50680bff133c4b068cd3` (the fix itself) as the **current latest rollback point**, locking "11 modal top-right close buttons unified from i-chevron to the ready-made sprite i-close (X)": 11 close buttons in index.html i-chevron->i-close; collapse-style buttons (sidebar-collapse/inspector-collapse etc.) keep the chevron via rotation; in lockstep test_group_card_jsdom.mjs a11y lock semantics legitimately updated from "must be #i-chevron" to "must be #i-close" (still load-bearing).
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-01-a | `2166d085d0fd0985799b50680bff133c4b068cd3` | modal close buttons unified to X: index.html 11x i-chevron->i-close + test_group_card a11y lock legitimately updated to #i-close; full --full ALL GREEN (incl. post-green checkout -i re-verify); baseline tag -a local-only, E/F dual-drive bundle as backstop (bundle carries this tag); follow-up HEAD 2e8f54f ledgers off-line RULES.md entry (modal i-close rule) |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-12-01-a); origin/main is synced to 2e8f54f (containing fix 2166d08 and RULES register 2e8f54f).
+
+### Rebuild command (to precisely restore current rollback point a)
+
+```bash
+git tag -a v-baseline-2026-12-01-a 2166d085d0fd0985799b50680bff133c4b068cd3 -F <msg-file>
 ```
