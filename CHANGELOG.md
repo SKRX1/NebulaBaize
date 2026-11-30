@@ -7,9 +7,12 @@
 
 All notable changes to this project are documented in this file.
 
-## [Unreleased]
+## [0.1.2] - 2026-11-30
 
 ### Changed / 变更
+
+- **定时任务列表显示层 token 本地化：trigger/next 6 类触发器中英双语（schedShowLabel）**（2026-11-30，前端，低风险）：新增 `schedShowLabel` 显示层 helper，按 UI 语言渲染定时任务 trigger/next 两列的内部 token——仅 zh 把 `every N min/h`、`weekly/monthly/yearly` 裸前缀、`today/tmr` 复合串转中文（每 N 分钟/小时、每周/每月/每年、今天/明天），en 原样返回 raw、未知 token 回退 raw。四次修复覆盖全部 6 类触发器：`b299c9a` 新增 helper、`f7aad21` next=`today/tmr` 复合串、`2d72dc4` weekly/monthly/yearly 裸空格前缀、`0e33678` next 列 every N min/h。配套两笔 chore 落账固化：`ca8c8af`（RULES 别线记忆条目）、`4a5a531`（mcp 日志体积轮转每日任务）。
+  *Schedule-list display-layer token localization: trigger/next columns across all 6 trigger types are now bilingual (commits `b299c9a` / `f7aad21` / `2d72dc4` / `0e33678`): a new `schedShowLabel` display-layer helper renders each internal token per UI language — only under zh it turns `every N min/h`, the bare `weekly/monthly/yearly` prefix and the `today/tmr` compound token into Chinese (per N min/h, weekly/monthly/yearly, today/tomorrow); under en it returns the raw token unchanged, and unknown tokens fall back to raw. Two companion chore registers freeze the work: `ca8c8af` (off-line RULES memory entries) and `4a5a531` (mcp log-size-rotation daily task).*
 
 - **本轮别线工作线代为整理提交：5-commit 落账（gateway fix + 排障笔记 + 环境/配置/数据 chore）**（2026-11-28，后端/文档/配置，低风险）：按工作线拆分、逐线 numstat==--ignore-cr-at-eol 行尾门禁后落账，全套 quick 回归 ALL GREEN 后 push。
   - `c457456` gateway `_combo_check` 改在调用点运行时读 `gw_state.executor`，取代 boot 期闭包捕获的旧 executor；配合 `/api/servers/reload` 全局换血后前端 browser__sim 探活不再持失效旧句柄。
