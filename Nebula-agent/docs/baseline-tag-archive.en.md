@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-11-30-k` (commit `f71b1dacb113343546de084d9a3edb58fe10b4aa`, locking "the watchdog relaunch of 8099 now minimizes the new console window": gw_watchdog.py's launch() win32 branch used CREATE_NEW_CONSOLE to spawn run_standalone.bat, which popped a focus-stealing normally-shown command-line window on every self-heal; it now sets STARTUPINFO.dwFlags=STARTF_USESHOWWINDOW + wShowWindow=SW_SHOWMINIMIZED(2) so the new console starts minimized, keeping CREATE_NEW_CONSOLE so the gateway stays independent of the watchdog; the POSIX branch already runs detached via start_new_session (no window) and needed no change; runtime-tested the Popen args are valid (child starts, rc=0), watchdog xplat-dispatch gate W1-W5 + full quick regression ALL GREEN, numstat==--ignore-cr-at-eol zero EOL pollution; baseline tag -k kept local-only per convention, E/F dual-drive bundle as backstop (bundle carries this tag); it is the DAG-current latest rollback point, section grouped under its 11-30 naming date)
 > Current latest rollback point = `v-baseline-2026-11-30-j` (commit `5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9`, locking "shared KV/VRAM-pool contention auto-resume routes to compaction instead of the immediate resend (Plan A) maybeAutoResume gained a context_contention sub-lane routing to compactConversation (not the default immediate send), compaction shrinks this conversation prompt so it fits the pool then auto-resumes, with an independent contentionChain fuse (currently reusing the empty-round budget) handing back to the human when the pool stays stuck; full 283-suite regression ALL GREEN. **current latest rollback point**)
 > Current latest rollback point = `v-baseline-2026-12-01-b` (commit `f8a4535e9a5e2709da964b44b60f013980048f14`, garbage-recycle factory-defaults upgrade: retention 72->1 hours ago (index.html `<option value="1" selected>` + the two fallbacks 72->1 in app.js populateRecycleControls/recycleRetentionH) + category default checks 4->7 all-on (run_logs/dir_logs/tool_log get checked) + category-title wording "4 by default"->"7 by default" (i18n recycle.category one per language); node --check green, i18n 1461x2 green, --full incl. post-green checkout of -b re-verified WORKING ROLLBACK POINT, numstat==--ignore-cr-at-eol zero EOL pollution; baseline tag -b kept local-only per convention, E/F dual-drive bundle as backstop (the bundle already carries this tag)
 > Current latest rollback point = `v-baseline-2026-12-01-a` (commit `2166d085d0fd0985799b50680bff133c4b068cd3`, modal top-right close buttons unified from i-chevron (shown as a misleading > by app.css rotate(-90deg)) to the ready-made sprite i-close (X): 11 close buttons in index.html i-chevron->i-close; collapse-style buttons (sidebar-collapse/inspector-collapse etc.) keep the chevron via rotation to express expand/collapse; in lockstep test_group_card_jsdom.mjs a11y lock semantics legitimately updated to #i-close (still load-bearing); full --full ALL GREEN (incl. post-green checkout -i re-verify), numstat==--ignore-cr-at-eol zero EOL pollution; baseline tag -a kept local-only per convention, E/F dual-drive bundle as backstop (the bundle already carries this tag), follow-up HEAD 2e8f54f ledgers the off-line RULES.md entry (modal i-close rule)
@@ -1375,6 +1376,25 @@ This section registers `v-baseline-2026-11-30-j`, cut at commit `5abb1aaf128da87
 
 ```bash
 git tag -a v-baseline-2026-11-30-j 5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9 -F <msg-file>
+```
+
+
+## 2026-11-30 series (cont.): current latest rollback point upgraded to k (watchdog relaunch of 8099 minimizes the new console, all green)
+
+This section registers `v-baseline-2026-11-30-k`, cut at commit `f71b1dacb113343546de084d9a3edb58fe10b4aa` (the fix body "watchdog relaunch of 8099 minimizes the new console window"), locking "the command-line window the watchdog pops when it restarts 8099 now starts minimized instead of stealing focus": gw_watchdog.py's launch() win32 branch sets STARTUPINFO.STARTF_USESHOWWINDOW + wShowWindow=SW_SHOWMINIMIZED(2), keeping CREATE_NEW_CONSOLE so the gateway stays independent of the watchdog.
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-11-30-k | `f71b1dacb113343546de084d9a3edb58fe10b4aa` | watchdog relaunch of 8099 minimizes the new console: launch() win32 sets STARTUPINFO STARTF_USESHOWWINDOW + SW_SHOWMINIMIZED(2); runtime-tested Popen args valid (child starts rc=0); W1-W5 + full quick ALL GREEN; .sh verified by reading to need no change (POSIX uses start_new_session, no window) |
+
+**Already on remote?**: local tag, per convention not pushed (`ls-remote` is empty refs/tags/v-baseline-2026-11-30-k).
+
+**Ordering note**: this tag's naming date is 2026-11-30, but its commit/DAG order is LATER than the "2026-12-01 series" (it is a descendant of 5abb1aa=11-30-j and f8a4535=12-01-b, i.e. this round's HEAD). By the "group sections by the tag's naming date" convention it is registered here (the 11-30 series), yet it is the **current latest rollback point** (see the overview top line above).
+
+### Rebuild command (to precisely restore current rollback point k)
+
+```bash
+git tag -a v-baseline-2026-11-30-k f71b1dacb113343546de084d9a3edb58fe10b4aa -F <msg-file>
 ```
 
 

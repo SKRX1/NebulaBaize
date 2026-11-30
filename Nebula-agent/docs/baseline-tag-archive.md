@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-11-30-k`（commit `f71b1dacb113343546de084d9a3edb58fe10b4aa`，固化「看门狗重启 8099 时新建控制台窗口默认最小化」：gw_watchdog.py launch() 的 win32 分支原用 CREATE_NEW_CONSOLE 拉起 run_standalone.bat 会弹出抢焦点的正常显示命令行窗口，现配 STARTUPINFO.dwFlags=STARTF_USESHOWWINDOW + wShowWindow=SW_SHOWMINIMIZED(2) 让新控制台以最小化态启动、保留 CREATE_NEW_CONSOLE 使其独立于看门狗不被带倒；POSIX 分支本就走 start_new_session 后台无窗口无需改；实测 Popen 参数合法（进程正常起+退出码 0），看门狗跨平台派发门禁 W1-W5 + 全套 quick 回归 ALL GREEN，numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -k 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 含本 tag）；它是 DAG 当前最新回滚点，章节按命名日期归 11-30 系列）
 > 当前最新回滚点 = `v-baseline-2026-11-30-j`（commit `5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9`，固化「共享显存池争用自动续跑改走压缩而非立即重发（方案A）」：maybeAutoResume 新增 context_contention 专用子道改走 compactConversation 而非默认立即 send()，压缩缩小本会话 prompt 挤过共享池后自动续跑，独立 contentionChain 熔断（暂复用空轮配额）反复卡池交回人工；全套 283 suites 回归 ALL GREEN。**当前最新回滚点**）
 > 当前最新回滚点 = `v-baseline-2026-12-01-b`（commit `f8a4535e9a5e2709da964b44b60f013980048f14`，垃圾回收出厂默认值升级：保留期 72→1 小时前（index.html `<option value="1" selected>` + app.js populateRecycleControls/recycleRetentionH 两处兜底 72→1）+ 类别默认勾选 4→7 全勾（run_logs/dir_logs/tool_log 加 checked）+ 类别标题文案"默认4项/4 by default"→"默认7项/7 by default"（i18n recycle.category 中英各一处）；node --check 绿、i18n 1461×2 绿、run_tests --full 含 post-green checkout -b 复验 WORKING ROLLBACK POINT、numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -b 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 已含本 tag）
 > 当前最新回滚点 = `v-baseline-2026-12-01-a`（commit `2166d085d0fd0985799b50680bff133c4b068cd3`，弹窗右上角关闭按钮由 i-chevron（被 app.css rotate(-90deg) 显示成误导性的 >）统一改为 sprite 现成 i-close（X）：index.html 11 处关闭钮 i-chevron→i-close、收起类按钮（sidebar-collapse/inspector-collapse 等）保留 chevron 靠旋转表意；连带 test_group_card_jsdom.mjs a11y 锁语义正当更新为 #i-close（仍 load-bearing）；全套 --full ALL GREEN（含 post-green checkout -i 复验），numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -a 按惯例本地保留不推、E/F 双盘 bundle 兜底（bundle 已含本 tag），后续 HEAD 2e8f54f 落账 RULES.md 别线条目
@@ -1575,6 +1576,25 @@ git tag -a v-baseline-2026-11-30-i 96ece6a85293930ffe4b2db69f067ae748102963 -F <
 
 ```bash
 git tag -a v-baseline-2026-11-30-j 5abb1aaf128da878a8ecbe33b50a6b75d2fcabd9 -F <msg-file>
+```
+
+
+## 2026-11-30 系列（续）：当前最新回滚点升级到 k（看门狗重启 8099 新控制台默认最小化，全套绿）
+
+本节登记 `v-baseline-2026-11-30-k`。它在 commit `f71b1dacb113343546de084d9a3edb58fe10b4aa`（fix 本体 `feat 看门狗重启 8099 时新控制台窗口默认最小化`）上打命名回滚点，固化「看门狗 win32 重启 8099 弹出的新命令行窗口默认最小化、不再抢焦点」：gw_watchdog.py 的 launch() win32 分支配 STARTUPINFO.STARTF_USESHOWWINDOW + wShowWindow=SW_SHOWMINIMIZED(2)，保留 CREATE_NEW_CONSOLE 使网关独立于看门狗不被带倒。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-11-30-k | `f71b1dacb113343546de084d9a3edb58fe10b4aa` | 看门狗重启 8099 新控制台最小化：launch() win32 配 STARTUPINFO STARTF_USESHOWWINDOW + SW_SHOWMINIMIZED(2)；运行时实测 Popen 参数合法（进程正常起 rc=0）；W1-W5 + quick 全套 ALL GREEN；.sh 经读实确认 POSIX 走 start_new_session 无窗口无需改 |
+
+**是否已在远端**：本地 tag、按惯例未推（`ls-remote` 为空 refs/tags/v-baseline-2026-11-30-k）。
+
+**注意时序**：本 tag 命名日期为 2026-11-30，但其 commit/DAG 时序晚于「2026-12-01 系列」（它是 5abb1aa=11-30-j、f8a4535=12-01-b 的后代，即本轮 HEAD），故按「章节按 tag 命名日期归组」登记于本节（11-30 系列），但**它是当前最新回滚点**（见上方速览首行）。
+
+### 重建命令（如需精确恢复当前回滚点 k）
+
+```bash
+git tag -a v-baseline-2026-11-30-k f71b1dacb113343546de084d9a3edb58fe10b4aa -F <msg-file>
 ```
 
 
