@@ -257,6 +257,30 @@ check("an existing display name is preserved; only the blank one gets filled",
       $("mf-name").value === "My Display Name", JSON.stringify($("mf-name").value));
 $("mf-cancel").click();
 
+console.log("\n=== T13: a local-self editor says an empty context window auto-probes the GPU (项3 UI lock) ===");
+// A local model with an empty base_url is THIS instance: its window auto-fits the GPU. The hint
+// must NEVER be the misleading remote 'whatever the endpoint allows'; it must be the engine report
+// (carries the token count) or the auto-probe wording (names n_ctx / GPU). Pure-DOM: the module-
+// scoped t/health are not reachable from test scope under runScripts:outside-only.
+$("mf-ctx-hint").textContent = "SENTINEL";
+api.openModelForm("self");                       // local + empty base_url -> the self branch
+const hintTxt = $("mf-ctx-hint").textContent || "";
+check("the hint was repainted (not left at the sentinel)", hintTxt !== "SENTINEL" && hintTxt.length > 0,
+      JSON.stringify(hintTxt.slice(0, 70)));
+check("a local-self editor never shows the remote 'endpoint allows' wording",
+      !/endpoint allows|by the endpoint|\u7531\u7aef\u70b9\u51b3\u5b9a/i.test(hintTxt),
+      JSON.stringify(hintTxt.slice(0, 70)));
+check("it is one of the two honest local hints (engine report OR GPU auto-probe) (load-bearing)",
+      /tokens|n_ctx|\u81ea\u52a8\u63a2\u6d4b|auto-probe|\u663e\u5361|GPU/i.test(hintTxt),
+      JSON.stringify(hintTxt.slice(0, 70)));
+// decoy: a CUSTOM endpoint keeps the remote wording (the auto-probe hint is local-only).
+$("mf-ctx-hint").textContent = "";
+api.openModelForm("hy4");
+const remoteHint = $("mf-ctx-hint").textContent || "";
+check("an external endpoint still shows the endpoint-decides wording (decoy)",
+      /endpoint allows|\u7531\u7aef\u70b9\u51b3\u5b9a|endpoint/i.test(remoteHint),
+      JSON.stringify(remoteHint.slice(0, 70)));
+
 console.log("");
 if (FAILURES.length) {
   console.log(`MODEL SWITCHER: ${FAILURES.length} FAILED`);

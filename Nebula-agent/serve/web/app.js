@@ -7912,8 +7912,9 @@ function syncModelFormKind() {
   // say what an empty context field means HERE: this instance knows its own window, a remote one does not
   const self = local && !$("mf-url").value.trim();
   const hint = $("mf-ctx-hint");
-  if (hint) hint.textContent = (self && health.max_context)
-    ? t("model.f.ctx.engine", {n: kfmt(health.max_context)}) : t("model.f.ctx.remote");
+  if (hint) hint.textContent = self
+    ? (health.max_context ? t("model.f.ctx.engine", {n: kfmt(health.max_context)}) : t("model.f.ctx.local.tip"))
+    : t("model.f.ctx.remote");
 }
 function openModelForm(id) {
   const m = id && modelsDoc ? modelsDoc.models.find((x) => x.id === id) : null;
