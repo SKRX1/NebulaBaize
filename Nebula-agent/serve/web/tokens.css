@@ -47,6 +47,13 @@
   --st-warn:#e39b0b;     --st-warn-tint:#fff6e0;    --st-warn-text:#8a5a00;   /* (derived) */
   --st-danger:#e0283f;   --st-danger-tint:#fdecee;  --st-danger-text:#b01a2e; /* (derived) */
 --st-yellow:#f5c518;   --st-yellow-tint:#fff8e1;   --st-yellow-text:#8a6d00;  /* pure yellow (distinct from orange warn) */
+  /* semantic status tokens — single source for app.css state colours (derived) */
+  /* next-step "avoid" red tier: deep red on light, bright red on dark; ink = text on solid chip */
+  --st-avoid:#d42a10;          --st-avoid-tint:rgba(212,42,16,.10);   --st-avoid-ink:#ffffff;
+  /* decision-card proposal warn badge (amber, distinct from orange --st-warn) */
+  --st-proposal-warn:#e0a23b;
+  /* turn-time waterfall segments (medium-saturation, readable on both surfaces) */
+  --st-wf-queue:#8a94a6; --st-wf-think:#6f8cff; --st-wf-gen:#2fae6a; --st-wf-tool:#d99a16; --st-wf-tail:#b0b8c4;
 
   /* inspector accent — low-saturation section colours */
   --st-gen:#4a7fb5;     --st-gen-tint:#e3eef8;     --st-gen-text:#3668a0;
@@ -84,6 +91,10 @@
   --st-warn:#f5b53d;     --st-warn-tint:rgba(245,181,61,.12);  --st-warn-text:#f8c96a;
   --st-danger:#ff5a6e;   --st-danger-tint:rgba(255,90,110,.12);--st-danger-text:#ff8a98;
 --st-yellow:#facc15;   --st-yellow-tint:rgba(250,204,21,.12);  --st-yellow-text:#fde047;
+  /* semantic status tokens — dark theme overrides */
+  --st-avoid:#ff4326;          --st-avoid-tint:rgba(255,67,38,.12);   --st-avoid-ink:#ffffff;
+  --st-proposal-warn:#e0a23b;
+  --st-wf-queue:#8a94a6; --st-wf-think:#6f8cff; --st-wf-gen:#2fae6a; --st-wf-tool:#d99a16; --st-wf-tail:#b0b8c4;
 
   /* inspector accent — low-saturation section colours */
   --st-gen:#6d9eeb;     --st-gen-tint:rgba(109,158,235,.12);  --st-gen-text:#89b4f0;
