@@ -236,9 +236,15 @@ def merge(existing: dict, incoming: dict) -> dict:
         old = find(existing, incoming.get("id"))
         if old and old.get("api_key"):
             out["api_key"] = old["api_key"]
-    # api_key_file is a sensitive indirect reference the browser never echoes back; an edit
-    # that omits it must KEEP the stored one (mirrors the api_key-preserve rule above).
-    if "api_key_file" not in incoming:
+    # api_key_file is a sensitive indirect reference the browser never echoes back; treat it
+    # exactly like api_key above: absent -> KEEP the stored path, non-empty -> set it, "" ->
+    # clear it. (A web save omits it, so the gitignored reference survives; an explicit new
+    # path overrides, an explicit empty clears.)
+    if "api_key_file" in incoming:
+        kf = str(incoming.get("api_key_file") or "").strip()
+        if kf:
+            out["api_key_file"] = kf
+    else:
         old = find(existing, incoming.get("id"))
         if old and old.get("api_key_file"):
             out["api_key_file"] = old["api_key_file"]

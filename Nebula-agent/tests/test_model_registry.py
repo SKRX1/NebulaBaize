@@ -103,6 +103,43 @@ e2 = mr.normalize_entry({"kind": "custom", "base_url": "https://x.example/v1", "
 check("an unknown default falls back to auto  " + json.dumps(e2.get("think_default")),
       e2.get("think_default") == "auto")
 
+print("\n=== T9: a browser UI save must NOT drop api_key_file (the merge() regression lock) ===")
+# models.json (tracked) stores only an api_key_file PATH; the secret lives in a gitignored file.
+secrets = os.path.join(tmp, ".Nebula-secrets"); os.makedirs(secrets, exist_ok=True)
+with open(os.path.join(secrets, "ext.key"), "w", encoding="utf-8") as f:
+    f.write("sk-filesecret")
+relkey = ".Nebula-secrets/ext.key"   # relative to the config dir
+mr.save({"selected": "e", "models": [
+    {"id": "e", "name": "E", "kind": "custom", "base_url": "https://ext.example/v1",
+     "model": "e-model", "api_key_file": relkey, "context_window": 1024000}]})
+loaded9 = mr.load()
+check("load() hydrates api_key from api_key_file",
+      mr.find(loaded9, "e").get("api_key") == "sk-filesecret")
+# the browser only ever sees public(): no api_key, and crucially no api_key_file path back.
+e_view = [m for m in mr.public(loaded9)["models"] if m["id"] == "e"][0]
+check("public hides the secret key but keeps the non-secret path (api_key_set true)",
+      "api_key" not in e_view and e_view.get("api_key_file") == relkey and e_view["api_key_set"] is True)
+# a pure rename edit -- exactly what submitModelForm posts, WITHOUT echoing api_key/api_key_file.
+edit9 = {"id": "e", "name": "E-renamed", "kind": "custom", "base_url": "https://ext.example/v1",
+         "model": "e-model", "context_window": 1024000}
+merged9 = mr.merge(loaded9, edit9)
+check("merge keeps the stored api_key_file across a UI edit", merged9.get("api_key_file") == relkey)
+check("merge also keeps the resolved api_key (hydrate path intact)",
+      merged9.get("api_key") == "sk-filesecret")
+mr.save({"selected": "e", "models": [merged9]})
+after9 = mr.load()
+check("api_key_file survives the whole save round trip",
+      mr.find(after9, "e").get("api_key_file") == relkey)
+check("the secret still hydrates after the edit",
+      mr.find(after9, "e").get("api_key") == "sk-filesecret")
+# an edit that DOES send a new api_key_file replaces the old one (symmetry with api_key)
+rekey = mr.merge(loaded9, dict(edit9, api_key_file=".Nebula-secrets/other.key"))
+check("an explicit new api_key_file overrides the stored one",
+      rekey.get("api_key_file") == ".Nebula-secrets/other.key")
+cleared9 = mr.merge(loaded9, dict(edit9, api_key_file=""))
+check("an explicit empty api_key_file clears it (symmetric with api_key)",
+      "api_key_file" not in cleared9)
+
 print("")
 print("MODEL REGISTRY: " + (f"{len(FAIL)} FAILED" if FAIL else "ALL PASSED"))
 sys.exit(1 if FAIL else 0)
