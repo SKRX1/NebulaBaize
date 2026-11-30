@@ -12,11 +12,12 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-11-30-h` (commit `cfb7fa431ced224688ff22d3563434c7b9b198d5`, the FULL rollback point: rules-only register 63b773d + tools dead-scaffold clean-up eb225b5 + ledger register of the -f/-g sections cfb7fa4; ledger gate S8 green, quick full regression RETURN_CODE 0; this round push main synced remote to cfb7fa4, baseline tag -h kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-11-30-g` (commit `63b773d698e527c7d37a83c22c82fb685cb45b8c`, schedule-list dual-check register rule (a single rules-only memory line, 63b773d); quick full regression ALL GREEN (RETURN_CODE 0); this round push main synced remote to the clean-up commit, baseline tag -g kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-11-30-e`> (commit `5fca9b021dc567386313b63737edac83944507d3`, 11 friendlier out-of-the-box factory defaults 24b6d5d + sync 2 control hints' stale default numbers 3a0263d + CHANGELOG [Unreleased] register 5fca9b0; i18n bilingual 1461x2 green, numstat==--ignore-cr-at-eol zero EOL pollution, the 8099-served i18n.js bytes == on-disk bytes proving a hard refresh picks up the new text)
 > (commit `4a5a5315598850836d42549c5c94e899b605c8ef`, two chore registers after schedShowLabel -c: RULES.md off-line sunk-memory register ca8c8af + mcp_servers.json log-size-rotation daily-task register 4a5a531; full --full REGRESSION ALL GREEN, post-green re-verified this tag as a WORKING ROLLBACK POINT)
 > (commit `894ddfec15fdcb8dd5477f8dd7012e0ebd671883`, bump the 8080 engine parked-conversation cache slots 12 -> 20 (on the owner's go-ahead): the out-of-repo live config E:\Program Files\Strata-0.2.13\strata-iq3_s.json args entry --conversation-cache-slots 12 -> 20 (only that one slot value touched; mib still 24576, max-context 131072 untouched, LF line endings preserved; backed up as .bak-cache-20261129181135), and the in-repo authoritative snapshot docs/engine-cache-baseline.json updated in lockstep (slots=20 / previous_slots=12 / restore_flags now 20); restarted via _restart_8080.ps1 self-respawn, netstat confirms the listener swapped 15660 -> 10676 and /metrics live-measures slots=20 mib=24576; the full run_tests --full is ALL GREEN (incl post-green, 120.5s); this round pushed origin main fast-forward to 894ddfe; baseline tag -h is kept local per recent convention (not pushed), backed by the E/F dual-disk bundles. Also includes a separate-line RULES.md three-entry chore commit b4d63ad.)
-> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h/i/j/k … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-30-g) section wins.
+> The "current rollback point / current latest rollback point" wording in each section heading below is a point-in-time snapshot from when that tag was cut (11-21-i, 11-22-d, 11-23-c, 11-24-f, 11-25-n/o/p/q/r/s/t/u, 11-26-a/b/c/d/e/f/g, 11-28-a…g, 11-29-a/b/c/d/e/f/g/h/i/j/k … each was the newest baseline at its time); wherever it disagrees with this overview, this (newest = 11-30-h) section wins.
 
 ## 2026-11-21 series cleanup (keep -h = the v0.1.0 current rollback point)
 
@@ -1319,4 +1320,19 @@ This round cut the named rollback point `v-baseline-2026-11-30-g` at commit `63b
 
 ```bash
 git tag -a v-baseline-2026-11-30-g 63b773d698e527c7d37a83c22c82fb685cb45b8c -F <msg-file>
+```
+## 2026-11-30 series: current latest rollback point upgraded to h (the FULL rollback point: rules register + tools dead-scaffold clean-up + ledger register of -f/-g)
+
+This round cut the named rollback point `v-baseline-2026-11-30-h` at commit `cfb7fa431ced224688ff22d3563434c7b9b198d5` (HEAD) as the **current latest rollback point**, locking a **complete rollback point**: `63b773d` registers the schedule-list dual-check rule (a single rules-only memory line) + `eb225b5` cleans 7 zero-reference historical dead scaffolds under tools/ (sent to the Windows Recycle Bin restorably, 350 deletions) + `cfb7fa4` registers the Chinese/English ledger `-f`/`-g` current-rollback-point sections and upgrades both overviews `-e -> -g` (docs-only, keeping the 11-30 registration-day letter continuity). `-h` carries two extra deliverables (clean-up + ledger register) over the earlier `v-baseline-2026-11-30-g` (63b773d) which pointed at a rules-only commit, making it the more complete rollback point. No front-end/back-end code change; ledger gate S8 green, quick full regression ALL GREEN (RETURN_CODE 0).
+
+| current rollback-point tag | commit pointed to | that-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-11-30-h | `cfb7fa431ced224688ff22d3563434c7b9b198d5` | the FULL rollback point: rules register 63b773d + tools dead-scaffold clean-up eb225b5 + ledger register of -f/-g cfb7fa4; ledger S8 green, quick RETURN_CODE 0 |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote is empty refs/tags/v-baseline-2026-11-30-h); origin/main is synced to cfb7fa4 (ahead of this register commit, carrying all the above deliverables).
+
+### Rebuild command (to restore the current rollback point h exactly)
+
+```bash
+git tag -a v-baseline-2026-11-30-h cfb7fa431ced224688ff22d3563434c7b9b198d5 -F <msg-file>
 ```
