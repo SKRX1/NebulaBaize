@@ -79,6 +79,10 @@ const appSrc = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
     check("Z12 未知 token 回退 raw（绝不破坏）", f("weird stuff") === "weird stuff", "got=" + f("weird stuff"));
     check("Z13 at 2026-12-31T23:59 → 一次性 2026-12-31T23:59", f("at 2026-12-31T23:59") === "一次性 2026-12-31T23:59", "got=" + f("at 2026-12-31T23:59"));
     check("Z14 today/tmr 04:30（后端真实复合 token）→ 今天/明天 04:30", f("today/tmr 04:30") === "今天/明天 04:30", "got=" + f("today/tmr 04:30"));
+    check("Z15 weekly 1:05:00（next 列真实 token）→ 每周一 05:00", f("weekly 1:05:00") === "每周一 05:00", "got=" + f("weekly 1:05:00"));
+    check("Z16 weekly 0:08:00（next 列真实 token, 0=周日）→ 每周日 08:00", f("weekly 0:08:00") === "每周日 08:00", "got=" + f("weekly 0:08:00"));
+    check("Z17 monthly 05 09:30（next 列真实 token）→ 每月 05 日 09:30", f("monthly 05 09:30") === "每月 05 日 09:30", "got=" + f("monthly 05 09:30"));
+    check("Z18 yearly 12-25 06:00（next 列真实 token）→ 每年 12-25 06:00", f("yearly 12-25 06:00") === "每年 12-25 06:00", "got=" + f("yearly 12-25 06:00"));
   }
 
   console.log("\n=== E. 英文模式差分：原样返回英文 token（zh 守卫 load-bearing）===");
@@ -90,6 +94,7 @@ const appSrc = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
     check("E2 en: today 04:30 原样返回", f("today 04:30") === "today 04:30", "got=" + f("today 04:30"));
     check("E3 en: weekly_at 1:05:00 原样返回", f("weekly_at 1:05:00") === "weekly_at 1:05:00", "got=" + f("weekly_at 1:05:00"));
     check("E4 en: today/tmr 04:30 原样返回（不变中文）", f("today/tmr 04:30") === "today/tmr 04:30", "got=" + f("today/tmr 04:30"));
+    check("E5 en: weekly 1:05:00 原样返回（不变中文）", f("weekly 1:05:00") === "weekly 1:05:00", "got=" + f("weekly 1:05:00"));
   }
 
   console.log("\n=== N. 健壮性：非字符串/空 ===");

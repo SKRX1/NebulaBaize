@@ -11689,6 +11689,11 @@ function schedShowLabel(raw) {
   if ((m = raw.match(/^today\/tmr (\d{1,2}:\d{2})$/))) return t("sched.show.today") + "/" + t("sched.show.tmr") + " " + m[1];  // backend can't tell today vs tomorrow; renders 今天/明天
   if ((m = raw.match(/^(today|tmr) (\d{1,2}:\d{2})$/))) return (m[1] === "today" ? t("sched.show.today") : t("sched.show.tmr")) + " " + m[2];
   if ((m = raw.match(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \(one-shot\)$/))) return t("sched.show.oneShot", { t: m[1] });
+  // next-column tokens for weekly/monthly/yearly carry a space-prefix (no _at): the backend
+  // _next_fire returns "weekly D:HH:MM" / "monthly DD HH:MM" / "yearly MM-DD HH:MM".
+  if ((m = raw.match(/^weekly (\d):(?:(\d{1,2}:\d{2})(?::\d{2})?)$/))) return t("sched.show.weekly", { wd: t("sched.show.wd").split(",")[+m[1]] || m[1], t: m[2] || (m[1] + ":00") });
+  if ((m = raw.match(/^monthly (\d{1,2}) (\d{1,2}:\d{2})$/))) return t("sched.show.monthly", { d: m[1], t: m[2] });
+  if ((m = raw.match(/^yearly (\d{1,2}-\d{1,2}) (\d{1,2}:\d{2})$/))) return t("sched.show.yearly", { md: m[1], t: m[2] });
   return raw;
 }
 
