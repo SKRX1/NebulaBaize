@@ -140,4 +140,6 @@ it high-signal:
 | `data/semantic.db` | Semantic store (default keyword retrieval, embeddings off) |
 | `.Nebula-memory/` | Library files (Rules / Knowledge / Experience) + auto-distillation records |
 
+> **Cross-platform note:** every path above is relative to `Nebula-agent/` and reads the same on Windows / Linux / macOS. On Linux/macOS the separator is always `/` (never a Windows `\`), so the absolute memory paths are `<install-dir>/Nebula-agent/data/...` and `<install-dir>/Nebula-agent/.Nebula-memory/...`; write any path fields inside entries with the separator native to the platform you are on.
+
 All of it is local and plain enough to inspect with any text editor — which is exactly the point.

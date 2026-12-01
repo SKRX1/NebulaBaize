@@ -128,8 +128,9 @@ the gateway to forward; the frontend only ever sees `api_key_set: true` and neve
 2. Install and run a **Strata** engine (the runtime prerequisite), serving an OpenAI-compatible
    endpoint, e.g. `http://127.0.0.1:8080/v1`.
    If you have not installed Strata yet, head to the [official Strata repository](https://github.com/Niko1221/Strata) to download and install the engine, and have the matching model (a GGUF pack) ready, then come back to wire it up.
-3. Point this app layer at it via `--url` / model / port (edit `run_standalone.bat`, or pass
-   `UPSTREAM_URL=... MODEL=... PORT=... bash Nebula-agent/run_standalone.sh`).
+3. Point this app layer at it via `--url` / model / port: **on Windows** edit `run_standalone.bat`;
+   **on Linux/macOS do not edit the `.bat`** — pass environment variables instead (no file edit):
+   `UPSTREAM_URL=... MODEL=... PORT=... bash Nebula-agent/run_standalone.sh`.
 4. Start it: `星云白泽.bat` (Windows) double-clicks a watchdog that brings up the gateway on demand;
    or run `run_standalone.bat` / `run_standalone.sh` directly under `Nebula-agent/`. Open the local
    frontend (default http://127.0.0.1:8099).

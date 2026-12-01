@@ -124,4 +124,6 @@
 | `data/semantic.db` | 语义存储（默认关键词检索，嵌入关闭） |
 | `.Nebula-memory/` | 各库文件（规则/知识/经验）+ 自动沉淀记录 |
 
+> **跨平台提示：** 上表都是相对 `Nebula-agent/` 的路径，写法在 Windows / Linux / macOS 上通用。在 Linux/macOS 上路径分隔符一律用 `/`（不会出现 Windows 的 `\`），记忆库的绝对路径就是 `<安装目录>/Nebula-agent/data/...` 与 `<安装目录>/Nebula-agent/.Nebula-memory/...`；条目里若含路径字段，也按所在平台的原生分隔符写。
+
 这一切都在本地，且足够朴素，用任意文本编辑器都能检视——这正是它的意义所在。

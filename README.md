@@ -117,8 +117,9 @@
    重写配置，并校验全部 servers + gateway 可导入。
 2. 先安装并运行一个 **Strata** 引擎（运行前置），提供 OpenAI 兼容端点，如 `http://127.0.0.1:8080/v1`。
    还没安装 Strata 的用户，推荐先去 [Strata 官方仓库](https://github.com/Niko1221/Strata) 下载安装 Strata 引擎，并准备好对应的模型（GGUF pack），再回来把它接上。
-3. 通过 `--url` / 模型 / 端口把本应用层指向它（编辑 `run_standalone.bat`，或用
-   `UPSTREAM_URL=... MODEL=... PORT=... bash Nebula-agent/run_standalone.sh`）。
+3. 通过 `--url` / 模型 / 端口把本应用层指向它：**Windows** 编辑 `run_standalone.bat`；
+   **Linux/macOS 不改 `.bat`**，改用环境变量传参（无需改文件）——
+   `UPSTREAM_URL=... MODEL=... PORT=... bash Nebula-agent/run_standalone.sh`。
 4. 启动：Windows 双击 `星云白泽.bat` 会启动一个按需拉起网关的看门狗；或直接在 `Nebula-agent/` 下运行
    `run_standalone.bat` / `run_standalone.sh`。在浏览器打开本地前端（默认 http://127.0.0.1:8099）。
 
