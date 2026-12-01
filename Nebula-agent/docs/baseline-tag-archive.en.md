@@ -12,7 +12,8 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-12-08-e` (commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`, locking this round's "self-distill three-store soft-compaction threshold widened (SOFT_BUDGET: rules 60->100 / knowledge 150->350 / experience 240->350) plus de-literalising the regression fixtures that depended on the old threshold (lock behaviour, not numbers)"; see the standalone section below; full --full suite ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -e stays local per convention, E/F dual-disk bundles as backstop)
+> Current latest rollback point = `v-baseline-2026-12-08-f` (commit `55bf883f26d36cccfb960fb16cdd84f29db78a08` = `55bf883`, locking this round's "memTierWindow as a drawer-tunable setting (default 12, range 6-24)"; `-f` names the feature HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08` (pushed, matching origin/main); full --full suite ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -f stays local per convention, E/F dual-disk bundles as backstop)
+> Current latest rollback point (previous) = `v-baseline-2026-12-08-e` (commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`, locking this round's "self-distill three-store soft-compaction threshold widened (SOFT_BUDGET: rules 60->100 / knowledge 150->350 / experience 240->350) plus de-literalising the regression fixtures that depended on the old threshold (lock behaviour, not numbers)"; see the standalone section below; full --full suite ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -e stays local per convention, E/F dual-disk bundles as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-d` (commit `41a07a338e26f035014b446e936bb2b10380f355` = `41a07a3`, locking "Continue button relaxed to the last non-streaming assistant turn (Plan A) + gate": this tag was struck by a prior session (deref=`41a07a3`, message matching the Plan-A result) but was missed in this ledger at the time; this round back-fills it under the "on resume, first diff-and-register un-logged entries" rule (overview line + standalone section, zh/en symmetric); baseline tag -d stays local per convention, E/F dual-disk bundles as backstop)
 > Current latest rollback point = `v-baseline-2026-12-08-c` (commit `b588ea1ba2980250dade454f6950ae3938596465` = `b588ea1`, locking this round's 'mem: inject knowledge/experience by hit hot/cold tiering (Cremator plan-C step 2)'): the baseline tag `-c` for this round's authoritative commit `b588ea1` was already created in the previous (interrupted) round and identified via deref+message, so this round did NOT re-tag -- it only back-registered the ledger. baseline tag -c kept local-only per convention, E/F dual-disk bundle as backstop.)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-b` (commit `4ae085b0751a18fe98882dd2c857ad9394e5c361` = `4ae085b`, locking this round's 'ledger (回春账) cards hidden by default + one-click clear + reject-branch gate' (owner's decision): the per-record cards default to hidden (`settings.ledgerShowCards` default OFF, switch `s-ledgershow`), the cumulative-savings banner stays visible even when OFF / empty ledger (empty = 0 B ~ 0 tokens, badge stays in sync), and a one-click clear button goes through `askConfirm` (only 'OK' fires DELETE; 'Cancel' deletes nothing, preventing accidental wipe). Verified: `tests/test_ledger_mgr_jsdom.mjs` behavioural `LEDGER-MGR: ALL PASSED` (OFF hides cards / banner still shown / one clear click fires exactly one DELETE / cancel fires zero DELETEs with cards intact / s-ledgershow default OFF all confirmed); baseline tag -b kept local-only per convention, E/F dual-disk bundle backstop.)
@@ -1833,5 +1834,25 @@ This round first named rollback point `v-baseline-2026-12-08-e` on this round's 
 ```bash
 git tag -a v-baseline-2026-12-08-d 41a07a338e26f035014b446e936bb2b10380f355 -F <msg-file>
 git tag -a v-baseline-2026-12-08-e 9d17c61edeb605130fbf8f835e91ecdaedf2736b -F <msg-file>
+```
+
+## 2026-12-08 series (cont.): current latest rollback point upgraded to f (memTierWindow as a drawer-tunable setting, default 12, range 6-24)
+
+This round names rollback point `v-baseline-2026-12-08-f` on this round's feature HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08` (`55bf883`, `feat(memory): memTierWindow made a drawer-tunable setting (default 12, range 6-24)`) (following the 12-02/12-08-a~e "name-the-feature-commit-as-a-rollback-point" convention): W=12 in app_utils.js _memShingleHit was extracted into a drawer field memTierWindow (single-source table MEM_FIELD_SPECS def=12, index.html fallback value/i18n three-way parity-locked); W threaded through _memMatchedRecs -> _memTier/_memTierStats (4-arg legacy calls byte-identical); new data-driven gate test_mem_shingle_window.mjs locks strict W monotonicity (load-bearing); test_mem_field_specs_parity widened to memTierWindow three-way. This registration commit (adding the section lines above + the f overview line) is itself the next generation after `-f`, un-named per convention, left as the next baseline candidate.
+
+| Current rollback-point tag | Pointing commit | That day's semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-08-f | `55bf883f26d36cccfb960fb16cdd84f29db78a08` | memTierWindow drawer-tunable setting (default 12, range 6-24): new data-driven gate locks strict W monotonicity (hot(6)>hot(12)>hot(24) load-bearing) + parity three-way; full --full ALL GREEN; baseline tag -f stays local, E/F dual-disk bundles as backstop |
+
+**Already on remote?**: local tag, not pushed per convention (ls-remote origin confirmed to lack it; baseline tags stay local, only main lives on the remote, E/F dual-disk bundles as backstop).
+
+### This-round verification (registration)
+
+`-f` is named on this round's feature HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08` (the already-pushed authoritative commit, matching origin/main). Evidence: `git rev-list -n1 v-baseline-2026-12-08-f` deref = `55bf883f26d36cccfb960fb16cdd84f29db78a08`; `git ls-remote origin refs/tags/v-baseline-2026-12-08-f` returns empty (local-only, not pushed); after back-filling the 12-08 registered range a..f is contiguous with every deref matching and the zh/en sets agreeing, so ledger S8 real-repo bootstrap returns rc=0; the full `tools/run_tests.py --full` main suite is green (the two timing-flaky concurrent-pool items — test_turn_budget/image_e2e_sentinel — were isolated single-run 3/3+2/2 green confirming not a round regression); numstat==--ignore-cr-at-eol zero line-ending pollution; E/F dual-disk bundles as backstop contain `-f`.
+
+### Rebuild command (to precisely restore named rollback point f)
+
+```bash
+git tag -a v-baseline-2026-12-08-f 55bf883f26d36cccfb960fb16cdd84f29db78a08 -F <msg-file>
 ```
 

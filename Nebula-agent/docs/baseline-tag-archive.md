@@ -9,7 +9,8 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-12-08-e`（commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`，固化本轮「自主沉淀三库软压缩阈值放宽 SOFT_BUDGET （rules 60→100 / knowledge 150→350 / experience 240→350）+ 把依赖旧阈值的回归夹具改锁行为/确定性化」：详见下方独立节；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -e 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-08-f`（commit `55bf883f26d36cccfb960fb16cdd84f29db78a08` = `55bf883`，固化本轮「memTierWindow 做成设置抽屉可调项（默认 12，范围 6–24）」：本 `-f` 命名功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（已 push、与 origin/main 一致）；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -f 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-08-e`（commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`，固化本轮「自主沉淀三库软压缩阈值放宽 SOFT_BUDGET （rules 60→100 / knowledge 150→350 / experience 240→350）+ 把依赖旧阈值的回归夹具改锁行为/确定性化」：详见下方独立节；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -e 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-d`（commit `41a07a338e26f035014b446e936bb2b10380f355` = `41a07a3`，固化「继续按钮放宽到末条非流式助手消息(方案A)+门禁」：该 tag 由上一会话打（deref=`41a07a3`、message 对应方案A成果）但当时漏登本账本，本轮据「续做先补齐未落账登记」一并补登（速览行 + 独立节，中英对称）；baseline tag -d 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-08-c`（commit `b588ea1ba2980250dade454f6950ae3938596465` = `b588ea1`，固化本轮「mem 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）」：本轮权威 commit `b588ea1` 的 baseline tag `-c` 已在上一轮（被打断轮）靠 deref+message 核对识别并打好，本轮据此未重复打 tag、仅补登账本。baseline tag -c 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-b`（commit `4ae085b0751a18fe98882dd2c857ad9394e5c361` = `4ae085b`，固化本轮「回春账(折叠账本)默认隐藏卡片 + 一键删除 + reject 分支门禁」：逐行卡片默认设为隐藏（`settings.ledgerShowCards` 默认 OFF，开关 `s-ledgershow`），累计节省 banner 在 OFF 态/空账本仍恒可见（空=0 B≈0 tokens，徽标同步不丢），新增一键删除按钮走 `askConfirm`（仅点『确定』才发 DELETE，点『取消』绝不删以防误清）；实测：`tests/test_ledger_mgr_jsdom.mjs` 行为级 `LEDGER-MGR: ALL PASSED`（OFF 隐藏卡片/banner 仍显/点清理恰好一次 DELETE/点取消零 DELETE 且卡片未丢/s-ledgershow 默认 OFF 全部坐实）；baseline tag -b 按惯例仅本地不推、E/F 双盘 bundle 兜底）
@@ -2033,5 +2034,25 @@ git tag -a v-baseline-2026-12-08-c b588ea1ba2980250dade454f6950ae3938596465 -F <
 ```bash
 git tag -a v-baseline-2026-12-08-d 41a07a338e26f035014b446e936bb2b10380f355 -F <msg-file>
 git tag -a v-baseline-2026-12-08-e 9d17c61edeb605130fbf8f835e91ecdaedf2736b -F <msg-file>
+```
+
+## 2026-12-08 系列（续）：当前最新回滚点升级到 f（memTierWindow 做成设置抽屉可调项，默认12，范围6-24）
+
+本轮功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（`55bf883`，`feat(memory): memTierWindow 做成设置抽屉可调项（默认12，范围6-24）`）命名回滚点 `v-baseline-2026-12-08-f`（仿 12-02/12-08-a~e 惯例）：将 app_utils.js _memShingleHit 硬编码 W=12 抽成 drawer 字段 memTierWindow（单一真源表 MEM_FIELD_SPECS def=12、index.html 兜底 value/i18n 三处同步、parity 门禁锁定）；W 沿 _memMatchedRecs→_memTier/_memTierStats 透传（4 参旧调用默认行为逐字节不变）；新增数据驱动门禁 test_mem_shingle_window.mjs 锁 W 严格单调 load-bearing、test_mem_field_specs_parity 扩纳 memTierWindow 三边对账。本登记 commit（追加本节行 + 上方速览 f 行）自身是 `-f` 的下一代、按惯例未命名，留作下一 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-08-f | `55bf883f26d36cccfb960fb16cdd84f29db78a08` | memTierWindow 做成设置抽屉可调项（默认 12，范围 6–24）：新增数据驱动门禁锁 W 严格单调（hot(6)>hot(12)>hot(24) load-bearing）+ parity 三边对账；全套 --full ALL GREEN；baseline tag -f 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote origin 实测无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮实测坐实
+
+`-f` 打在本轮功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-f` deref = `55bf883f26d36cccfb960fb16cdd84f29db78a08`；`git ls-remote origin refs/tags/v-baseline-2026-12-08-f` 返回空（仅本地未推）；补登后 12-08 已登记范围 a..f 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0；全套 `tools/run_tests.py --full` 主套件全绿（两个 timing-flaky 并发池项——test_turn_budget/image_e2e_sentinel——已隔离单跑 3/3+2/2 全绿坐实非本轮回归）；numstat==--ignore-cr-at-eol 零行尾污染；E/F 双盘 bundle 兜底含 `-f`。
+
+### 重建命令（如需精确恢复命名回滚点 f）
+
+```bash
+git tag -a v-baseline-2026-12-08-f 55bf883f26d36cccfb960fb16cdd84f29db78a08 -F <msg-file>
 ```
 
