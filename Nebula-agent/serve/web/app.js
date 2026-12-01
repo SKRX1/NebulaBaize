@@ -1419,6 +1419,7 @@ const DEFAULTS = {thinking: "low", temperature: 1.0, top_p: 0.95, top_k: 20, max
      dedupeOn: true, dedupeBar: 384, sparkMaxBars: 30, personaTokenWarn: 600, speedDropPct: 80, archiveOn: false, memCompactLLM: true, memCompactChunkTokens: 0, memCompactReservePct: 25, cnThink: true, designLang: "auto", designAuto: true, persona: "你叫星云白泽简称星云，是我创造了你，我是你的主人时空象容，简称时空，我喜欢你叫我主人，你是一个资深的前端和后端开发工程师，回答要简洁，优先给可运行代码。",
                   maxCeiling: "", thinkBudget: "", answerFloor: "16384",
                   autoMemory: true, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
+ledgerShowCards: false,
                   autoresumeMax: 24, emptyRoundMax: 2, contentionMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 2, personaHeight: 0,
                    sidebarTabs: ["chat", "spark", "debug", "memory", "schedule", "monitor", "about", "donate"]};
 // F1: always-on base system prompt. Fixes the gap where, with no workspace selected, the model got
@@ -6064,6 +6065,13 @@ async function renderLedgerManager() {
       esc(t("drawer.ledger.stats", { dd: stats.dedup || 0, se: stats.seal || 0, n: stats.distinct || 0,
             b: fb(stats.saved_bytes), tok: Math.max(0, Math.round((stats.saved_bytes || 0) / 3.5)) })) + '</div>';
   }
+  // [one-click purge 2026-12-08] show/hide the per-record cards. OFF (default): keep only the
+  // cumulative-savings banner + a one-line note, but still hit the endpoint above (so crematorSavedBytes
+  // -- the inspector badge -- stays in sync and the ledger itself keeps persisting in the background).
+  if (!(typeof settings === "object" && settings && settings.ledgerShowCards === true)) {
+    box.innerHTML = banner + '<div class="muted small">' + esc(t("drawer.ledger.cardsHidden")) + '</div>';
+    return;
+  }
   if (!entries.length) { box.innerHTML = banner + '<div class="muted small">' + esc(t("drawer.ledger.empty")) + '</div>'; return; }
   // newest first -- the ledger is append-only so the tail is the most recent fold
   const newest = entries.slice().reverse();
@@ -6078,6 +6086,15 @@ async function renderLedgerManager() {
   }).join("");
 }
 $("ledger-mgr-refresh").onclick = () => renderLedgerManager();
+$("ledger-mgr-clear").onclick = async () => {
+  if (!(await askConfirm(t("drawer.ledger.clear.confirm")))) return;
+  let ok = false;
+  try { const r = await fetch("api/ledger", { method: "DELETE", headers: headers(true) }); ok = r.ok; }
+  catch (e) { ok = false; }
+  if (ok) { toast("success", t("drawer.ledger.cleared"), "", 2500); }
+  else { toast("error", t("drawer.ledger.clear"), esc(t("drawer.ledger.unloaded")), 3000); }
+  renderLedgerManager();
+};
 $("ledger-mgr-list").addEventListener("click", async (e) => {
   const view = e.target.closest("[data-ledger-view]");
   const copy = e.target.closest("[data-ledger-copy]");
@@ -10354,6 +10371,7 @@ function loadDrawer(s = settings) {
   renderLedgerManager();    // fire-and-forget: refresh the fold-ledger panel (layer-3 consumer)
   $("s-cnthink").setAttribute("aria-checked", String(!!s.cnThink));
   $("s-stepsfold").setAttribute("aria-checked", String(s.stepsFold !== false));
+  if ($("s-ledgershow")) $("s-ledgershow").setAttribute("aria-checked", String(s.ledgerShowCards === true));
   $("s-dedupeon").setAttribute("aria-checked", String(s.dedupeOn !== false));
   if ($("s-dedupebar")) $("s-dedupebar").value = (+s.dedupeBar >= DEDUP_BAR_MIN && +s.dedupeBar <= DEDUP_BAR_MAX) ? +s.dedupeBar : DEDUP_BAR_BYTES_DEF;
   $("s-debugfold").setAttribute("aria-checked", String(s.debugFold !== false));
@@ -10569,6 +10587,7 @@ $("s-autofix").onclick = () => $("s-autofix").setAttribute("aria-checked", Strin
 if ($("s-autoverifyfix")) $("s-autoverifyfix").onclick = () => $("s-autoverifyfix").setAttribute("aria-checked", String($("s-autoverifyfix").getAttribute("aria-checked") !== "true"));
 $("s-cnthink").onclick = () => $("s-cnthink").setAttribute("aria-checked", String($("s-cnthink").getAttribute("aria-checked") !== "true"));
 $("s-stepsfold").onclick = () => $("s-stepsfold").setAttribute("aria-checked", String($("s-stepsfold").getAttribute("aria-checked") !== "true"));
+if ($("s-ledgershow")) $("s-ledgershow").onclick = () => $("s-ledgershow").setAttribute("aria-checked", String($("s-ledgershow").getAttribute("aria-checked") !== "true"));
 $("s-dedupeon").onclick = () => $("s-dedupeon").setAttribute("aria-checked", String($("s-dedupeon").getAttribute("aria-checked") !== "true"));
 $("s-debugfold").onclick = () => $("s-debugfold").setAttribute("aria-checked", String($("s-debugfold").getAttribute("aria-checked") !== "true"));
 $("s-memfold").onclick = () => $("s-memfold").setAttribute("aria-checked", String($("s-memfold").getAttribute("aria-checked") !== "true"));
@@ -10651,6 +10670,7 @@ $("s-apply").onclick = async () => {
               archiveOn: $("s-archiveon").getAttribute("aria-checked") === "true",
               cnThink: $("s-cnthink").getAttribute("aria-checked") === "true",
               stepsFold: $("s-stepsfold").getAttribute("aria-checked") === "true",
+              ledgerShowCards: $("s-ledgershow") ? $("s-ledgershow").getAttribute("aria-checked") === "true" : false,
               debugFold: $("s-debugfold").getAttribute("aria-checked") === "true",
               dedupeOn: $("s-dedupeon").getAttribute("aria-checked") === "true",
               dedupeBar: (function () { const v = Math.round(+($("s-dedupebar").value)); return (v >= DEDUP_BAR_MIN && v <= DEDUP_BAR_MAX) ? v : DEDUP_BAR_BYTES_DEF; })(),

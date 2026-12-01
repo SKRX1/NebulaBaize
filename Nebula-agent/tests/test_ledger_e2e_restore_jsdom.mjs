@@ -92,7 +92,7 @@ win.fetch = async (url) => {
 
 win.eval(fs.readFileSync(path.join(WEB, "i18n.js"), "utf8"));
 let code = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
-code += `;window.__api = { render: () => renderLedgerManager() };`;
+code += `;window.__api = { render: () => renderLedgerManager(), setShow: (v) => { settings.ledgerShowCards = v; } };`;
 win.eval(code);
 const api = win.__api;
 const click = async (el) => { el.dispatchEvent(new win.MouseEvent("click", { bubbles: true })); await new Promise((r) => setTimeout(r, 20)); };
@@ -100,6 +100,7 @@ const click = async (el) => { el.dispatchEvent(new win.MouseEvent("click", { bub
 check("renderLedgerManager is a real function", typeof api.render === "function");
 
 console.log("\n=== E1 panel lists rows from the REAL on-disk ledger ===");
+api.setShow(true);   // [show/hide switch 2026-12-08] cards are OFF by default; this E2E exercises the SHOW path
 await api.render();
 {
   const rows = doc.querySelectorAll("#ledger-mgr-list .mem-kb-item");

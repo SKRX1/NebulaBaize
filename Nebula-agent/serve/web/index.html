@@ -1107,8 +1107,12 @@
       <svg class="st-icon"><use href="web/sprite.svg#i-close"/></svg></button></div>
   <div class="st-drawer__body">
     <div class="toggle-row" id="s-ledgermgr-row"><span data-i18n="drawer.ledger.mgr">折叠账本</span>
-      <button class="st-btn st-btn--ghost st-btn--sm" id="ledger-mgr-refresh" data-i18n-attr="aria-label:drawer.ledger.refresh" data-i18n="drawer.ledger.refresh">刷新</button></div>
+      <span style="display:inline-flex;gap:6px">
+      <button class="st-btn st-btn--ghost st-btn--sm" id="ledger-mgr-refresh" data-i18n-attr="aria-label:drawer.ledger.refresh" data-i18n="drawer.ledger.refresh">刷新</button>
+      <button class="st-btn st-btn--ghost st-btn--sm" id="ledger-mgr-clear" data-i18n-attr="aria-label:drawer.ledger.clear" data-i18n="drawer.ledger.clear">一键清理</button></span></div>
     <div class="muted small" id="ledger-mgr-hint" data-i18n="drawer.ledger.mgr.hint"></div>
+    <div class="toggle-row"><span><span data-i18n="drawer.ledger.show">显示折叠记录卡片</span><br><span class="muted small" data-i18n="drawer.ledger.show.hint">开启：逐条列出被折叠的记录。关闭（默认）：只保留累计净省统计与一键清理，账本仍照常落盘、可还原。</span></span>
+      <button class="st-toggle" id="s-ledgershow" role="switch" aria-checked="false" aria-label="List fold records"></button></div>
     <div id="ledger-mgr-list" class="mem-kb-list"></div>
     <div class="st-field">
       <label class="st-label" for="s-thinking"><span data-i18n="drawer.thinking">Thinking</span> <output id="o-thinking"></output></label>

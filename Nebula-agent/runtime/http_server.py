@@ -3069,6 +3069,26 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 return
             self._json(200, {"ok": True, "id": rec["id"]})
             return
+        if method == "DELETE":
+            # [one-click purge 2026-12-08] the fold-ledger panel's "clear" button: send the whole
+            # ledger (and its one rotation backup) to the recycle bin rather than a physical delete,
+            # so the append-only audit trail -- and every fold it indexes -- stays recoverable.
+            cleared, notes = [], []
+            for cand in (LEDGER, LEDGER + ".1"):
+                if not os.path.exists(cand):
+                    continue
+                try:
+                    r = _recycle_send_to_bin(os.path.dirname(cand) or ".", os.path.basename(cand))
+                except Exception as e:
+                    print("  [ledger-warn] recycle clear failed for", cand, repr(e), file=sys.stderr)
+                    notes.append("%s: failed" % os.path.basename(cand))
+                    continue
+                if r in ("OK", "NOITEM"):
+                    cleared.append(os.path.basename(cand))
+                else:
+                    notes.append("%s: %s" % (os.path.basename(cand), r))
+            self._json(200, {"ok": True, "cleared": cleared, "notes": notes})
+            return
         if method != "GET":
             self._json(405, {"error": {"type": "method_not_allowed",
                                      "message": f"{method} not allowed"}})

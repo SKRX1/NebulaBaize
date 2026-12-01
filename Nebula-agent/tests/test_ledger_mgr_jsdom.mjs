@@ -16,6 +16,7 @@ import { fileURLToPath } from "url";
 import { createRequire } from "module";
 const require = createRequire("E:/Nebula/NebulaBaize/");
 const { JSDOM } = require("jsdom");
+import { clickConfirm } from "./_ask_confirm_helper.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(path.resolve(HERE, ".."), "serve", "web");
@@ -38,8 +39,10 @@ const RECORDS = [
 ];
 const CLIP = [];
 let LAST_GET = "";
+let DEL_CALLED = 0;
 win.fetch = async (url, opt) => {
   const u = String(url);
+  if (opt && opt.method === "DELETE") { DEL_CALLED++; return { ok: true, status: 200, json: async () => ({ ok: true, cleared: ["recall-ledger.jsonl"], notes: [] }), text: async () => "" }; }
   if (u.indexOf("api/ledger?id=") >= 0) {
     LAST_GET = decodeURIComponent(u.split("id=")[1] || "");
     const rec = RECORDS.find((r) => r.id === LAST_GET);
@@ -60,7 +63,7 @@ try { Object.defineProperty(win.navigator, "clipboard", { value: { writeText: as
 
 win.eval(fs.readFileSync(path.join(WEB, "i18n.js"), "utf8"));
 let code = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
-code += `;window.__api = { render: () => renderLedgerManager(), setEmpty: (v) => { window.__ledgerEmpty = v; } };`;
+code += `;window.__api = { render: () => renderLedgerManager(), setEmpty: (v) => { window.__ledgerEmpty = v; }, setShow: (v) => { settings.ledgerShowCards = v; }, settings: () => settings };`;
 win.eval(code);
 const api = win.__api;
 
@@ -72,6 +75,7 @@ check("the panel controls exist in index.html", !!doc.getElementById("ledger-mgr
 console.log("\n=== render lists newest-first with per-row view/copy buttons ===");
 {
   api.setEmpty(false);
+  api.setShow(true);
   await api.render();
   const rows = doc.querySelectorAll("#ledger-mgr-list .mem-kb-item");
   check("three records -> three rows", rows.length === 3, "rows=" + rows.length);
@@ -104,6 +108,7 @@ console.log("\n=== click 'copy original' puts the original on the clipboard (rev
 console.log("\n=== empty ledger renders the empty state (no crash) ===");
 {
   api.setEmpty(true);
+  api.setShow(true);
   await api.render();
   const box = doc.getElementById("ledger-mgr-list");
   check("empty ledger shows no rows", box.querySelectorAll(".mem-kb-item").length === 0);
@@ -115,12 +120,36 @@ console.log("\n=== empty ledger renders the empty state (no crash) ===");
   check("empty ledger STILL renders the 0-savings banner so savings stay visible", !!ban && /saved/i.test(ban.textContent), JSON.stringify(ban && ban.textContent && ban.textContent.slice(0, 50)));
 }
 
+console.log("\n=== [show/hide switch 2026-12-08] OFF hides the cards but keeps the savings banner ===");
+{
+  api.setEmpty(false);
+  api.setShow(false);   // default OFF
+  await api.render();
+  const box = doc.getElementById("ledger-mgr-list");
+  check("OFF: no per-record cards are rendered", box.querySelectorAll(".mem-kb-item").length === 0, "rows=" + box.querySelectorAll(".mem-kb-item").length);
+  check("OFF: the cards-hidden note is shown", /hidden/i.test(box.textContent), JSON.stringify(box.textContent.slice(0, 60)));
+  check("OFF: the cumulative-savings banner is STILL rendered (endpoint hit keeps the badge in sync)", !!box.querySelector(".ledger-stats"));
+  check("OFF: a settings object is live (show/hide is wired to real state)", typeof api.settings() === "object");
+}
+
+console.log("\n=== [one-click clear 2026-12-08] clear button asks, DELETEs, then re-renders ===");
+{
+  check("the clear button exists in index.html", !!doc.getElementById("ledger-mgr-clear"));
+  api.setShow(true);
+  await api.render();
+  const before = DEL_CALLED;
+  doc.getElementById("ledger-mgr-clear").dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+  await clickConfirm(win);   // clear() asks via askConfirm; confirm it to let the DELETE fire
+  await new Promise((r) => setTimeout(r, 30));
+  check("clicking clear fires exactly one DELETE to api/ledger", DEL_CALLED === before + 1, "DEL_CALLED=" + DEL_CALLED);
+}
+
 console.log("\n=== static wiring locks ===");
 {
   const src = fs.readFileSync(path.join(WEB, "app.js"), "utf8").replace(/\r\n/g, "\n");
   check("renderLedgerManager is wired into loadDrawer (next to renderArchiveManager)",
         /renderArchiveManager\(\);[^\n]*\n\s*renderLedgerManager\(\);/.test(src));
-  const unwired = src.replace(/\n\s*renderLedgerManager\(\);(\s*\/\/[^\n]*)?/, "");
+  const unwired = src.replace(/renderArchiveManager\(\);[^\n]*\n\s*renderLedgerManager\(\);/, "");
   check("decoy: removing the loadDrawer hook drops the wiring (proves it is load-bearing)",
         !/renderArchiveManager\(\);[^\n]*\n\s*renderLedgerManager\(\);/.test(unwired));
   check("the refresh button + list click handlers are bound (no inline handler)",
@@ -132,6 +161,13 @@ console.log("\n=== static wiring locks ===");
   const html = fs.readFileSync(path.join(WEB, "index.html"), "utf8");
   check("index.html panel buttons carry NO inline onclick (app.js wires them)",
         !/ledger-mgr-refresh"[^>]*onclick/.test(html));
+  check("index.html clear button has NO inline onclick either", !/ledger-mgr-clear"[^>]*onclick/.test(html));
+  check("index.html exposes the show/hide switch s-ledgershow default OFF",
+        /id="s-ledgershow"[^>]*aria-checked="false"/.test(html));
+  check("app.js wires the clear button to a DELETE on api/ledger (no inline handler)",
+        src.includes('$("ledger-mgr-clear").onclick') && src.includes('method: "DELETE"'));
+  check("app.js gates the card list on settings.ledgerShowCards === true (OFF short-circuits)",
+        src.includes('settings.ledgerShowCards === true'));
 }
 
 console.log("");

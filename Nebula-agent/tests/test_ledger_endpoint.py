@@ -90,7 +90,38 @@ code, p = call("POST", {"entry": {"body": "no id"}})
 ok(code == 400, "POST without id -> 400")
 code, p = call("POST", ["not", "a", "dict"])
 ok(code == 400, "POST non-dict body -> 400")
-code, p = call("DELETE")
-ok(code == 405, "bad method -> 405")
+code, p = call("PUT")
+ok(code == 405, "bad method (PUT) -> 405")
 
+# L8 [one-click purge 2026-12-08] DELETE clears the ledger by sending it to the recycle bin --
+#   never a physical delete. We monkeypatch the platform mover to a recorder (offline, no COM),
+#   then prove: it is invoked on the ledger AND its rotation backup, returns ok:true, reports both
+#   names in "cleared", and the on-disk files are NOT removed by the code path (the mover did the
+#   moving, not os.remove). A decoy that neuters the mover would yield an empty cleared list.
+_orig_mover = hs._recycle_send_to_bin
+_seen = []
+def _rec_mover(folder, name):
+    _seen.append(name)
+    return "OK"
+hs._recycle_send_to_bin = _rec_mover
+# stage a rotation backup next to the ledger so the loop visits both files
+_bak = _tmp + ".1"
+io.open(_bak, "w", encoding="utf-8").write(json.dumps({"id": "old-rot", "body": "x"}) + "\n")
+code, p = call("DELETE")
+hs._recycle_send_to_bin = _orig_mover
+ok(code == 200 and p.get("ok") is True, "DELETE -> 200 ok:true")
+_base = os.path.basename(_tmp)
+_bakbase = os.path.basename(_bak)
+ok(_base in p.get("cleared", []) and _bakbase in p.get("cleared", []),
+   "cleared lists both the ledger and its .1 rotation backup")
+ok(_seen and _base in _seen, "the recycle bin mover was actually invoked on the ledger (not os.remove)")
+ok(os.path.exists(_tmp) and os.path.exists(_bak),
+   "the code path never physically deletes (mover owns the move -> files persist when mover is mocked)")
+_neuter_cleared = []  # decoy: if the mover is never called the cleared list stays empty
+_orig2 = hs._recycle_send_to_bin
+hs._recycle_send_to_bin = lambda folder, name: "WEIRD"   # an unrecognised verdict -> not counted
+code, p = call("DELETE")
+hs._recycle_send_to_bin = _orig2
+ok(p.get("ok") is True and p.get("cleared") == [] and len(p.get("notes", [])) >= 1,
+   "decoy: a non-OK mover verdict leaves cleared empty + records a note (load-bearing verdict check)")
 print("LEDGER-ENDPOINT: ALL %d CHECKS PASSED" % checks)
