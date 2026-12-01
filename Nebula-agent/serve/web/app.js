@@ -4449,7 +4449,14 @@ function updateAssistant(el, m, streaming) {
   renderNextSteps(el, m);
   renderProposals(el, m);
   const cont = el.querySelector(".continue-btn");
-  if (cont) cont.hidden = !((m.limit || m.canContinue || m.truncated) && !streaming);
+  // Continue 按钮：原本只在后端回报"截断续跑"信号(limit/canContinue/truncated)时亮。
+  // 放宽(方案A 2026-12-09)：当前会话里最后一条已完成(非流式)的助手消息也亮继续，
+  // 让主人对"模型自认干净收尾但其实想再推一步 / 被手动叫停"的历史回合也能点继续。
+  // 守卫保留：仍在流式中(streaming)不亮；本回合挂着待拍板的决策卡/等你确认项也不亮
+  // (holdReply 口径与 maybeAutoResume 第3514行的 awaitingReply 完全一致：未关决策卡 或 含 hold 等确认项)。
+  const isLastMsg = messages.indexOf(m) === messages.length - 1;
+  const holdReply = (m.proposals || []).some((p) => !p.dismissed) || (m.steps || []).some((st) => st.hold);
+  if (cont) cont.hidden = !((m.limit || m.canContinue || m.truncated || (isLastMsg && !holdReply)) && !streaming);
   // Per-turn stats footer: duration / output speed / token flow / context usage
   renderStats(el, m, streaming);
   el.querySelector(".meta-text").textContent = m.meta || (streaming ? "" : m.stopped ? t("stat.stopped") : "");
