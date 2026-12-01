@@ -33,7 +33,7 @@
 * **折叠而非删除**：tool *消息* 永不删除（`tool_call_id ↔ assistant.tool_calls` 配对不破），
   只把后出现副本的 content 换成一行 receipt。
 * **同参不同字节不算重复**：body 变了就重新锚定（"读同一文件但内容已变"必须保留）。
-* **低于阈值不折**：body 短于 `settings.dedupeBar`（默认 512B，对齐 CREMATOR）折不出收益。
+* **低于阈值不折**：body 短于 `settings.dedupeBar`（默认 384B，对齐 CREMATOR）折不出收益。
 
 ### 第 2 级 · 失败搜索封存（`sealFruitlessSearches`）
 
@@ -76,7 +76,7 @@
 | 项 | 落点 | 说明 |
 |---|---|---|
 | `settings.dedupeOn` | 设置抽屉开关（默认开） | 三层减法总开关，关=历史不动 |
-| `settings.dedupeBar` | 设置抽屉数值框（默认 512，对齐 CREMATOR） | 仅作用于 layer-1 折叠阈值 |
+| `settings.dedupeBar` | 设置抽屉数值框（默认 384，对齐 CREMATOR） | 仅作用于 layer-1 折叠阈值 |
 | 账本文件 | `data/recall-ledger.jsonl`（运行时态，gitignore） | 可用 `STRATA_LEDGER` 覆写 |
 | 账本端点 | `POST/GET /api/ledger` | POST 存一条按 id；GET `?id=` 取最新、`?n=` tail |
 

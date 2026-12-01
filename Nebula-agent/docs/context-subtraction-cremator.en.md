@@ -38,7 +38,7 @@ as pure frontend functions over the `messages`/wire array** -- zero LLM cost, te
   pairing stays intact); only the later duplicate's content is swapped for a one-line receipt.
 * **Same args, different bytes is NOT a duplicate**: a changed body re-anchors ("read the same file
   but content changed" must be kept).
-* **Below the bar it does not fold**: a body shorter than `settings.dedupeBar` (default 512B,
+* **Below the bar it does not fold**: a body shorter than `settings.dedupeBar` (default 384B,
   mirroring CREMATOR) saves nothing.
 
 ### Layer 2 - fruitless-search sealing (`sealFruitlessSearches`)
@@ -91,7 +91,7 @@ stable id, of whatever is folded / will later be erased by compaction-archival**
 | item | location | note |
 |---|---|---|
 | `settings.dedupeOn` | settings-drawer toggle (default on) | master switch for all three subtraction layers; off = history untouched |
-| `settings.dedupeBar` | settings-drawer number box (default 512, mirroring CREMATOR) | only the layer-1 fold bar |
+| `settings.dedupeBar` | settings-drawer number box (default 384, mirroring CREMATOR) | only the layer-1 fold bar |
 | ledger file | `data/recall-ledger.jsonl` (runtime state, gitignored) | override with `STRATA_LEDGER` |
 | ledger endpoint | `POST/GET /api/ledger` | POST stores one record by id; GET `?id=` newest, `?n=` tail |
 
