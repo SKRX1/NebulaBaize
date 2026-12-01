@@ -9,7 +9,8 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-12-08-b`（commit `4ae085b0751a18fe98882dd2c857ad9394e5c361` = `4ae085b`，固化本轮「回春账(折叠账本)默认隐藏卡片 + 一键删除 + reject 分支门禁」：逐行卡片默认设为隐藏（`settings.ledgerShowCards` 默认 OFF，开关 `s-ledgershow`），累计节省 banner 在 OFF 态/空账本仍恒可见（空=0 B≈0 tokens，徽标同步不丢），新增一键删除按钮走 `askConfirm`（仅点『确定』才发 DELETE，点『取消』绝不删以防误清）；实测：`tests/test_ledger_mgr_jsdom.mjs` 行为级 `LEDGER-MGR: ALL PASSED`（OFF 隐藏卡片/banner 仍显/点清理恰好一次 DELETE/点取消零 DELETE 且卡片未丢/s-ledgershow 默认 OFF 全部坐实）；baseline tag -b 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-08-c`（commit `b588ea1ba2980250dade454f6950ae3938596465` = `b588ea1`，固化本轮「mem 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）」：本轮权威 commit `b588ea1` 的 baseline tag `-c` 已在上一轮（被打断轮）靠 deref+message 核对识别并打好，本轮据此未重复打 tag、仅补登账本。baseline tag -c 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-08-b`（commit `4ae085b0751a18fe98882dd2c857ad9394e5c361` = `4ae085b`，固化本轮「回春账(折叠账本)默认隐藏卡片 + 一键删除 + reject 分支门禁」：逐行卡片默认设为隐藏（`settings.ledgerShowCards` 默认 OFF，开关 `s-ledgershow`），累计节省 banner 在 OFF 态/空账本仍恒可见（空=0 B≈0 tokens，徽标同步不丢），新增一键删除按钮走 `askConfirm`（仅点『确定』才发 DELETE，点『取消』绝不删以防误清）；实测：`tests/test_ledger_mgr_jsdom.mjs` 行为级 `LEDGER-MGR: ALL PASSED`（OFF 隐藏卡片/banner 仍显/点清理恰好一次 DELETE/点取消零 DELETE 且卡片未丢/s-ledgershow 默认 OFF 全部坐实）；baseline tag -b 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一）= `v-baseline-2026-12-08-a`（commit `82511b30ca8adc8197cd728e249c315e73832940` = `82511b3`，固化本轮「停止按钮运行时改实心橙 --st-warn」：主人 2026-12-08 拍板，先实算候选 token 双主题 WCAG（字对比 + vs 底亮眼）后为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 :root 即继承、零硬编码），用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 而不建全局类，使停止按钮运行时呈醒目实心橙；实测：真实像素经 8099 坐实橙实心醒目 + 深字 AA 对比双主题一致；全套 `run_tests.py --quick` 跑出 `REGRESSION: ALL GREEN`（含 CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK）；numstat==--ignore-cr-at-eol（app.css 7/0、tokens.css 2/0）零行尾污染；baseline tag `v-baseline-2026-12-08-a` 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-02-f`（commit `bd364c335efc1358e43423048e90eb74476e9016` = `bd364c3`，固化本轮 CREMATOR 上下文面板常驻「惜字炉已省」徽标 + 折叠账本提一级：在常驻 inspector 加一行「🔥 惜字炉已省 X（≈Y tokens）」徽标（账本空时诚实显示 0、tone=muted、绝不隐藏，boot 一次 + poll 5s 只读轮询 api/ledger?n=1）+ 折叠账本块 s-ledgermgr-row 从设置抽屉深处提到抽屉顶部 st-drawer__body 顶部与徽标形成「入口+明细」两级 + i18n 新增 insp.cremator / insp.cremator.tip 中英成对(1516×2) + app.css 用主题 token 上色零硬编码 + 新增 test_cremator_badge_jsdom.mjs(T1-T5 含 neuters const cr 的 load-bearing 差分)登记 run_tests.py SUITES；baseline tag 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-02-e`（commit `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc` = `93d4c5f`，固化本轮 test_default_hint_parity 第三轮扩面至 67 断言（SPECS 追加 memCompactIdleSec/memActivityGraceSec/answerFloor + 补 autoresumeMax.hint/csbudget.range/ctxRefBudget.range 三漏锁边 + defNum 带引号数字分支）；其后的 RULES 别线 chore（2eadb02）与 CHANGELOG 补登（54c16db）按惯例不命名回滚点，是 `-e` 的后代；baseline tag 按惯例仅本地不推、E/F 双盘 bundle 兜底）
@@ -1950,4 +1951,23 @@ git tag -a v-baseline-2026-12-02-f bd364c335efc1358e43423048e90eb74476e9016 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-08-a 82511b30ca8adc8197cd728e249c315e73832940 -F <msg-file>
+```
+## 2026-12-08 系列（续）：当前最新回滚点升级到 c（mem 按命中冷热分层注入知识/经验，惜字炉方案C 第2步）
+
+本轮给功能 HEAD `b588ea1ba2980250dade454f6950ae3938596465`（`b588ea1`，`feat(mem): 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）`）打命名回滚点 `v-baseline-2026-12-08-c`（仿 12-02-a/e/f「功能 commit 命名作回滚点」惯例）：固化本轮「mem 按命中冷热分层注入」改动。本 `-c` 的 tag 已在上一轮被打断任务中打好（deref=`b588ea1`、message 对应本轮成果），本轮靠 deref+message 核对识别后未重复打 tag、仅将其补登进本账本（速览 -c 行 + 本独立节，中英对称）。本 `-c` 登记 commit（追加本节行 + 上方速览 -c 行）自身是 `-c` 的下一代、按惯例未命名，留作下一 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-08-c | `b588ea1ba2980250dade454f6950ae3938596465` | mem 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）：tag `-c` 已在上一轮被打断任务中打好（deref=`b588ea1`），本轮靠 deref+message 核对识别未重复打 tag、仅补登账本；baseline tag -c 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote origin 实测无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮实测坐实
+
+`-c` 打在本轮功能 HEAD `b588ea1ba2980250dade454f6950ae3938596465`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-c` deref = `b588ea1ba2980250dade454f6950ae3938596465`；`git tag -n -l` message 对应「mem 按命中冷热分层注入知识/经验(惜字炉方案C 第2步)」；`git ls-remote origin refs/tags/v-baseline-2026-12-08-c` 返回空（仅本地未推）；ledger S8 真实仓库自举 rc=0（坐实 12-08 登记范围 a..c 连续、deref 全符、中英集合一致）；E/F 双盘 bundle 兜底含 `-c`。
+
+### 重建命令（如需精确恢复命名回滚点 c）
+
+```bash
+git tag -a v-baseline-2026-12-08-c b588ea1ba2980250dade454f6950ae3938596465 -F <msg-file>
 ```
