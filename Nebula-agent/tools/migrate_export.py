@@ -124,7 +124,7 @@ def _excluded(rel):
     return False
 
 
-def collect():
+def collect(no_db=False):
     """Yield (abs_path, arcname_under_top) for everything to pack. arcname is prefixed
     with the repo-name top folder so one unzip == one tidy folder."""
     top = NAME
@@ -177,6 +177,8 @@ def collect():
             if os.path.isdir(ap):
                 continue
             if fn in DATA_KEEP:
+                if no_db and fn == "semantic.db":
+                    continue
                 rel = "Nebula-agent/data/" + fn
                 for item in add(ap, top + "/" + rel):
                     yield item
@@ -276,12 +278,12 @@ def _notify_done(zpath, size, n):
         log("[migrate] popup skipped (%s)" % e)
 
 
-def build_zip(out_dir):
+def build_zip(out_dir, no_db=False):
     if not os.path.isdir(out_dir):
         os.makedirs(out_dir, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
     zpath = os.path.join(out_dir, "%s-migrate-%s.zip" % (NAME, stamp))
-    items = list(collect())
+    items = list(collect(no_db=no_db))
     total = len(items)
     total_bytes = 0
     for ap, _arc in items:
@@ -312,9 +314,24 @@ def build_zip(out_dir):
 
 
 def main():
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else ROOT
+    # a leading --no-db opts OUT of shipping the whole semantic.db (the ~62MB FTS
+    # store -> smallest zip); the source it derives from (.Nebula-memory/*.md +
+    # data/episodic.jsonl) still rides, and the target rebuilds the FTS in seconds.
+    # Default (no flag) ships it whole so the new box has recall out of the box.
+    no_db = False
+    positional = []
+    for a in sys.argv[1:]:
+        if a == "--no-db":
+            no_db = True
+        else:
+            positional.append(a)
+    out_dir = positional[0] if positional else ROOT
     log("[migrate] packing from: " + ROOT)
-    zpath, n = build_zip(out_dir)
+    if no_db:
+        log("[migrate] --no-db: semantic.db SKIPPED (smallest zip). On the target,\n"
+            "            rebuild it in seconds: tell Nebula \"rebuild the semantic index\"\n"
+            "            (re-feeds the .md/episodic sources). Default ships it whole.")
+    zpath, n = build_zip(out_dir, no_db=no_db)
     size = os.path.getsize(zpath)
     log("[migrate] wrote %d files -> %s (%.1f MB)" % (n, zpath, size / 1048576.0))
     log("")

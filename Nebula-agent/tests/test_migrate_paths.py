@@ -96,6 +96,19 @@ check("T2 no *_report.txt shipped", not any(a.endswith("_report.txt") for a in a
 check("T2 DATA_KEEP lists semantic.db + episodic.jsonl",
       "semantic.db" in me.DATA_KEEP and "episodic.jsonl" in me.DATA_KEEP)
 check("T2 SKIP_DIRS lists .venv and logs", ".venv" in me.SKIP_DIRS and "logs" in me.SKIP_DIRS)
+
+# ---------------- T3: the --no-db toggle drops ONLY the rebuildable bulk ----------------
+# Default collect() is unchanged (semantic.db rides); collect(no_db=True) drops it while
+# KEEPING the irreplaceable source it rebuilds from, so the smallest zip is never amnesiac.
+arcs_nodb = [arc.replace('\\', '/') for _ap, arc in me.collect(no_db=True)]
+def hasn(needle): return any(a.endswith(needle) for a in arcs_nodb)
+check("T3 default collect() STILL ships semantic.db (no behaviour change)", has("/data/semantic.db"))
+check("T3 --no-db DROPS semantic.db", not hasn("/data/semantic.db"))
+check("T3 --no-db KEEPS the rebuild source (knowledge.md)", hasn("/.Nebula-memory/knowledge.md"))
+check("T3 --no-db KEEPS the rebuild source (experience.md)", hasn("/.Nebula-memory/experience.md"))
+check("T3 --no-db KEEPS the rebuild source (episodic.jsonl)", hasn("/data/episodic.jsonl"))
+check("T3 --no-db drops EXACTLY one file vs default (only the db)",
+      len(arcs) - len(arcs_nodb) == 1)
 check("T2 is_scratch flags _q_ and *_report.txt",
       me.is_scratch("_q_probe.py") and me.is_scratch("x_report.txt") and not me.is_scratch("migrate_export.py"))
 

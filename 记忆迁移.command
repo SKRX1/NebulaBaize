@@ -39,5 +39,8 @@ if [ -z "$PY" ]; then
     exit 1
 fi
 
+# pass-through: ./记忆迁移.sh --no-db ships the smallest zip WITHOUT the
+# semantic.db (rebuild it on the target by telling Nebula to do so).
+# No args = default = ships the whole db (out-of-the-box recall).
 echo "[migrate] using python: $PY"
-"$PY" "$PACK"
+"$PY" "$PACK" "$@"

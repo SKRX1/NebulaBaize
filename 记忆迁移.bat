@@ -32,6 +32,9 @@ if not defined PY (
 )
 
 echo [migrate] using python: %PY%
-"%PY%" "%PACK%"
+REM   pass-through: `记忆迁移.bat --no-db` ships the smallest zip WITHOUT the
+REM   semantic.db (rebuild it on the target by telling Nebula to do so).
+REM   No args = default = ships the whole db (out-of-the-box recall).
+"%PY%" "%PACK%" %*
 echo.
 pause
