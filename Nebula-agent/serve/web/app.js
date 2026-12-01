@@ -1412,13 +1412,16 @@ function patchSteps(node, group, m, streaming, liveSlot) {
 // always matches this table (locked by tests/test_mem_field_specs_parity.mjs).
 const MEM_FIELD_SPECS = {
   memCompactIdleSec:   { inputId: "s-memidle",  warnId: "s-memidle-warn",  min: 0, max: 600, def: 30, floor: 0, rangeKey: "drawer.memidle.range" },
-  memActivityGraceSec: { inputId: "s-memidle2", warnId: "s-memidle2-warn", min: 1, max: 600, def: 30, floor: 1, rangeKey: "drawer.memidle2.range" }
+  memActivityGraceSec: { inputId: "s-memidle2", warnId: "s-memidle2-warn", min: 1, max: 600, def: 30, floor: 1, rangeKey: "drawer.memidle2.range" },
+  memRulesMaxLines: { inputId: "s-rulesmax", warnId: "s-rulesmax-warn", min: 10, max: 5000, def: 150, floor: 10, rangeKey: "drawer.memrulesmax.range" },
+  memKbMaxLines:    { inputId: "s-kbmax",    warnId: "s-kbmax-warn",    min: 10, max: 5000, def: 500, floor: 10, rangeKey: "drawer.memkbmax.range" },
+  memExpMaxLines:   { inputId: "s-expmax",   warnId: "s-expmax-warn",   min: 10, max: 5000, def: 500, floor: 10, rangeKey: "drawer.memexpmax.range" }
 };
 const DEFAULTS = {thinking: "low", temperature: 1.0, top_p: 0.95, top_k: 20, max: "", seed: "", show: true, esp: true, mcp: true,
                   recall: true, autolearn: true, autocompact: true, compactPct: 80, compactTarget: 5, precondenseMax: 2, sparkFreezeN: 30,
      dedupeOn: true, dedupeBar: 384, sparkMaxBars: 30, personaTokenWarn: 600, speedDropPct: 80, archiveOn: false, memCompactLLM: true, memCompactChunkTokens: 0, memCompactReservePct: 25, cnThink: true, designLang: "auto", designAuto: true, persona: "你叫星云白泽简称星云，是我创造了你，我是你的主人时空象容，简称时空，我喜欢你叫我主人，你是一个资深的前端和后端开发工程师，回答要简洁，优先给可运行代码。",
                   maxCeiling: "", thinkBudget: "", answerFloor: "16384",
-                  autoMemory: true, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
+                  autoMemory: true, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, memRulesMaxLines: MEM_FIELD_SPECS.memRulesMaxLines.def, memKbMaxLines: MEM_FIELD_SPECS.memKbMaxLines.def, memExpMaxLines: MEM_FIELD_SPECS.memExpMaxLines.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
 ledgerShowCards: false,
                   autoresumeMax: 24, emptyRoundMax: 2, contentionMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 2, personaHeight: 0,
                    sidebarTabs: ["chat", "spark", "debug", "memory", "schedule", "monitor", "about", "donate"]};
@@ -5085,11 +5088,23 @@ async function recallKnowledge(query) {
 // global scope directly (that is the safeguard against over-generalising a workspace quirk).
 const GLOBAL_ROOT = "E:/Nebula/NebulaBaize/.Nebula-memory";   // inside FS_ALLOW (E:/Nebula); auto-created on first write
 const MEMORY_STORES = {
-  rules:      {key: "rules",      title: "rules",      file: "RULES.md",                    gfile: "RULES.md",        re: /```propose-rules\s*\n([\s\S]*?)```/i,      audit: ".Nebula-memory/auto-rules.md",      maxPerTurn: 5, maxChars: 200, maxLines: 80,  grounding: true},
-  knowledge:  {key: "knowledge",  title: "knowledge",  file: ".Nebula-memory/knowledge.md",  gfile: "knowledge.md",    re: /```propose-knowledge\s*\n([\s\S]*?)```/i,  audit: ".Nebula-memory/auto-knowledge.md",  maxPerTurn: 8, maxChars: 300, maxLines: 300, grounding: false},
-  experience: {key: "experience", title: "experience", file: ".Nebula-memory/experience.md", gfile: "experience.md",  re: /```propose-experience\s*\n([\s\S]*?)```/i, audit: ".Nebula-memory/auto-experience.md", maxPerTurn: 8, maxChars: 400, maxLines: 300, grounding: false},
+  rules:      {key: "rules",      title: "rules",      file: "RULES.md",                    gfile: "RULES.md",        re: /```propose-rules\s*\n([\s\S]*?)```/i,      audit: ".Nebula-memory/auto-rules.md",      maxPerTurn: 5, maxChars: 200, maxLines: 150,  grounding: true},
+  knowledge:  {key: "knowledge",  title: "knowledge",  file: ".Nebula-memory/knowledge.md",  gfile: "knowledge.md",    re: /```propose-knowledge\s*\n([\s\S]*?)```/i,  audit: ".Nebula-memory/auto-knowledge.md",  maxPerTurn: 8, maxChars: 300, maxLines: 500, grounding: false},
+  experience: {key: "experience", title: "experience", file: ".Nebula-memory/experience.md", gfile: "experience.md",  re: /```propose-experience\s*\n([\s\S]*?)```/i, audit: ".Nebula-memory/auto-experience.md", maxPerTurn: 8, maxChars: 400, maxLines: 500, grounding: false},
 };
 const MEMORY_ORDER = ["rules", "knowledge", "experience"];
+// Hard-wall line ceilings are user-tunable from the sampling drawer (2026-12). The factory
+// table value (MEMORY_STORES[k].maxLines) is the fallback when the setting is absent/invalid;
+// settings.<key> (wired via MEM_FIELD_SPECS) overrides it at runtime.
+const MEM_MAXLINES_SETTING = { rules: "memRulesMaxLines", knowledge: "memKbMaxLines", experience: "memExpMaxLines" };
+function storeMaxLines(store) {
+  const spKey = MEM_MAXLINES_SETTING[store];
+  const tbl = MEMORY_STORES[store].maxLines;
+  if (!spKey) return tbl;
+  const sp = MEM_FIELD_SPECS[spKey];
+  const v = settings && Number(settings[spKey]);
+  return (Number.isFinite(v) && v >= (sp ? sp.floor : 1)) ? Math.floor(v) : tbl;
+}
 // Group label -> a filesystem-safe directory name (strip path-illegal chars).
 function groupDir(group) { return `${GLOBAL_ROOT}/groups/${safeGroup(group)}`; }
 // Scope-aware paths. `base` is the active workspace (used only for the workspace scope); `group`
@@ -5390,7 +5405,7 @@ async function maybeProposeMemory(m) {
 
     if (autoWriteOn(store)) {
       const lineCount = approved.split("\n").map((l) => l.trim()).filter(Boolean).length;
-      if (lineCount <= cfg.maxLines) {
+      if (lineCount <= storeMaxLines(store)) {
         const picked = fresh.filter((e) => e.length <= cfg.maxChars).slice(0, cfg.maxPerTurn);
         if (!picked.length) continue;
         const {merged, added} = await mergeMemoryInto(store, "workspace", picked, base, currentGroup);
@@ -5426,7 +5441,7 @@ async function maybeProposeMemory(m) {
       if (comp.changed) {
         const after = (await fsRead(storePath(store, "workspace", base, currentGroup)) || "")
           .split("\n").map((l) => l.trim()).filter(Boolean).length;
-        if (after <= cfg.maxLines) {
+        if (after <= storeMaxLines(store)) {
           const picked2 = fresh.filter((e) => e.length <= cfg.maxChars).slice(0, cfg.maxPerTurn);
           if (picked2.length) {
             const m2 = await mergeMemoryInto(store, "workspace", picked2, base, currentGroup);
@@ -10396,6 +10411,9 @@ function loadDrawer(s = settings) {
   $("s-automemory").setAttribute("aria-checked", String(!!s.autoMemory));
   $("s-memidle").value = (function () { const sp = MEM_FIELD_SPECS.memCompactIdleSec; const v = +s.memCompactIdleSec; return (Number.isFinite(v) && v >= sp.floor) ? v : sp.def; })();
   $("s-memidle2").value = (function () { const sp = MEM_FIELD_SPECS.memActivityGraceSec; const v = +s.memActivityGraceSec; return (Number.isFinite(v) && v >= sp.floor) ? v : sp.def; })();
+  $("s-rulesmax").value = (function () { const sp = MEM_FIELD_SPECS.memRulesMaxLines; const v = +s.memRulesMaxLines; return (Number.isFinite(v) && v >= sp.floor) ? v : sp.def; })();
+  $("s-kbmax").value = (function () { const sp = MEM_FIELD_SPECS.memKbMaxLines; const v = +s.memKbMaxLines; return (Number.isFinite(v) && v >= sp.floor) ? v : sp.def; })();
+  $("s-expmax").value = (function () { const sp = MEM_FIELD_SPECS.memExpMaxLines; const v = +s.memExpMaxLines; return (Number.isFinite(v) && v >= sp.floor) ? v : sp.def; })();
   $("s-autorules").setAttribute("aria-checked", String(s.autoRulesMemory !== false));
   $("s-memcompact").setAttribute("aria-checked", String(!!s.memCompactLLM));
   $("s-autocompact").setAttribute("aria-checked", String(s.autocompact !== false));
@@ -10701,6 +10719,9 @@ $("s-apply").onclick = async () => {
               autoMemory: $("s-automemory").getAttribute("aria-checked") === "true",
               memCompactIdleSec: (function () { const sp = MEM_FIELD_SPECS.memCompactIdleSec; const v = +$(sp.inputId).value; return (Number.isFinite(v) && v >= sp.min && v <= sp.max) ? v : sp.def; })(),
               memActivityGraceSec: (function () { const sp = MEM_FIELD_SPECS.memActivityGraceSec; const v = +$(sp.inputId).value; return (Number.isFinite(v) && v >= sp.min && v <= sp.max) ? v : sp.def; })(),
+              memRulesMaxLines: (function () { const sp = MEM_FIELD_SPECS.memRulesMaxLines; const v = +$(sp.inputId).value; return (Number.isFinite(v) && v >= sp.min && v <= sp.max) ? v : sp.def; })(),
+              memKbMaxLines: (function () { const sp = MEM_FIELD_SPECS.memKbMaxLines; const v = +$(sp.inputId).value; return (Number.isFinite(v) && v >= sp.min && v <= sp.max) ? v : sp.def; })(),
+              memExpMaxLines: (function () { const sp = MEM_FIELD_SPECS.memExpMaxLines; const v = +$(sp.inputId).value; return (Number.isFinite(v) && v >= sp.min && v <= sp.max) ? v : sp.def; })(),
               autoRulesMemory: $("s-autorules").getAttribute("aria-checked") === "true",
               memCompactLLM: $("s-memcompact").getAttribute("aria-checked") === "true",
               autocompact: $("s-autocompact").getAttribute("aria-checked") === "true",

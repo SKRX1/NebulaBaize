@@ -199,7 +199,7 @@ console.log("\n=== 4. guardrails: per-turn cap and oversized store falls back to
   const n = disk(fileOf("rules")).split("\n").filter(Boolean).length;
   check("rules: at most 5 merged from one turn", n === 5, String(n));
 
-  const big = Array.from({ length: 81 }, (_, i) => "old-rule-" + i).join("\n");
+  const big = Array.from({ length: api.MEMORY_STORES.rules.maxLines + 1 }, (_, i) => "old-rule-" + i).join("\n");
   setup({ [fileOf("rules")]: big }, big);
   api.setSettings({ autoMemory: true });
   await api.maybeProposeMemory(PROPOSE(RULES, ["new-z"]));
