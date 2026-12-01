@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-02-d`（commit `edf714003009d8bff5fc9ea48ac7c6a9941da50d` = `edf7140`，固化本轮 dedupeBar 出厂默认降到 384 + 表驱动 12 字段「默认数字×说明文案」三边对账门禁 + docs 512→384 补修 + CHANGELOG 补登（功能 HEAD edf7140，含本轮全部 5 笔改动；baseline tag 按惯例仅本地不推、E/F 双盘 bundle 兜底））
 > 当前最新回滚点 = `v-baseline-2026-12-02-c`（commit `6b99f4f76cd7c2bb475441f5790d6e401b320a50` = `6b99f4f`，「账本登记 commit 本身命名作回滚点」——即上一笔登记 `-b` 的账本 commit `6b99f4f`（docs(ledger): register v-baseline-2026-12-02-b as current rollback point）被命名为 `-c`（仿 `-h`/`-i`/12-01-c 惯例）；实测：全套 `run_tests.py` 跑出 `REGRESSION: ALL GREEN`（HEAD `6b99f4f` 纯文档补登零破坏）、numstat==--ignore-cr-at-eol 零行尾污染、push 后 origin/main...HEAD 0 0、ledger S8 真实仓库自举 rc=0；本 `-c` 登记 commit（追加本节 + 上方速览 -c 行）自身是 `-c` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -c 按惯例本地保留不推、E/F 双盘 bundle 兜底（ls-remote 探针坐实 -c 在两盘 bundle 内））
 > 当前最新回滚点 = `v-baseline-2026-12-02-b`（commit `60b3f900c2906b93e48f133cb5cad8480d34a071` = `60b3f90`，固化本轮 CREMATOR 三层上下文折叠落账：loop.py 后端在 wire COPY 上做可逆折叠（权威 history 逐字不动、缓存前缀字节稳定）+ 账本面板累计节省（http_server._api_ledger 按 id tail-wins 去重逐条累加省下字节）+ hygiene 真处理（本轮新增那条 swallow 补 [ledger-warn] stderr 日志消掉，基线诚实降回 http_server=30）；实测：全套 `run_tests.py` 跑出 `REGRESSION: ALL GREEN`、numstat==--ignore-cr-at-eol 零行尾污染、push 后 origin/main...HEAD 0 0、ledger S8 真实仓库自举 rc=0；本 `-b` 登记 commit（追加本节 + 上方速览 -b 行）自身是 `-b` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -b 按惯例本地保留不推、E/F 双盘 bundle 兜底（ls-remote 探针坐实 -b 在两盘 bundle 内））
 > 当前最新回滚点 = `v-baseline-2026-12-02-a`（commit `3cebed1dfc430b1a97dabe1915cffde942966358` = `3cebed1`，固化本轮 CREMATOR 风格上下文减法三层（去重重复工具结果 / 失败搜索封存 / 可逆折叠账本）+ 后端 /api/ledger 端点 + 折叠账本还原面板 + zh/en 设计文档；6 个 commit `3603bbb`..`3cebed1`。实测：全套 `run_tests.py --full` 跑出 `REGRESSION: ALL GREEN`（rc=0）且 post-green 钩子 checkout 最新 tag `-a` 复验 → `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`；运行 8099 实测新路由 GET /api/ledger → HTTP 200（非 404）坐实重启生效；前端纯函数为 wire 组装层静态读盘即生效；numstat==--ignore-cr-at-eol 零行尾污染；origin/main...HEAD 0 0；本 `-a` 登记 commit（追加本节 + 上方速览 -a 行）自身是 `-a` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -a 按惯例本地保留不推、E/F 双盘 bundle 兜底）
@@ -1862,4 +1863,24 @@ git tag -a v-baseline-2026-12-02-b 60b3f900c2906b93e48f133cb5cad8480d34a071 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-02-c 6b99f4f76cd7c2bb475441f5790d6e401b320a50 -F <msg-file>
+```
+
+## 2026-12-02 系列（续）：当前最新回滚点升级到 d（dedupeBar 出厂默认 384 + 表驱动 12 字段三边对账门禁）
+
+本轮给功能 HEAD `edf714003009d8bff5fc9ea48ac7c6a9941da50d`（`edf7140`，含本轮全部 5 笔改动：dedupeBar 折叠阈值出厂默认 512→**384** 五处同步改 + defaultsVersion 1→2 migrate 升级 + sparkFreeze/sparkMax 的 index.html 无-JS 兜底残留旧值 10/24→30 修正 + 新增表驱动只读门禁 `tests/test_default_hint_parity.mjs`（12 字段逐边对账、DECOY 证 load-bearing）+ `docs/context-subtraction-cremator.md(.en.md)` 各 2 处 dedupeBar 512→384 补修 + CHANGELOG 补登）打命名回滚点 `v-baseline-2026-12-02-d`，固化本轮三项拍板里「打 baseline tag 固化回滚点」的落地点。本 `-d` 登记 commit（追加本节 + 上方速览 -d 行）自身是 `-d` 的下一代、按惯例未命名，留作下一 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-02-d | `edf714003009d8bff5fc9ea48ac7c6a9941da50d` | dedupeBar 出厂默认降到性价比甜点 384（主人评测甜点值）+ 表驱动 12 字段「默认数字×说明文案」三边对账门禁（DEFAULTS==i18n「默认N/defaultN」==index 无-JS兜底==input value= 逐边一致，DECOY 篡改证 load-bearing）+ spark 兜底对齐 + docs 512→384 补修 + CHANGELOG 补登；全套 --quick ALL GREEN（含新门禁 50 pass 0 fail）、numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -d 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮实测坐实
+
+`-d` 打在本轮功能 HEAD `edf714003009d8bff5fc9ea48ac7c6a9941da50d`。实测证据：全套 `run_tests.py --quick` 跑出 `REGRESSION: ALL GREEN`（含新登记 `tests/test_default_hint_parity.mjs` 50 pass 0 fail、0.055s 归 QUICK 主区）；ledger S8 真实仓库自举 rc=0 ALL GREEN（坐实 12-02 登记范围 a..d 连续、deref 全符、中英集合一致）；numstat==--ignore-cr-at-eol 零行尾污染；push 后 `origin/main...HEAD = 0 0`；E/F 双盘 bundle 兜底含 `-d`。
+
+### 重建命令（如需精确恢复命名回滚点 d）
+
+```bash
+git tag -a v-baseline-2026-12-02-d edf714003009d8bff5fc9ea48ac7c6a9941da50d -F <msg-file>
 ```
