@@ -348,3 +348,6 @@ README「开始使用」补 POSIX 启动的权威落点=第4步与「前置条�
 判「现有门禁是否已覆盖新需求」先读门禁源码分清它锁的是 mock fetch 还是真磁盘/真后端：mock-fetch 面板门禁从不真 round-trip 多行同 id 账本，要锁「后端契约×前端」接缝须另写一条 e2e 串联门禁，勿误以为已有 mock 门禁已覆盖。
 本机 tools/run_tests.py 现为纯 CRLF(BARELF=0、无 BOM)；登记新 suite 仍须二进制按 \r\n split/insert/join 保行尾，插后跑 git numstat==--ignore-cr-at-eol 坐实零行尾污染。
 星云 CREMATOR 三层上下文管理的中文名（2026-12-01 拍板）=「惜字炉」：总名惜字炉(焚化而留底可还原)，三层各名 layer1 工具结果字节相同去重=「省墨」、layer2 连续零命中搜索/recall/grep 封口为 0-hits 一行=「哑火折」、layer3 可逆折叠账本(原文进账本按 id tail-wins 还原)=「回春账」。代码标识符与文件名仍用英文 CREMATOR/ledger，中文名仅用于文档/沟通。
+折叠账本(renderLedgerManager/app.js)的累计节省 banner 必须在空账本也渲染：stats banner 计算须上移到 empty-state return 之前、门槛用 if(stats) 而非 stats.distinct>0(后端 _api_ledger 对空账本也返回 stats={distinct:0})，使"省了多少"恒可见(空=0 B≈0 tokens)；配套 test_ledger_mgr_jsdom.mjs fetch stub 必须返回 stats 对齐后端契约(空账本 distinct:0)，否则 jsdom 下 stats 恒 null、banner 断言假阴。
+改任何出厂默认值时必须同步更新该字段的全部说明文案：i18n 的 drawer.<field>.hint/.desc/.tip/.range 中英双语 + index.html 里 data-i18n 节点的兜底文本，三处数字随默认值一起改；前端静态文件改完提醒主人硬刷新(Ctrl+Shift+R)，否则浏览器旧缓存仍显示旧说明(本轮 dedupeBar 384 截图仍显 512 即此因)
+改出厂默认值时说明文案散落点不止 DEFAULTS/index.html value/i18n range 三处：还散在各字段 drawer.<field>.hint/.desc/.tip 里写死的旧默认数字（且非每个字段都有，如 compactPct/speeddrop 的 hint 不含数字、sparkmax/sparkfreeze 含）；改完须解码 i18n 全文按语义扫描，并甄别同名数字属别字段默认勿误改（如 autoresume.hint 的 "default 24" 是续跑硬止损计数、与 sparkMaxBars 无关）
