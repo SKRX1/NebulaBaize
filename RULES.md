@@ -360,3 +360,5 @@ bundle 之后若又产生新 commit（如沉淀类 chore），按容灾铁律须
 给 RULES.md 等共享文件追加条目做「防重复 KEY」时，KEY 必须选在规则文本里只出现一次的串；勿用高频词（如「免费优化」在正文出现 2 次会让写入后 count==1 断言恒失败致 ABORT），写入前先确认当前不存在且全文唯一
 回答涉及设置/采样/上下文等界面项时，一律先报「设置抽屉里的中文界面名称」(如「最大 token 数」「输出预算天花板」「省墨门槛」)，代码 id(s-max/max_tokens)只作括注备查——因为主人只看得到中文标签，报代码 id 会不知对应哪个控件；报前先按 i18n.js zh 字典读实中文名，勿凭记忆猜
 门禁夹具锁的是「行为」而非「数字」时，把随默认变化的夹具改成动态引用真源（如 rules-oversized 夹具用 api.MEMORY_STORES.rules.maxLines+1 替代写死的 81），日后调出厂默认不再破锁。
+给"单一真源表 MEM_FIELD_SPECS"新增字段时，默认值三处同步：app.js MEM_FIELD_SPECS.def（真源）+ index.html 兜底 value + i18n drawer.<field>.range 文案；并由 tests/test_mem_field_specs_parity.mjs 显式 parseSpec+parity+def pin+decoy 锁定（该门禁只硬编码测它点名的字段、不自动遍历全表，新增字段须手动加进去否则不进回归）。
+把 app_utils.js 纯函数的硬编码常量改可调时，算法固有的结构常量（如短行守卫阈值、head-equality 长度）与"用户调的窗口/阈值"要分清：前者保持不动，后者加可选末参且域外回退默认值，保证既有 4 参调用行为逐字节不变。

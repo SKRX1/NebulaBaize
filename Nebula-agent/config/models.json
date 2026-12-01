@@ -1,24 +1,6 @@
 {
-  "selected": "qwen3.8-flash-next-iq3_s",
+  "selected": "iq3-s",
   "models": [
-    {
-      "id": "qwen3.8-flash-next-iq3_s",
-      "name": "qwen3.8-flash-next-iq3_s",
-      "kind": "local",
-      "base_url": "",
-      "model": "qwen3.8-flash-next-iq3_s",
-      "tools": true,
-      "vision": true,
-      "think_modes": [
-        "off",
-        "low",
-        "medium",
-        "high"
-      ],
-      "think_default": "auto",
-      "ctx_in": 131072,
-      "context_window": 131072
-    },
     {
       "id": "unsloth-ud-q4_k_xl",
       "name": "unsloth-ud-q4_k_xl",
@@ -34,24 +16,6 @@
         "high"
       ],
       "think_default": "auto",
-      "ctx_in": 131072,
-      "context_window": 131072
-    },
-    {
-      "id": "iq3-s",
-      "name": "swift-1.5-iq3_s",
-      "kind": "local",
-      "base_url": "",
-      "model": "swift-1.5-iq3_s",
-      "tools": true,
-      "vision": true,
-      "think_modes": [
-        "off",
-        "low",
-        "medium",
-        "high"
-      ],
-      "think_default": "low",
       "ctx_in": 131072,
       "context_window": 131072
     },
@@ -163,6 +127,42 @@
       "think_default": "auto",
       "ctx_in": 131072,
       "context_window": 1024000
+    },
+    {
+      "id": "qwen3.8-flash-next-iq3_s",
+      "name": "qwen3.8-flash-next-iq3_s",
+      "kind": "local",
+      "base_url": "",
+      "model": "qwen3.8-flash-next-iq3_s",
+      "tools": true,
+      "vision": true,
+      "think_modes": [
+        "off",
+        "low",
+        "medium",
+        "high"
+      ],
+      "think_default": "auto",
+      "ctx_in": 262144,
+      "context_window": 262144
+    },
+    {
+      "id": "iq3-s",
+      "name": "swift-1.5-iq3_s",
+      "kind": "local",
+      "base_url": "",
+      "model": "swift-1.5-iq3_s",
+      "tools": true,
+      "vision": true,
+      "think_modes": [
+        "off",
+        "low",
+        "medium",
+        "high"
+      ],
+      "think_default": "low",
+      "ctx_in": 262144,
+      "context_window": 262144
     }
   ]
 }
