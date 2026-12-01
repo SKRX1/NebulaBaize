@@ -1,0 +1,128 @@
+/* jsdom gate for the CREMATOR layer-3 CONSUMER UI (the fold-ledger recovery panel):
+ *   - renderLedgerManager lists the appended ledger records (newest first) with per-row
+ *     "view original" + "copy original" buttons carrying data-ledger-view / data-ledger-copy.
+ *   - an empty ledger renders the empty-state text (no crash).
+ *   - clicking "view original" GETs api/ledger?id= and reveals the ORIGINAL body verbatim.
+ *   - clicking "copy original" copies the original body onto the clipboard (the reversibility
+ *     affordance: a folded-away result can be pasted back).
+ *   - static wiring locks: renderLedgerManager is hooked next to renderArchiveManager in
+ *     loadDrawer (a decoy proves the hook is load-bearing) and the panel controls exist in index.html.
+ *
+ * Run: node tests/test_ledger_mgr_jsdom.mjs
+ */
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import { createRequire } from "module";
+const require = createRequire("E:/Nebula/NebulaBaize/");
+const { JSDOM } = require("jsdom");
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const WEB = path.join(path.resolve(HERE, ".."), "serve", "web");
+const FAILURES = [];
+const check = (l, c, e = "") => { console.log("  " + (c ? "OK   " : "FAIL ") + l + (e ? "  " + e : "")); if (!c) FAILURES.push(l); };
+
+const dom = new JSDOM(fs.readFileSync(path.join(WEB, "index.html"), "utf8"), { url: "http://127.0.0.1:8765/", runScripts: "outside-only" });
+const win = dom.window, doc = win.document;
+win.TextDecoder = TextDecoder; win.TextEncoder = TextEncoder; win.AbortController = AbortController;
+win.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent() { return false; } });
+if (typeof win.requestAnimationFrame !== "function") win.requestAnimationFrame = (cb) => setTimeout(() => cb(win.performance.now()), 0);
+if (!doc.getElementById("toasts")) { const d = doc.createElement("div"); d.id = "toasts"; doc.body.appendChild(d); }
+win.confirm = () => true;
+win.localStorage.setItem("strata.lang", "en");
+
+const RECORDS = [
+  { id: "aaaaaaaa", kind: "dedup", tool: "shell__exec", body: "ORIGINAL-ONE" },
+  { id: "bbbbbbbb", kind: "seal", tool: "websearch__search", body: "no results" },
+  { id: "cccccccc", kind: "dedup", tool: "fs__read", body: "ORIGINAL-THREE" },
+];
+const CLIP = [];
+let LAST_GET = "";
+win.fetch = async (url, opt) => {
+  const u = String(url);
+  if (u.indexOf("api/ledger?id=") >= 0) {
+    LAST_GET = decodeURIComponent(u.split("id=")[1] || "");
+    const rec = RECORDS.find((r) => r.id === LAST_GET);
+    return { ok: true, status: 200, json: async () => (rec ? { found: true, entry: rec } : { found: false, entry: null }), text: async () => "" };
+  }
+  if (u.indexOf("api/ledger") >= 0) {
+    return { ok: true, status: 200, json: async () => ({ entries: (win.__ledgerEmpty ? [] : RECORDS), count: RECORDS.length }), text: async () => "" };
+  }
+  return { ok: true, status: 200, json: async () => ({}), text: async () => "" };
+};
+try { Object.defineProperty(win.navigator, "clipboard", { value: { writeText: async (t) => { CLIP.push(t); } }, configurable: true }); } catch (e) {}
+
+win.eval(fs.readFileSync(path.join(WEB, "i18n.js"), "utf8"));
+let code = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
+code += `;window.__api = { render: () => renderLedgerManager(), setEmpty: (v) => { window.__ledgerEmpty = v; } };`;
+win.eval(code);
+const api = win.__api;
+
+const click = async (el) => { el.dispatchEvent(new win.MouseEvent("click", { bubbles: true })); await new Promise((r) => setTimeout(r, 20)); };
+
+check("renderLedgerManager is a real function", typeof api.render === "function");
+check("the panel controls exist in index.html", !!doc.getElementById("ledger-mgr-refresh") && !!doc.getElementById("ledger-mgr-list"));
+
+console.log("\n=== render lists newest-first with per-row view/copy buttons ===");
+{
+  api.setEmpty(false);
+  await api.render();
+  const rows = doc.querySelectorAll("#ledger-mgr-list .mem-kb-item");
+  check("three records -> three rows", rows.length === 3, "rows=" + rows.length);
+  const first = rows[0] && rows[0].querySelector("[data-ledger-view]");
+  check("row buttons carry data-ledger-view id", first && first.dataset.ledgerView === "cccccccc", first && first.dataset.ledgerView);
+  const copyBtns = doc.querySelectorAll("#ledger-mgr-list [data-ledger-copy]");
+  check("each row also has a copy button", copyBtns.length === 3);
+}
+
+console.log("\n=== click 'view original' reveals the ORIGINAL body verbatim ===");
+{
+  const btn = doc.querySelector('#ledger-mgr-list [data-ledger-view="aaaaaaaa"]');
+  check("a row for id aaaaaaaa exists", !!btn);
+  await click(btn);
+  const pre = btn.closest(".mem-kb-item").querySelector(".mem-src-body");
+  check("view loaded the original body verbatim", pre && pre.textContent === "ORIGINAL-ONE", pre && JSON.stringify(pre.textContent));
+  check("the pre is now visible (not hidden)", pre && pre.hidden === false);
+  check("the GET was scoped to that id", LAST_GET === "aaaaaaaa", LAST_GET);
+}
+
+console.log("\n=== click 'copy original' puts the original on the clipboard (reversibility affordance) ===");
+{
+  CLIP.length = 0;
+  const btn = doc.querySelector('#ledger-mgr-list [data-ledger-copy="cccccccc"]');
+  await click(btn);
+  check("copy pushed the pre-fold ORIGINAL body to clipboard", CLIP.includes("ORIGINAL-THREE"), JSON.stringify(CLIP));
+}
+
+console.log("\n=== empty ledger renders the empty state (no crash) ===");
+{
+  api.setEmpty(true);
+  await api.render();
+  const box = doc.getElementById("ledger-mgr-list");
+  check("empty ledger shows no rows", box.querySelectorAll(".mem-kb-item").length === 0);
+  check("empty ledger shows the empty-state copy", /no folded/i.test(box.textContent), JSON.stringify(box.textContent.slice(0, 30)));
+}
+
+console.log("\n=== static wiring locks ===");
+{
+  const src = fs.readFileSync(path.join(WEB, "app.js"), "utf8").replace(/\r\n/g, "\n");
+  check("renderLedgerManager is wired into loadDrawer (next to renderArchiveManager)",
+        /renderArchiveManager\(\);[^\n]*\n\s*renderLedgerManager\(\);/.test(src));
+  const unwired = src.replace(/\n\s*renderLedgerManager\(\);(\s*\/\/[^\n]*)?/, "");
+  check("decoy: removing the loadDrawer hook drops the wiring (proves it is load-bearing)",
+        !/renderArchiveManager\(\);[^\n]*\n\s*renderLedgerManager\(\);/.test(unwired));
+  check("the refresh button + list click handlers are bound (no inline handler)",
+        src.includes('$("ledger-mgr-refresh").onclick') && src.includes('$("ledger-mgr-list").addEventListener'));
+  const html = fs.readFileSync(path.join(WEB, "index.html"), "utf8");
+  check("index.html panel buttons carry NO inline onclick (app.js wires them)",
+        !/ledger-mgr-refresh"[^>]*onclick/.test(html));
+}
+
+console.log("");
+if (FAILURES.length) {
+  console.log(`LEDGER-MGR: ${FAILURES.length} FAILED`);
+  FAILURES.forEach((f) => console.log("  - " + f));
+} else {
+  console.log("LEDGER-MGR: ALL PASSED");
+}
+process.exit(FAILURES.length ? 1 : 0);

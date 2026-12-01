@@ -6012,6 +6012,59 @@ $("archive-mgr-list").addEventListener("click", async (e) => {
   const cancel = e.target.closest("[data-arc-cancel]");
   if (cancel) { renderArchiveManager(); }
 });
+// CREMATOR layer-3 consumer: the fold-ledger panel (a sibling of the cold-archive manager, same
+// drawer section -- both are "recovery of folded-away history"). Lists the appended ledger records;
+// each row can expand to read the ORIGINAL body (GET ?id= tail-wins) or copy it. Reversibility here
+// means: the live wire copy was folded, but the verbatim bytes still live in the ledger, so "copy"
+// hands the user exactly the pre-fold result to paste back if they want it in context again.
+async function renderLedgerManager() {
+  const box = $("ledger-mgr-list"); if (!box) return;
+  let entries = [];
+  try {
+    const r = await fetch("api/ledger?n=200", { headers: headers(true) });
+    const j = await r.json();
+    entries = (j && Array.isArray(j.entries)) ? j.entries : [];
+  } catch (e) { entries = []; }
+  if (!entries.length) { box.innerHTML = '<div class="muted small">' + esc(t("drawer.ledger.empty")) + '</div>'; return; }
+  // newest first -- the ledger is append-only so the tail is the most recent fold
+  const newest = entries.slice().reverse();
+  box.innerHTML = newest.map((rec) => {
+    const id = esc(rec.id || "");
+    const label = esc((rec.tool || "?") + "  #" + (rec.id || "") + "  [" + (rec.kind || "") + "]");
+    return '<div class="mem-kb-item"><div class="kb-source"><span class="kb-source__name" title="' + label + '">' + label +
+      '</span><button class="st-btn st-btn--ghost st-btn--sm" data-ledger-view="' + id + '">' + t("drawer.ledger.view") +
+      '</button><button class="st-btn st-btn--ghost st-btn--sm" data-ledger-copy="' + id + '"><svg class="st-icon"><use href="' + SPRITE + '#i-copy"></use></svg>' +
+      '<span>' + t("drawer.ledger.copy") + '</span></button></div>' +
+      '<pre class="mem-src-body" hidden></pre></div>';
+  }).join("");
+}
+$("ledger-mgr-refresh").onclick = () => renderLedgerManager();
+$("ledger-mgr-list").addEventListener("click", async (e) => {
+  const view = e.target.closest("[data-ledger-view]");
+  const copy = e.target.closest("[data-ledger-copy]");
+  if (!view && !copy) return;
+  const id = (view || copy).dataset.ledgerView || (copy && copy.dataset.ledgerCopy);
+  // fetch the newest record for this id (the endpoint de-dupes to the tail-wins entry)
+  let body = null;
+  try {
+    const r = await fetch("api/ledger?id=" + encodeURIComponent(id), { headers: headers(true) });
+    const j = await r.json();
+    if (j && j.found && j.entry) body = (typeof j.entry.body === "string") ? j.entry.body : JSON.stringify(j.entry.body, null, 2);
+  } catch (e) { body = null; }
+  if (copy) {
+    if (body == null) { toast("error", t("drawer.ledger.copy"), esc(t("drawer.ledger.unloaded")), 3000); return; }
+    await copyText(body, copy);
+    toast("success", t("drawer.ledger.copied"), "", 2000);
+    return;
+  }
+  // view: toggle the read-only <pre> inside this row (load once, then show/hide like the archive rows)
+  const item = view.closest(".mem-kb-item"); if (!item) return;
+  const pre = item.querySelector(".mem-src-body"); if (!pre) return;
+  if (pre.dataset.loaded) { pre.hidden = !pre.hidden; return; }
+  if (body == null) { pre.textContent = t("drawer.ledger.unloaded"); pre.hidden = false; return; }
+  pre.textContent = body; pre.dataset.loaded = "1"; pre.hidden = false;
+});
+
 async function renderMemory() { renderKbCard(); renderRulesCard(); renderNotesCard(); renderAutoMemoryCard(); renderGlobalCard(); renderGroupCard(); }
 // Item-level expand persistence (2026-10-30): which kb/note rows the user left open.
 const memExpanded = { kb: expandSetLoad("strata.memExpand.kb"), notes: expandSetLoad("strata.memExpand.notes") };
@@ -10259,6 +10312,7 @@ function loadDrawer(s = settings) {
   $("o-memreserve").textContent = mr + "%";
   $("s-archiveon").setAttribute("aria-checked", String(s.archiveOn !== false));
   renderArchiveManager();   // fire-and-forget: refresh the cold-archive panel
+  renderLedgerManager();    // fire-and-forget: refresh the fold-ledger panel (layer-3 consumer)
   $("s-cnthink").setAttribute("aria-checked", String(!!s.cnThink));
   $("s-stepsfold").setAttribute("aria-checked", String(s.stepsFold !== false));
   $("s-dedupeon").setAttribute("aria-checked", String(s.dedupeOn !== false));
