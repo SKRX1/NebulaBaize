@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-02-c`（commit `6b99f4f76cd7c2bb475441f5790d6e401b320a50` = `6b99f4f`，「账本登记 commit 本身命名作回滚点」——即上一笔登记 `-b` 的账本 commit `6b99f4f`（docs(ledger): register v-baseline-2026-12-02-b as current rollback point）被命名为 `-c`（仿 `-h`/`-i`/12-01-c 惯例）；实测：全套 `run_tests.py` 跑出 `REGRESSION: ALL GREEN`（HEAD `6b99f4f` 纯文档补登零破坏）、numstat==--ignore-cr-at-eol 零行尾污染、push 后 origin/main...HEAD 0 0、ledger S8 真实仓库自举 rc=0；本 `-c` 登记 commit（追加本节 + 上方速览 -c 行）自身是 `-c` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -c 按惯例本地保留不推、E/F 双盘 bundle 兜底（ls-remote 探针坐实 -c 在两盘 bundle 内））
 > 当前最新回滚点 = `v-baseline-2026-12-02-b`（commit `60b3f900c2906b93e48f133cb5cad8480d34a071` = `60b3f90`，固化本轮 CREMATOR 三层上下文折叠落账：loop.py 后端在 wire COPY 上做可逆折叠（权威 history 逐字不动、缓存前缀字节稳定）+ 账本面板累计节省（http_server._api_ledger 按 id tail-wins 去重逐条累加省下字节）+ hygiene 真处理（本轮新增那条 swallow 补 [ledger-warn] stderr 日志消掉，基线诚实降回 http_server=30）；实测：全套 `run_tests.py` 跑出 `REGRESSION: ALL GREEN`、numstat==--ignore-cr-at-eol 零行尾污染、push 后 origin/main...HEAD 0 0、ledger S8 真实仓库自举 rc=0；本 `-b` 登记 commit（追加本节 + 上方速览 -b 行）自身是 `-b` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -b 按惯例本地保留不推、E/F 双盘 bundle 兜底（ls-remote 探针坐实 -b 在两盘 bundle 内））
 > 当前最新回滚点 = `v-baseline-2026-12-02-a`（commit `3cebed1dfc430b1a97dabe1915cffde942966358` = `3cebed1`，固化本轮 CREMATOR 风格上下文减法三层（去重重复工具结果 / 失败搜索封存 / 可逆折叠账本）+ 后端 /api/ledger 端点 + 折叠账本还原面板 + zh/en 设计文档；6 个 commit `3603bbb`..`3cebed1`。实测：全套 `run_tests.py --full` 跑出 `REGRESSION: ALL GREEN`（rc=0）且 post-green 钩子 checkout 最新 tag `-a` 复验 → `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`；运行 8099 实测新路由 GET /api/ledger → HTTP 200（非 404）坐实重启生效；前端纯函数为 wire 组装层静态读盘即生效；numstat==--ignore-cr-at-eol 零行尾污染；origin/main...HEAD 0 0；本 `-a` 登记 commit（追加本节 + 上方速览 -a 行）自身是 `-a` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -a 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-j`（commit `8cbfa757a87d29f3007188a5040640e290dfcacf` = `8cbfa75`，固化本轮 README「开始使用」第3步消歧（Linux/macOS 用环境变量传参不改 `run_standalone.bat`）+ `docs/MEMORY-GUIDE` 第6节补记忆库 POSIX 路径说明（中英对称各改，纯文档）；实测：全套 `run_tests.py --full` 跑出 `REGRESSION: ALL GREEN` 且 post-green 钩子 checkout 最新 tag `-j` 复验 → `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`、numstat==--ignore-cr-at-eol 零行尾污染、origin/main...HEAD 0 0；登记 `-j` 的这笔账本 commit（追加本节 + 上方速览 -j 行）自身是 `-j` 的下一代、按惯例未命名，留作下一个 baseline 候选；baseline tag -j 按惯例本地保留不推、E/F 双盘 bundle 兜底）
@@ -1841,4 +1842,24 @@ git tag -a v-baseline-2026-12-02-a 3cebed1dfc430b1a97dabe1915cffde942966358 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-02-b 60b3f900c2906b93e48f133cb5cad8480d34a071 -F <msg-file>
+```
+
+## 2026-12-02 系列（续）：当前最新回滚点升级到 c（「账本登记 -b 的 commit 本身」命名作回滚点，仿 -h/-i/12-01-c）
+
+本轮给「账本登记 commit 本身」补打命名回滚点 `v-baseline-2026-12-02-c`，指向 commit `6b99f4f76cd7c2bb475441f5790d6e401b320a50`——即上一笔登记 `-b` 的账本 commit（`docs(ledger): register v-baseline-2026-12-02-b as current rollback point`）本身（仿 `-h`/`-i`/12-01-c 惯例：把登记上一个 tag 的那笔账本 commit 命名作回滚点）。本 `-c` 登记 commit（追加本节 + 上方速览 -c 行）自身是 `-c` 的下一代、按惯例未命名，留作下一 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-02-c | `6b99f4f76cd7c2bb475441f5790d6e401b320a50` | 「账本登记 -b 的 commit 本身」命名作回滚点（6b99f4f = 登记 -b 的账本 commit，仿 -h/-i/12-01-c）；baseline tag -c 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮实测坐实（doc-only registration, no code change）
+
+`-c` 于上一轮已打在 `6b99f4f`（即登记 `-b` 的账本 commit），本轮仅将其补登进本账本（速览 + 独立节）。实测证据：全套 `run_tests.py` 跑出 `REGRESSION: ALL GREEN`（HEAD `6b99f4f` 纯文档补登零破坏、test_code_hygiene `stub_files=1 swallow_files=15` 在基线内）；ledger S8 真实仓库自举 rc=0 ALL GREEN（坐实 a..c 登记范围连续、deref 全符、中英集合一致）；E/F 双盘 bundle `星云白泽-bundle-20261201-135606.bundle` 各自 SHA/1137 commits/159 tags/main 可达全 OK，`git ls-remote <bundle> refs/tags/v-baseline-2026-12-02-c` 两盘均返 `aa1d09e…` 坐实 `-c` 确在两盘 bundle 内；numstat==--ignore-cr-at-eol 零行尾污染；tag 链 `v-baseline-2026-12-02-a..b..c` 三字母连续无断层。
+
+### 重建命令（如需精确恢复命名回滚点 c）
+
+```bash
+git tag -a v-baseline-2026-12-02-c 6b99f4f76cd7c2bb475441f5790d6e401b320a50 -F <msg-file>
 ```
