@@ -155,8 +155,8 @@ console.log("\n=== S8: a real hit (> 240B) is never a miss (decoy) ===");
 console.log("\n=== W: wiring lock -- apiMessages routes its return through the seal ===");
 {
   const src = fs.readFileSync(path.join(WEB, "app.js"), "utf8").replace(/\r\n/g, "\n");
-  check("apiMessages returns through the seal (wired)", src.includes("return sealFruitlessSearches(dedupeIdenticalToolResults(out));"));
-  const unwired = src.replace("return sealFruitlessSearches(dedupeIdenticalToolResults(out));", "return dedupeIdenticalToolResults(out);");
+  check("apiMessages returns through the seal (wired, sink-threaded)", src.includes("sealFruitlessSearches(dedupeIdenticalToolResults(out, folds), folds);"));
+  const unwired = src.replace("sealFruitlessSearches(dedupeIdenticalToolResults(out, folds), folds)", "dedupeIdenticalToolResults(out, folds)");
   check("decoy: stripping the seal removes the wiring (proves the lock is load-bearing)", !unwired.includes("sealFruitlessSearches(dedupe"));
 }
 

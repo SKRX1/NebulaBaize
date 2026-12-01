@@ -4990,7 +4990,10 @@ function apiMessages(targetSession = null) {
       out.push(...assistantMessages(m));
     }
   }
-  return sealFruitlessSearches(dedupeIdenticalToolResults(out));
+  const folds = [];
+  sealFruitlessSearches(dedupeIdenticalToolResults(out, folds), folds);
+  parkFoldLedger(folds);
+  return out;
 }
 // F3-enh (G2): build a recall query that survives short follow-up turns. A bare "继续" / "为什么" /
 // "改一下" would make a keyword recall miss; fall back to / concatenate the previous user message instead
@@ -6594,12 +6597,36 @@ if (!window.__memGroupEditWired){
 // nothing). Reversible later via the recall ledger (layer-2/3).
 // CREMATOR-style layer-1 (dedupe) + layer-2 (seal) hygiene knobs. Defaults are literals so the
 // top-level DEFAULTS object never touches these consts (TDZ). function-style helpers are hoisted.
+// CREMATOR layer-3: the recall-ledger key. A small stable FNV-1a hex over the ORIGINAL body
+// (not over tool_call_id, which is re-minted every request). Two different fold events of the
+// same body collapse to the same id -> one ledger record, so the ledger stays append-light.
+function ledgerKey(s) {
+  let h = 0x811c9dc5 >>> 0;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, "0");
+}
+// park folded originals into the reversible ledger (best-effort, fire-and-forget): dedup by id so
+// a request that folds the same body twice posts once, and NEVER block or throw -- a fold is a
+// wire-shape optimisation and a ledger blip must not stall or 500 the actual chat request.
+function parkFoldLedger(folds) {
+  if (!dedupeEnabled() || !Array.isArray(folds) || !folds.length) return;
+  const seen = new Set();
+  for (const f of folds) {
+    if (!f || !f.id || seen.has(f.id)) continue;
+    seen.add(f.id);
+    try {
+      fetch("api/ledger", { method: "POST", headers: headers(true), body: JSON.stringify({ entry: f }) })
+        .catch(() => {});     // offline / no route -> the fold still happened, the ledger just lagged
+    } catch (e) { /* fetch unavailable at this layer: fold already applied, ledger best-effort */ }
+  }
+}
+
 const DEDUP_BAR_BYTES_DEF = 512;   // mirrors CREMATOR barBytes: bodies at/over this are fold candidates
 const DEDUP_BAR_MIN = 64;
 const DEDUP_BAR_MAX = 8192;
 function dedupeBarBytes() { const v = Math.round(+settings.dedupeBar); return v >= 1 ? v : DEDUP_BAR_BYTES_DEF; }
 function dedupeEnabled() { return settings.dedupeOn !== false; }   // default ON (undefined => true)
-function dedupeIdenticalToolResults(out) {
+function dedupeIdenticalToolResults(out, sink) {
   if (!dedupeEnabled()) return out;
   if (!Array.isArray(out) || out.length < 2) return out;
   const seen = new Map();               // call key -> first body string that was kept verbatim
@@ -6628,7 +6655,9 @@ function dedupeIdenticalToolResults(out) {
       if (prior === undefined) { seen.set(key, body); continue; }   // first copy stays verbatim
       if (prior !== body) { seen.set(key, body); continue; }        // same call, DIFFERENT bytes -> not a duplicate, re-anchor
       // byte-identical repeat: fold this LATER copy's content, keep structure intact
-      msg.content = "[dedup] identical result to an earlier call of the same tool with the same arguments (bytes identical); body elided to save context. Re-run the call or consult the recall ledger to restore it.";
+      const lid = ledgerKey(body);
+      if (Array.isArray(sink)) sink.push({ id: lid, kind: "dedup", tool: String(key).split("\u0000")[0] || "", body });
+      msg.content = "[dedup] identical result to an earlier call of the same tool with the same arguments (bytes identical); body elided to save context (ledger#" + lid + "). Re-run the call or consult the recall ledger to restore it.";
       folded++;
     }
   }
@@ -6656,7 +6685,7 @@ function sealFruitlessBody(body) {
   if (t.length > 240) return false;                 // a long body is a real hit, never sealed
   return /^(no results|no match(es)?|nothing found|no chunks for|not found:|no hits|0 results)/.test(t);
 }
-function sealFruitlessSearches(out) {
+function sealFruitlessSearches(out, sink) {
   if (!dedupeEnabled()) return out;                  // shared switch: off -> history fully untouched
   if (!Array.isArray(out) || out.length < 2) return out;
   // index each assistant turn's tool_call_id -> its function name (scratch tag, stripped before wire)
@@ -6697,8 +6726,11 @@ function sealFruitlessSearches(out) {
     for (let idx = from + 1; idx < to; idx++) {       // keep first & last verbatim, fold the interior
       const m = out[idx];
       if (!m || m.role !== "tool") continue;
+      const sb = (typeof m.content === "string") ? m.content : JSON.stringify(m.content || "");
+      const lid = ledgerKey(sb);
+      if (Array.isArray(sink)) sink.push({ id: lid, kind: "seal", tool: out[m.__ownerIdx].__sealName ? out[m.__ownerIdx].__sealName[m.tool_call_id] : "", body: sb });
       m.content = "[sealed] fruitless search for " + JSON.stringify(m.__sealArgs || "") +
-        " (0 hits, like its neighbours); interior result elided. Re-run the call or consult the recall ledger to restore it.";
+        " (0 hits, like its neighbours); interior result elided (ledger#" + lid + "). Re-run the call or consult the recall ledger to restore it.";
     }
   };
   let runStart = -1, last = -1;
