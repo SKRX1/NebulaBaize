@@ -32,7 +32,7 @@ import json
 import os
 
 # ---- layer-1 tunables (mirror app.js DEDUP_BAR_BYTES_* / dedupeBarBytes) ----
-BAR_BYTES_DEF = 512          # bodies at/over this many bytes are fold candidates
+BAR_BYTES_DEF = 384          # bodies at/over this many bytes are fold candidates
 BAR_BYTES_MIN = 64
 BAR_BYTES_MAX = 8192
 SEAL_MIN_RUN = 2             # fold only when >= this many consecutive misses close the run

@@ -53,14 +53,14 @@ win.eval(code);
 const api = win.__api;
 
 check("the dedupe helper is a real function", typeof api.dedupe === "function");
-check("the default bar is the CREMATOR-mirroring 512", api.defBar === 512, "defBar=" + api.defBar);
+check("the default bar is the CREMATOR-mirroring 384", api.defBar === 384, "defBar=" + api.defBar);
 check("default ON: dedupeEnabled() is true", api.enabled() === true);
 
-// reset to a known ON/512 state before the behaviour tests
-api.setOn(true); api.setBar(512);
+// reset to a known ON/default-bar state before the behaviour tests
+api.setOn(true); api.setBar(api.defBar);
 
 // input builder: alternating assistant(tool_calls) -> tool(result) wire turns
-const BIG = "FILE-BODY::" + "x".repeat(900);          // > 512 bytes, big enough to fold
+const BIG = "FILE-BODY::" + "x".repeat(900);          // > 384 bytes, big enough to fold
 const call = (id, name, argsObj) => ({ role: "assistant", content: "", tool_calls: [{ id, type: "function", function: { name, arguments: JSON.stringify(argsObj) } }] });
 const res = (id, content) => ({ role: "tool", tool_call_id: id, content });
 
@@ -139,17 +139,17 @@ console.log("\n=== K1: master switch OFF -> NOTHING folds (load-bearing) ===");
 
 console.log("\n=== K3: tunable bar -> raising the bar leaves a smaller body unfolded (load-bearing) ===");
 {
-  const MID = "x".repeat(600);                         // > 512 (default folds) but < 8000 (raised bar)
+  const MID = "x".repeat(600);                         // > 384 (default folds) but < 8000 (raised bar)
   api.setBar(8000);
   check("barBytes() reads settings.dedupeBar verbatim", api.barBytes() === 8000, "barBytes=" + api.barBytes());
   const wireUp = [call("a", "grep", { q: "x" }), res("a", MID), call("b", "grep", { q: "x" }), res("b", MID)];
   const outUp = api.dedupe(wireUp);
   check("under a raised 8000-bar a 600B body is NOT folded", outUp[3].content === MID && !/\[dedup\]/.test(outUp[3].content));
-  api.setBar(512);                                     // back to default -> the same 600B DOES fold
+  api.setBar(api.defBar);                              // back to default -> the same 600B DOES fold
   const wireDown = [call("a", "grep", { q: "x" }), res("a", MID), call("b", "grep", { q: "x" }), res("b", MID)];
   const outDown = api.dedupe(wireDown);
-  check("at the default 512-bar the 600B body DOES fold (differential vs raised)", /\[dedup\]/.test(outDown[3].content));
-  api.setBar(512);
+  check("at the default 384-bar the 600B body DOES fold (differential vs raised)", /\[dedup\]/.test(outDown[3].content));
+  api.setBar(api.defBar);
 }
 
 console.log("\n=== S: wiring lock -- apiMessages routes its return through the dedupe ===");

@@ -26,10 +26,10 @@ function ok(name, cond) { if (cond) { pass++; console.log("PASS  " + name); } el
 const m = app.match(/\(function migrateDefaults\(\) \{[\s\S]*?\r?\n\}\)\(\);/);
 if (!m) { console.log("FAIL  could-not-extract migrateDefaults"); process.exit(1); }
 const body = m[0];
-ok("extract-contains-upgrades-table", body.includes('upgrades = [["persona", ""]]') && body.includes('sampling.dv'));
+ok("extract-contains-upgrades-table", body.includes('upgrades = [["persona", ""], ["dedupeBar", 512]]') && body.includes('sampling.dv'));
 
 // run the real body with injected store / DEFAULTS / settings (settings mutated in place).
-function run(bodySrc, { dv, persona, DEFAULTS_PERSONA }) {
+function run(bodySrc, { dv, persona, DEFAULTS_PERSONA, dedupeBar, DEFAULTS_DEDUP }) {
   const writes = [];
   const store = {
     _dv: dv,
@@ -37,7 +37,9 @@ function run(bodySrc, { dv, persona, DEFAULTS_PERSONA }) {
     set(k, v) { writes.push(k); if (k === "sampling.dv") this._dv = v; },
   };
   const DEFAULTS = { defaultsVersion: 1, persona: DEFAULTS_PERSONA };
+  if (DEFAULTS_DEDUP !== undefined) DEFAULTS.dedupeBar = DEFAULTS_DEDUP;
   const settings = { persona, defaultsVersion: 1 };
+  if (dedupeBar !== undefined) settings.dedupeBar = dedupeBar;
   new Function("store", "DEFAULTS", "settings", bodySrc)(store, DEFAULTS, settings);
   return { settings, store, writes };
 }
@@ -66,6 +68,18 @@ const NEWP = "你叫“星云白泽”简称“星云”，是我创造了你，
   const r = run(body, { dv: 1, persona: "", DEFAULTS_PERSONA: NEWP });
   ok("S3 already-migrated -> no promotion", r.settings.persona === "");
   ok("S3 already-migrated -> no writes at all", r.writes.length === 0);
+}
+
+// S4: dedupeBar promoted from the OLD shipped default (512) to the new one (384) under an old version.
+{
+  const r = run(body, { dv: 0, persona: NEWP, dedupeBar: 512, DEFAULTS_PERSONA: NEWP, DEFAULTS_DEDUP: 384 });
+  ok("S4 stale dedupeBar=512 promoted to new default 384", r.settings.dedupeBar === 384, "got " + r.settings.dedupeBar);
+}
+
+// S5 (guard, load-bearing): an owner-chosen CUSTOM dedupeBar under an old version -> left untouched.
+{
+  const r = run(body, { dv: 0, persona: NEWP, dedupeBar: 1024, DEFAULTS_PERSONA: NEWP, DEFAULTS_DEDUP: 384 });
+  ok("S5 custom dedupeBar=1024 NOT clobbered", r.settings.dedupeBar === 1024, "got " + r.settings.dedupeBar);
 }
 
 // ---- DECOY: replace the whole `=== prevDefault` equality with a bare `true` so EVERY field is
