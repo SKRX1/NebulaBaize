@@ -183,4 +183,26 @@ Date:   <YYYY-MM-DD>
 
 ---
 
+## 填空签署条（可直接发给贡献者）/ Fill-in Sign-off Block (send-ready)
+
+把下面这段单独发给贡献者；他填上姓名 + 日期回贴即完成签署（与文末「签署示例」等效）：
+
+> 我已阅读并同意本仓库 CLA（CLA.md v1.0）。
+> I have read and agree to the CLA (CLA.md v1.0 of this repository).
+>
+> Signed（姓名 / GitHub handle）：＿＿＿＿＿＿＿＿＿＿＿＿
+> Date 日期：＿＿＿＿＿＿
+> Contribution（本次 PR 涵盖范围，留空 = 本 PR 全部）：＿＿＿＿＿＿＿＿＿＿
+
+Send this block to the contributor; they fill name + date and reply to complete
+the CLA (equivalent to the Sign-off example at the foot of this file):
+
+> I have read and agree to the CLA (CLA.md v1.0 of this repository).
+>
+> Signed (name / GitHub handle): ________________
+> Date: ____________
+> Contribution (scope of this PR; blank = all of it): ________________
+
+---
+
 *Copyright (c) 2026 时空象容 · Nebula Baize · CLA v1.0 (permissive, no assignment)*
