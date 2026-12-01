@@ -1,5 +1,5 @@
 # 星云白泽 · Nebula Baize
-[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](LICENSE) [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-pink.svg)](https://github.com/sponsors/SKRX1)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](LICENSE) [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-pink.svg)](https://github.com/sponsors/WSG1988)
 
 > 一个原创的**应用层**智能体——网关、运行时、技能、记忆与 Web 前端，
 > 底层 **powered by Strata** 推理引擎。

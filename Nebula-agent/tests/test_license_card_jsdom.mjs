@@ -3,14 +3,14 @@
 // What this locks: the About page license-card has exactly three rows and the
 // owner-pinned state established on branch public-clean (commits e9e20e8 / 758c2e9):
 //   License  -> <a href=".../blob/main/LICENSE">AGPL-3.0</a>  (real repo LICENSE link)
-//   Source   -> <a href="https://github.com/SKRX1/NebulaBaize">GitHub</a>
+//   Source   -> <a href="https://github.com/WSG1988/NebulaBaize">GitHub</a>
 //   Support  -> <a href="#donate">Local QR codes</a>          (GitHub Sponsors REMOVED;
-//               the SKRX1 sponsors account is not open yet, so a sponsors link = drift)
+//               the WSG1988 sponsors account is not open yet, so a sponsors link = drift)
 //
 // The gate asserts:
 //   S1 has_sponsors = false (no anchor href containing "/sponsors/" inside the card)
-//   S2 license  href == https://github.com/SKRX1/NebulaBaize/blob/main/LICENSE  (exact)
-//   S3 source   href == https://github.com/SKRX1/NebulaBaize                    (exact)
+//   S2 license  href == https://github.com/WSG1988/NebulaBaize/blob/main/LICENSE  (exact)
+//   S3 source   href == https://github.com/WSG1988/NebulaBaize                    (exact)
 //   S4 donate   href == #donate and it is the ONLY anchor in that row           (exact)
 //   S5 the card exists (scoping anchor: first dt = about.license.license)
 //
@@ -27,8 +27,8 @@ import { JSDOM } from 'jsdom';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const INDEX = path.join(HERE, '..', 'serve', 'web', 'index.html');
 
-const LICENSE_HREF = 'https://github.com/SKRX1/NebulaBaize/blob/main/LICENSE';
-const SOURCE_HREF = 'https://github.com/SKRX1/NebulaBaize';
+const LICENSE_HREF = 'https://github.com/WSG1988/NebulaBaize/blob/main/LICENSE';
+const SOURCE_HREF = 'https://github.com/WSG1988/NebulaBaize';
 const DONATE_HREF = '#donate';
 
 const FAILS = [];
@@ -110,7 +110,7 @@ ck('S5-S4 real license-card passes every lock', realFails.length === 0,
 const decoy = html
   .replace(
     '<dd><a href="#donate" data-i18n="about.license.donate.local">Local QR codes</a></dd>',
-    '<dd><a href="https://github.com/sponsors/SKRX1" target="_blank" rel="noopener noreferrer">GitHub Sponsors</a> \u00b7 <a href="#donate" data-i18n="about.license.donate.local">Local QR codes</a></dd>')
+    '<dd><a href="https://github.com/sponsors/WSG1988" target="_blank" rel="noopener noreferrer">GitHub Sponsors</a> \u00b7 <a href="#donate" data-i18n="about.license.donate.local">Local QR codes</a></dd>')
   .replace(LICENSE_HREF, 'https://example.com/NOT-LICENSE');
 const decoyFails = checkLicenseCard(new JSDOM(decoy).window.document);
 decoyFails.forEach((f) => console.log('   D ' + f));

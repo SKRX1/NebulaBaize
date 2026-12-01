@@ -9,7 +9,7 @@ their contributions".
 
 This script turns exactly that line into a machine check: every git commit
 author email MUST appear in the signed-CLA whitelist. Today it is ALL GREEN
-because 100% of the commits are the owner's own (SKRX1) or local agent
+because 100% of the commits are the owner's own (WSG1988) or local agent
 co-commits. The gate's job is the day an un-signed author shows up (after
 merging an external PR): it turns RED immediately, protecting the owner's
 right to single-handedly issue commercial licenses (dual-licensing model).
@@ -38,12 +38,13 @@ import sys
 # --- default roster (kept in sync with config/cla_signers.json) -------------
 # These cover the CURRENT reality: the owner's GitHub noreply identity plus the
 # local co-commit identities used by the agent/automation on the owner's behalf
-# (the owner = 时空象容 / SKRX1 is the copyright holder, so his own tooling's
+# (the owner = 时空象容 / WSG1988 is the copyright holder, so his own tooling's
 # commits are authorized by definition). A brand-NEW author email (a real
 # external contributor) is NOT in the default and must be added to the JSON
 # after signing — which is exactly the moment the gate earns its keep.
 DEFAULT_SIGNERS = [
-    "58912948+skrx1@users.noreply.github.com",   # the owner (GitHub noreply)
+    "58912948+skrx1@users.noreply.github.com",    # owner, old login (historical commits)
+    "58912948+wsg1988@users.noreply.github.com",   # owner, current login (GitHub noreply)
     "agent@local",                                # local agent co-commits (owner-authorized)
     "strata@local",                               # local automation co-commits (owner-authorized)
 ]

@@ -1,7 +1,7 @@
 # cla-gate: executable version of the COMMERCIAL-LICENSE.md "CLA pre-check"
 # list. It checks that every git commit author is on the signed roster
 # (Nebula-agent/config/cla_signers.json). Today this is ALL GREEN because every
-# author is the owner (SKRX1) or owner-authorized local tooling; an un-signed
+# author is the owner (WSG1988) or owner-authorized local tooling; an un-signed
 # author showing up after merging an external PR is exactly the RED case this
 # gate exists to catch — it protects the owner's right to issue commercial
 # licenses over contributions (dual licensing) without losing unilateral control.

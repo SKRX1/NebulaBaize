@@ -2,7 +2,7 @@
 """secret_scan.py —— 把"token 是否泄露进将被公开的 git 内容"这道手工审计固化成自动门禁。
 
 动机：本仓库的 GitHub token 全程只应经 env / --token-file 传入，绝不落进任何会被推到
-公开库（SKRX1/NebulaBaize）的文件里。一次手工审计（对远端那一棵树 grep 真实 token 值
+公开库（WSG1988/NebulaBaize）的文件里。一次手工审计（对远端那一棵树 grep 真实 token 值
 模式，零命中）坐实了它是干净的。本脚本把那套判据固化下来，供三处复用同一个真相源：
 
   1) 本地：python -X utf8 tools/secret_scan.py            # 扫当前工作区所有【被 git 跟踪】文件
