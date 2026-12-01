@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-02-a`（commit `3cebed1dfc430b1a97dabe1915cffde942966358` = `3cebed1`，固化本轮 CREMATOR 风格上下文减法三层（去重重复工具结果 / 失败搜索封存 / 可逆折叠账本）+ 后端 /api/ledger 端点 + 折叠账本还原面板 + zh/en 设计文档；6 个 commit `3603bbb`..`3cebed1`。实测：全套 `run_tests.py --full` 跑出 `REGRESSION: ALL GREEN`（rc=0）且 post-green 钩子 checkout 最新 tag `-a` 复验 → `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`；运行 8099 实测新路由 GET /api/ledger → HTTP 200（非 404）坐实重启生效；前端纯函数为 wire 组装层静态读盘即生效；numstat==--ignore-cr-at-eol 零行尾污染；origin/main...HEAD 0 0；本 `-a` 登记 commit（追加本节 + 上方速览 -a 行）自身是 `-a` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -a 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-j`（commit `8cbfa757a87d29f3007188a5040640e290dfcacf` = `8cbfa75`，固化本轮 README「开始使用」第3步消歧（Linux/macOS 用环境变量传参不改 `run_standalone.bat`）+ `docs/MEMORY-GUIDE` 第6节补记忆库 POSIX 路径说明（中英对称各改，纯文档）；实测：全套 `run_tests.py --full` 跑出 `REGRESSION: ALL GREEN` 且 post-green 钩子 checkout 最新 tag `-j` 复验 → `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`、numstat==--ignore-cr-at-eol 零行尾污染、origin/main...HEAD 0 0；登记 `-j` 的这笔账本 commit（追加本节 + 上方速览 -j 行）自身是 `-j` 的下一代、按惯例未命名，留作下一个 baseline 候选；baseline tag -j 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-i`（commit `295298eae2a40c2c1f26604a8e34ec70d62b1052`，本账本登记点 commit 本身命名作回滚点（仿 -h/12-01-g/11-25-c 惯例）：登记 `-h` 的那笔账本 commit 295298e（docs(ledger): register v-baseline-2026-12-01-h + fix -g speedline commit placeholder）被命名为 `-i`。实测：全套 --full 回归 ALL GREEN（含 post-green checkout 最新 tag -i 复验 `VERDICT: TAG IS A WORKING ROLLBACK POINT`）、ledger S8 真实仓库自举 rc=0 ALL GREEN、numstat==--ignore-cr-at-eol 零行尾污染、origin/main...HEAD 0 0。本 `-i` 登记 commit（追加本节 + 上方速览 -i 行的这笔提交）自身是 `-i` 的下一代、按惯例未命名，留作下一个 baseline 候选；baseline tag -i 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-h`（commit `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8`，本账本登记点 commit 本身命名作回滚点（仿 -c/12-01-g 惯例）：登记 `-g` 的那笔账本 commit e4f471f（docs(ledger): register v-baseline-2026-12-01-g）被命名为 `-h`。本 `-h` 登记 commit 自身（即本行所在提交）是 `-h` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -h 按惯例本地保留不推、E/F 双盘 bundle 兜底）
@@ -1799,4 +1800,24 @@ git tag -a v-baseline-2026-12-01-i 295298eae2a40c2c1f26604a8e34ec70d62b1052 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-01-j 8cbfa757a87d29f3007188a5040640e290dfcacf -F <msg-file>
+```
+
+## 2026-12-02 系列：当前最新回滚点升级到 a（CREMATOR 风格上下文减法三层 + /api/ledger + 消费者面板）
+
+本轮给功能 HEAD `3cebed1`（含 6 个 commit `3603bbb`..`3cebed1`：工具结果减法开关+阈值 / 失败搜索封存 / 可逆折叠账本后端端点 / 前端 producer / 前端 consumer 面板 / 中英设计文档）补打命名回滚点 `v-baseline-2026-12-02-a`。这是本轮三项拍板里「打本地 baseline tag 固化回滚点」的落地点；本 `-a` 登记 commit（追加本节 + 上方速览 -a 行）自身是 `-a` 的下一代、按惯例未命名，留作下一 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-02-a | `3cebed1dfc430b1a97dabe1915cffde942966358` | CREMATOR 风格上下文减法三层（去重/封存/可逆账本）+ 后端 /api/ledger + 消费者还原面板 + 中英设计文档；baseline tag -a 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮坐实事实
+
+`-a` 于上一轮已打在 `3cebed1`，本轮仅将其补登进本账本（速览 + 独立节）。实测证据：全套 `run_tests.py --full` 跑出 `REGRESSION: ALL GREEN`（rc=0，含本轮 5 个新登记门禁 seal/dedupe/fold_ledger/ledger_mgr/ledger_endpoint 的 PASS 行均现身）且 post-green 钩子 checkout 最新 tag `-a` 复验 → `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`；运行 8099 实测 `GET /api/ledger?n=3` → HTTP 200 `{"entries":[],"count":0}`（非 404）坐实重启后新路由已加载；前端纯函数（dedupe/seal/renderLedgerManager）为 wire 组装层静态读盘即生效；本轮另含 E/F 双盘 bundle 固化含 `-a` 的最终权威 HEAD，并 ls-remote 探针坐实 `-a` 在两盘 bundle 内；tag 链 `v-baseline-2026-12-02-a` 单 tag（覆盖窗 [a..a]）无断层。
+
+### 重建命令（如需精确恢复命名回滚点 a）
+
+```bash
+git tag -a v-baseline-2026-12-02-a 3cebed1dfc430b1a97dabe1915cffde942966358 -F <msg-file>
 ```

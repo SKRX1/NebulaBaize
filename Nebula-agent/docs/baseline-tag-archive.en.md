@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-12-02-a` (commit `3cebed1dfc430b1a97dabe1915cffde942966358` = `3cebed1`, pinning this round's CREMATOR-style context-subtraction three layers (dedupe identical tool results / fruitless-search sealing / reversible fold-ledger) + the backend /api/ledger endpoint + the fold-ledger consumer restore panel + the zh/en design doc; 6 commits `3603bbb`..`3cebed1`. Verified: the full `run_tests.py --full` produced `REGRESSION: ALL GREEN` (rc=0) and the post-green hook checked out the latest tag `-a` and re-verified -> `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`; the live 8099 measured the new route GET /api/ledger -> HTTP 200 (not 404), confirming the restart took; the frontend pure functions are wire-assembly-layer and go live on static disk read; numstat==--ignore-cr-at-eol (zero line-ending churn); origin/main...HEAD 0 0. This `-a`-registration ledger commit (adding this section + the speedline -a line above) is itself the next child of `-a`, left unnamed per convention as the next baseline candidate; baseline tag -a is kept local-only per convention, with the E/F dual-disk bundle as backstop.)
 > Current latest rollback point = `v-baseline-2026-12-01-j` (commit `8cbfa757a87d29f3007188a5040640e290dfcacf` = `8cbfa75`, pinning this round's README "Getting started" step 3 disambiguation (on Linux/macOS pass environment variables instead of editing `run_standalone.bat`) + the `docs/MEMORY-GUIDE` section-6 POSIX memory-library path note (symmetric zh/en edits, doc-only). Verified: the full `run_tests.py --full` produced `REGRESSION: ALL GREEN` and the post-green hook checked out the latest tag `-j` and re-verified -> `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`; numstat==--ignore-cr-at-eol (zero line-ending churn); origin/main...HEAD 0 0. This `-j`-registration ledger commit (the one adding this section + the speedline -j line above) is itself the next child of `-j`, left unnamed per convention as the next baseline candidate; baseline tag -j is kept local-only per convention, with the E/F dual-disk bundle as backstop.)
 > Current latest rollback point = `v-baseline-2026-12-01-i`（commit `295298eae2a40c2c1f26604a8e34ec70d62b1052`，the ledger-registration commit itself named as a rollback point (per the -h / 12-01-g / 11-25-c convention): the ledger commit 295298e that registered `-h` (docs(ledger): register v-baseline-2026-12-01-h + fix -g speedline commit placeholder) is named `-i`. Verified: full `--full` regression ALL GREEN (incl. the post-green hook checking out the newest tag -i -> `VERDICT: TAG IS A WORKING ROLLBACK POINT`), ledger S8 real-repo bootstrap rc=0 ALL GREEN, numstat==--ignore-cr-at-eol zero line-ending pollution, origin/main...HEAD 0 0. The `-i`-registration commit itself (this submission adding this section plus the speedline -i line above) is the next generation after `-i`, left unnamed per convention as the next baseline candidate; baseline tag -i is kept local-only per convention, E/F dual-disk bundle as backstop）
 > Current latest rollback point = `v-baseline-2026-12-01-h` (commit `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8`, the ledger-registration commit itself named as a rollback point, per the -c / 12-01-g convention): the very commit e4f471f that registered `-g` (docs(ledger): register v-baseline-2026-12-01-g) is named `-h`. The `-h`-registration commit itself (the submission this line lives in) is the next generation after `-h`, left unnamed per convention as the next baseline candidate; baseline tag -h kept local per convention, not pushed, E/F dual-drive bundle as backstop)
@@ -1599,4 +1600,24 @@ This round cuts a named rollback point `v-baseline-2026-12-01-j` at the function
 
 ```bash
 git tag -a v-baseline-2026-12-01-j 8cbfa757a87d29f3007188a5040640e290dfcacf -F <msg-file>
+```
+
+## 2026-12-02 series: current latest rollback point upgraded to a (CREMATOR-style three-layer context subtraction + /api/ledger + consumer panel)
+
+This round cuts a named rollback point `v-baseline-2026-12-02-a` at the functional HEAD `3cebed1` (6 commits `3603bbb`..`3cebed1`: the tool-result subtraction switch+bar / fruitless-search sealing / the reversible fold-ledger backend endpoint / the frontend producer / the frontend consumer panel / the zh+en design doc). This is the landing point of the round's decision "cut a local baseline tag to pin the rollback point". This `-a`-registration ledger commit (adding this section + the speedline -a line above) is itself the next child of `-a`, left unnamed per convention as the next baseline candidate.
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-02-a | `3cebed1dfc430b1a97dabe1915cffde942966358` | CREMATOR-style three-layer context subtraction (dedupe / sealing / reversible ledger) + backend /api/ledger + consumer restore panel + zh/en design doc; baseline tag -a kept local-only, E/F dual-disk bundle as backstop |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote origin confirmed absent this tag; baseline tags are kept local-only, the remote carries only main, with the E/F dual-disk bundle as backstop).
+
+### Facts verified this round
+
+`-a` was already cut at `3cebed1` in the previous round; this round only registers it into this ledger (speedline + standalone section). Verified evidence: the full `run_tests.py --full` produced `REGRESSION: ALL GREEN` (rc=0, with this round's 5 newly-registered gates seal/dedupe/fold_ledger/ledger_mgr/ledger_endpoint all showing PASS lines) and the post-green hook checked out the latest tag `-a` and re-verified -> `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`; the live 8099 measured `GET /api/ledger?n=3` -> HTTP 200 `{"entries":[],"count":0}` (not 404), confirming the new route loaded after the restart; the frontend pure functions (dedupe/seal/renderLedgerManager) are wire-assembly-layer and go live on static disk read; this round also ran the E/F dual-disk bundle to fix the final authoritative HEAD containing `-a`, with an ls-remote probe confirming `-a` is inside both bundles; the tag chain `v-baseline-2026-12-02-a` is a single tag (coverage window [a..a]) with no gap.
+
+### Rebuild command (to precisely restore named rollback point a)
+
+```bash
+git tag -a v-baseline-2026-12-02-a 3cebed1dfc430b1a97dabe1915cffde942966358 -F <msg-file>
 ```
