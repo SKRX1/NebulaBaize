@@ -354,3 +354,5 @@ README「开始使用」补 POSIX 启动的权威落点=第4步与「前置条�
 改前端按钮运行时配色：先实算候选 token 的双主题 WCAG(字对比+vs底亮眼)，为"实心暖底上的深字"新增单一真源 token(如 --st-warn-ink，两主题同值放 :root 即继承)，禁硬编码；用 id 特异性(#x-btn)覆盖 .st-btn--secondary 不建全局类。
 tokens.css 是 i/lf w/mixed：用二进制 splitlines(keepends) 插入后，工作树 mixed 会让 git numstat 虚高(既有 mixed 噪声)，须把工作树归一为 index 的 LF(仅 replace CRLF→LF)使 numstat==--ignore-cr-at-eol，真实改动行数才显真值。
 打 baseline tag 的前置三连核实必跑：HEAD 是否就是已 push 的权威 commit(git rev-parse HEAD + log) + 当天无同名 tag(git tag -l "v-baseline-<今天日期>*") + 本地远端 0 0；三者齐才 tag -a 指定 HEAD，rev-list -n1 deref 核验，ls-remote 确认远端无该 tag(仅本地)。tag 指向 commit 与工作树是否脏无关，别线 M 漂移不阻塞也不裹入打 tag 动作。
+
+baseline tag 命名日歧义(系统时钟日 vs 业务记账日并存)：本仓账本『当前最新回滚点』速览节记的是业务记账日，可能与 commit 实际 ci(系统日)不一致(如 v-baseline-2026-12-08-a 的 ci 实为 2026-12-01，两套日期已长期并存非错误)；判新 baseline tag 命名日一律续『当前最新回滚点』速览节的业务日字母(时间线单调递增最自洽、与账本『当前最新』语义对齐)，勿按 commit ci 系统日另起更旧日期号致速览日期倒挂；遇此歧义不再弹决策卡停等，默认按速览业务日续字母直接打。
