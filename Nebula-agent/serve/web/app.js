@@ -5086,7 +5086,7 @@ async function recallKnowledge(query) {
 const GLOBAL_ROOT = "E:/Nebula/NebulaBaize/.Nebula-memory";   // inside FS_ALLOW (E:/Nebula); auto-created on first write
 const MEMORY_STORES = {
   rules:      {key: "rules",      title: "rules",      file: "RULES.md",                    gfile: "RULES.md",        re: /```propose-rules\s*\n([\s\S]*?)```/i,      audit: ".Nebula-memory/auto-rules.md",      maxPerTurn: 5, maxChars: 200, maxLines: 80,  grounding: true},
-  knowledge:  {key: "knowledge",  title: "knowledge",  file: ".Nebula-memory/knowledge.md",  gfile: "knowledge.md",    re: /```propose-knowledge\s*\n([\s\S]*?)```/i,  audit: ".Nebula-memory/auto-knowledge.md",  maxPerTurn: 8, maxChars: 300, maxLines: 200, grounding: false},
+  knowledge:  {key: "knowledge",  title: "knowledge",  file: ".Nebula-memory/knowledge.md",  gfile: "knowledge.md",    re: /```propose-knowledge\s*\n([\s\S]*?)```/i,  audit: ".Nebula-memory/auto-knowledge.md",  maxPerTurn: 8, maxChars: 300, maxLines: 300, grounding: false},
   experience: {key: "experience", title: "experience", file: ".Nebula-memory/experience.md", gfile: "experience.md",  re: /```propose-experience\s*\n([\s\S]*?)```/i, audit: ".Nebula-memory/auto-experience.md", maxPerTurn: 8, maxChars: 400, maxLines: 300, grounding: false},
 };
 const MEMORY_ORDER = ["rules", "knowledge", "experience"];
