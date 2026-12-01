@@ -122,6 +122,23 @@
 4. 启动：Windows 双击 `星云白泽.bat` 会启动一个按需拉起网关的看门狗；或直接在 `Nebula-agent/` 下运行
    `run_standalone.bat` / `run_standalone.sh`。在浏览器打开本地前端（默认 http://127.0.0.1:8099）。
 
+### 在 Linux / macOS 上启动
+
+上面的步骤在 Linux 与 macOS 上同样适用——POSIX 启动器已在仓库内（`run_standalone.sh` /
+`gw_watchdog.sh` / `星云白泽.sh`，与 Windows 的 `.bat` 一一对应）。把第 4 步换成下面任一方式即可：
+
+- **一键守护（推荐，等价于 Windows 双击 `星云白泽.bat`）：** 在仓库根运行 `bash 星云白泽.sh`。
+  它只拉起网关看门狗 `gw_watchdog.sh`，由后者在 8099 缺失时自动拉起 `run_standalone.sh`（内建崩溃
+  自愈重启循环），本脚本随即退出、不占终端。
+- **前台直跑：** `bash Nebula-agent/run_standalone.sh`。直接在前台跑网关，崩溃同样有自动重启循环；
+  Ctrl-C，或在 `Nebula-agent/` 下创建 `.gw_stop.flag` 可软停该循环。
+- **指向自定义上游：** 脚本读取环境变量，按需传入即可（与第 3 步一致）：
+  `UPSTREAM_URL=http://127.0.0.1:8080/v1 MODEL=strata PORT=8099 bash Nebula-agent/run_standalone.sh`。
+  接云端端点再补 `API_KEY=sk-...`；`AGENT_MODE=0` 可切成纯透传代理模式。
+
+前提是先按第 1 步 `bash setup.sh` 建好 `.venv`（venv 解释器为 `.venv/bin/python`，启动器会自动找到它）。
+启动后用浏览器打开 `http://127.0.0.1:8099` 即可。
+
 ### 前置条件
 
 - **Python 3.14（建议装最新补丁版；最低 3.10）** — 必需。Windows 上 `setup.bat` 会先探测本机已有的

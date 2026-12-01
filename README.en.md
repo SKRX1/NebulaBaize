@@ -134,6 +134,26 @@ the gateway to forward; the frontend only ever sees `api_key_set: true` and neve
    or run `run_standalone.bat` / `run_standalone.sh` directly under `Nebula-agent/`. Open the local
    frontend (default http://127.0.0.1:8099).
 
+### Starting on Linux / macOS
+
+The steps above apply on Linux and macOS too — the POSIX launchers ship in the repo
+(`run_standalone.sh` / `gw_watchdog.sh` / `星云白泽.sh`, each a one-to-one counterpart of its Windows
+`.bat`). Swap step 4 for whichever of these you prefer:
+
+- **One-shot watchdog (recommended, the equivalent of double-clicking `星云白泽.bat` on Windows):**
+  from the repo root run `bash 星云白泽.sh`. It only brings up the gateway watchdog `gw_watchdog.sh`,
+  which in turn auto-launches `run_standalone.sh` (with its crash-restart loop) whenever 8099 is down;
+  the launcher then exits and does not hold the terminal.
+- **Run in the foreground:** `bash Nebula-agent/run_standalone.sh`. Runs the gateway directly with the
+  same crash-restart loop; Ctrl-C, or create `.gw_stop.flag` under `Nebula-agent/`, soft-stops that loop.
+- **Point at a custom upstream:** the script reads environment variables — pass them as needed (same as
+  step 3): `UPSTREAM_URL=http://127.0.0.1:8080/v1 MODEL=strata PORT=8099 bash Nebula-agent/run_standalone.sh`.
+  Add `API_KEY=sk-...` for a cloud endpoint; set `AGENT_MODE=0` for a transparent-proxy-only mode.
+
+The only prerequisite is step 1's `bash setup.sh`, which creates the `.venv` (the venv interpreter lives
+at `.venv/bin/python`, which the launchers find automatically). Once it is up, open `http://127.0.0.1:8099`
+in a browser.
+
 ### Prerequisites
 
 - **Python 3.14 (latest patch recommended; 3.10 minimum)** — required. On Windows `setup.bat`
