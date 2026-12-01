@@ -287,6 +287,14 @@ def _web_build() -> str:
 # of the gateway/engine, not part of any project.
 INTERRUPT_LOG = os.environ.get("STRATA_INTERRUPT_LOG",
                                os.path.join(ROOT, "logs", "interrupt-log.jsonl"))
+
+# [CREMATOR layer-3 reversible ledger 2026-12-01] the fold ledger: when the layer-1/2 subtraction
+# folds a tool result away, the ORIGINAL body is parked here keyed by a stable recall id so it can
+# be restored on demand. Append-only JSONL (one record per line) -- a fold must never rewrite or
+# drop an earlier record. Lives under data/ (runtime state, gitignored); override with STRATA_LEDGER.
+LEDGER = os.environ.get("STRATA_LEDGER", os.path.join(ROOT, "data", "recall-ledger.jsonl"))
+LEDGER_TAIL_MAX = 500               # hard cap for GET ?n=
+LEDGER_MAX_BYTES = 4_000_000        # rotate the fold ledger past this size (kept .1 once)
 ILOG_MAX_BYTES = 2_000_000        # rotate past this size
 ILOG_KEEP_ON_ROTATE = 500         # newest lines carried into the fresh file
 ILOG_TAIL_MAX = 500               # hard cap for GET ?n=
@@ -492,6 +500,58 @@ def parse_tool_args(raw):
 from toolcall_parse import (text_tool_calls, looks_like_narration, hallucinated_tool_call,
                             _norm_tool, _prefix_tool_map, _CALL_FUNC_RE, _CALL_PARAM_RE,
                             _STRAY_CALL_TAG_RE, _ANY_CALL_MARKUP, _NARRATE_RE, _DONE_RE)
+
+# [CREMATOR layer-3] append one fold record and read the newest record for a recall id.
+def _ledger_append(path: str, entry: dict) -> None:
+    """Append one fold record as a single JSON line (creates the dir; rotates past the cap)."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    try:
+        if os.path.getsize(path) > LEDGER_MAX_BYTES:
+            _ledger_rotate(path)
+    except OSError:
+        pass                                  # a failed rotation must not fail the fold write
+
+
+def _ledger_rotate(path: str) -> None:
+    """Logrotate-style, best effort: the old ledger moves aside once, the newest half stays."""
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            lines = fh.readlines()
+    except OSError:
+        return
+    try:
+        with open(path + ".1", "w", encoding="utf-8") as fh:      # full old ledger, kept once
+            fh.writelines(lines)
+        keep = lines[-max(1, len(lines) // 2):]
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.writelines(keep)
+    except OSError:
+        pass
+
+
+def _ledger_find(path: str, recall_id: str):
+    """Return the newest record whose id == recall_id, or None. Scan from the tail (newest wins)."""
+    if not recall_id:
+        return None
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            lines = fh.readlines()
+    except OSError:
+        return None
+    for line in reversed(lines):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(rec, dict) and rec.get("id") == recall_id:
+            return rec
+    return None
+
 
 def _ilog_append(path: str, entry: dict) -> None:
     """Append one interruption record as a single JSON line (creates the dir if needed)."""
@@ -2131,6 +2191,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path.rstrip("/") == "/api/interrupt-log":
             self._api_interrupt_log(method)
             return True
+        if path.rstrip("/") == "/api/ledger":
+            self._api_ledger(method)   # [CREMATOR layer-3 2026-12-01] fold ledger: store the elided body, restore by recall id
+            return True
         if path.rstrip("/") == "/api/sampling-snapshot":
             self._api_sampling_snapshot(method)   # [sampling snapshot 2026-11-24] 整套采样设置落盘
             return True
@@ -2981,6 +3044,67 @@ class GatewayHandler(BaseHTTPRequestHandler):
     # died in (thinking / answering / which tool was running). Without this file "it just
     # stopped" left no evidence at all: engine went silent, a tool wedged, or the socket
     # dropped were indistinguishable after the fact. JSONL so it stays greppable and cheap.
+    def _api_ledger(self, method: str):
+        """POST {"entry": {id, kind, tool, body}} appends a fold record keyed by a stable recall id;
+        GET ?id=<recall_id> returns {found, entry} (newest match) or {found:false}; GET ?n=<k> tails.
+        The fold ledger is append-only -- a POST never rewrites earlier records (CREMATOR reversibility)."""
+        path = LEDGER
+        if method == "POST":
+            body = self._read_json()
+            entry = body.get("entry") if isinstance(body, dict) else None
+            if not isinstance(entry, dict) or not entry.get("id"):
+                self._json(400, {"error": {"type": "invalid_request",
+                                       "message": "entry with a non-empty id required"}})
+                return
+            # normalise into a fixed-shape record so GET/restore has a stable contract
+            rec = {"id": str(entry["id"]),
+                   "kind": str(entry.get("kind", "dedup")),
+                   "tool": str(entry.get("tool", "")),
+                   "body": entry.get("body") if isinstance(entry.get("body"), str) else json.dumps(entry.get("body", ""), ensure_ascii=False)}
+            try:
+                _ledger_append(path, rec)
+            except OSError as e:
+                self._json(500, {"error": {"type": "internal", "message": f"cannot write ledger: {e}"}})
+                return
+            self._json(200, {"ok": True, "id": rec["id"]})
+            return
+        if method != "GET":
+            self._json(405, {"error": {"type": "method_not_allowed",
+                                     "message": f"{method} not allowed"}})
+            return
+        query = self.path.split("?", 1)[1] if "?" in self.path else ""
+        want_id = ""
+        n = 50
+        for part in query.split("&"):
+            if part.startswith("id="):
+                from urllib.parse import unquote
+                want_id = unquote(part[3:])
+            elif part.startswith("n="):
+                try:
+                    n = max(1, min(LEDGER_TAIL_MAX, int(part[2:])))
+                except ValueError:
+                    pass
+        if want_id:
+            rec = _ledger_find(path, want_id)
+            self._json(200, {"found": rec is not None, "entry": rec})
+            return
+        try:
+            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                lines = fh.readlines()
+        except OSError:
+            lines = []
+        entries = []
+        for line in lines[-n:]:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                entries.append(json.loads(line))
+            except ValueError:
+                continue
+        self._json(200, {"entries": entries, "count": len(entries)})
+
+
     def _api_interrupt_log(self, method: str):
         """POST /api/interrupt-log {"entry": {...}} appends; GET /api/interrupt-log?n=50 tails."""
         path = INTERRUPT_LOG
