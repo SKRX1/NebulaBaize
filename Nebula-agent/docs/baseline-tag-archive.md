@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-02-e`（commit `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc` = `93d4c5f`，固化本轮 test_default_hint_parity 第三轮扩面至 67 断言（SPECS 追加 memCompactIdleSec/memActivityGraceSec/answerFloor + 补 autoresumeMax.hint/csbudget.range/ctxRefBudget.range 三漏锁边 + defNum 带引号数字分支）；其后的 RULES 别线 chore（2eadb02）与 CHANGELOG 补登（54c16db）按惯例不命名回滚点，是 `-e` 的后代；baseline tag 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-02-d`（commit `edf714003009d8bff5fc9ea48ac7c6a9941da50d` = `edf7140`，固化本轮 dedupeBar 出厂默认降到 384 + 表驱动 12 字段「默认数字×说明文案」三边对账门禁 + docs 512→384 补修 + CHANGELOG 补登（功能 HEAD edf7140，含本轮全部 5 笔改动；baseline tag 按惯例仅本地不推、E/F 双盘 bundle 兜底））
 > 当前最新回滚点 = `v-baseline-2026-12-02-c`（commit `6b99f4f76cd7c2bb475441f5790d6e401b320a50` = `6b99f4f`，「账本登记 commit 本身命名作回滚点」——即上一笔登记 `-b` 的账本 commit `6b99f4f`（docs(ledger): register v-baseline-2026-12-02-b as current rollback point）被命名为 `-c`（仿 `-h`/`-i`/12-01-c 惯例）；实测：全套 `run_tests.py` 跑出 `REGRESSION: ALL GREEN`（HEAD `6b99f4f` 纯文档补登零破坏）、numstat==--ignore-cr-at-eol 零行尾污染、push 后 origin/main...HEAD 0 0、ledger S8 真实仓库自举 rc=0；本 `-c` 登记 commit（追加本节 + 上方速览 -c 行）自身是 `-c` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -c 按惯例本地保留不推、E/F 双盘 bundle 兜底（ls-remote 探针坐实 -c 在两盘 bundle 内））
 > 当前最新回滚点 = `v-baseline-2026-12-02-b`（commit `60b3f900c2906b93e48f133cb5cad8480d34a071` = `60b3f90`，固化本轮 CREMATOR 三层上下文折叠落账：loop.py 后端在 wire COPY 上做可逆折叠（权威 history 逐字不动、缓存前缀字节稳定）+ 账本面板累计节省（http_server._api_ledger 按 id tail-wins 去重逐条累加省下字节）+ hygiene 真处理（本轮新增那条 swallow 补 [ledger-warn] stderr 日志消掉，基线诚实降回 http_server=30）；实测：全套 `run_tests.py` 跑出 `REGRESSION: ALL GREEN`、numstat==--ignore-cr-at-eol 零行尾污染、push 后 origin/main...HEAD 0 0、ledger S8 真实仓库自举 rc=0；本 `-b` 登记 commit（追加本节 + 上方速览 -b 行）自身是 `-b` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -b 按惯例本地保留不推、E/F 双盘 bundle 兜底（ls-remote 探针坐实 -b 在两盘 bundle 内））
@@ -1883,4 +1884,24 @@ git tag -a v-baseline-2026-12-02-c 6b99f4f76cd7c2bb475441f5790d6e401b320a50 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-02-d edf714003009d8bff5fc9ea48ac7c6a9941da50d -F <msg-file>
+```
+
+## 2026-12-02 系列（续）：当前最新回滚点升级到 e（test_default_hint_parity 第三轮扩面至 67 断言）
+
+本轮给功能 HEAD `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc`（`93d4c5f`，`test(drawer): 扩 test_default_hint_parity 至 67 断言`）打命名回滚点 `v-baseline-2026-12-02-e`（仿 12-02-a→3cebed1「功能 commit 命名作回滚点」：固化三边对账门禁第三轮扩面——表驱动 SPECS 追加 memCompactIdleSec/memActivityGraceSec（MEM_FIELD_SPECS def:30、写死数字在 drawer.memidle/memidle2.range、input value=30）与 answerFloor（DEFAULTS 字符串默认 "16384"）+ 补 autoresumeMax.hint/csbudget.range/ctxRefBudget.range 三条此前漏锁边 + defNum 新增带引号字符串数字分支解 answerFloor:"16384"；主人例举的 browserMaxBytes 经侦察在本仓不存在故据实未纳入）。本 `-e` 登记 commit（追加本节 + 上方速览 -e 行）自身是 `-e` 的下一代、按惯例未命名，留作下一 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-02-e | `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc` | test_default_hint_parity 三边对账门禁第三轮扩面至 67 断言（SPECS 追加 memCompactIdleSec/memActivityGraceSec/answerFloor + 补 autoresumeMax.hint/csbudget.range/ctxRefBudget.range 三漏锁边 + defNum 带引号数字分支）；全套 --quick ALL GREEN（门禁 67 pass 0 fail）、numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -e 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮实测坐实
+
+`-e` 打在本轮功能 HEAD `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc`。实测证据：门禁 `tests/test_default_hint_parity.mjs` 跑出 `67 passed, 0 failed`；全套 `run_tests.py --quick` 跑出 `REGRESSION: ALL GREEN`；numstat==--ignore-cr-at-eol 零行尾污染；push 后 `origin/main...HEAD = 0 0`；ledger S8 真实仓库自举 rc=0（坐实 12-02 登记范围 a..e 连续、deref 全符、中英集合一致）；E/F 双盘 bundle 兜底含 `-e`。本轮另含 --full 全套（含真浏览器 e2e）坐实扩面门禁在全量负载下不 flaky。
+
+### 重建命令（如需精确恢复命名回滚点 e）
+
+```bash
+git tag -a v-baseline-2026-12-02-e 93d4c5f10152cca6f09a21d03b1dfe906e67ffdc -F <msg-file>
 ```

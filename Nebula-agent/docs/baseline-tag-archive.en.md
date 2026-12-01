@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-12-02-e` (commit `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc` = `93d4c5f`, locking this round's third-round widening of the test_default_hint_parity three-way gate to 67 assertions — SPECS adds memCompactIdleSec/memActivityGraceSec/answerFloor + closes autoresumeMax.hint/csbudget.range/ctxRefBudget.range + defNum quoted-string-number branch); the following RULES chore (2eadb02) and CHANGELOG entry (54c16db) are left unnamed per convention as descendants of `-e`; baseline tag kept local-only per convention, covered by the E/F dual-drive bundles)
 > Current latest rollback point = `v-baseline-2026-12-02-d` (commit `edf714003009d8bff5fc9ea48ac7c6a9941da50d` = `edf7140`, locking this round's dedupeBar factory default lowered to 384 + a table-driven 12-field default-vs-说明 three-way parity gate + docs 512->384 repair + CHANGELOG entry; feature HEAD edf7140 containing all 5 of this round's commits; baseline tag kept local-only per convention, covered by the E/F dual-drive bundles)
 > Current latest rollback point = `v-baseline-2026-12-02-c` (commit `6b99f4f76cd7c2bb475441f5790d6e401b320a50` = `6b99f4f`, "the ledger-registration commit itself named as a rollback point" -- i.e. the very commit 6b99f4f that registered `-b` (docs(ledger): register v-baseline-2026-12-02-b as current rollback point) is named `-c`, per the `-h`/`-i`/12-01-c convention). Verified: the full `run_tests.py` produced `REGRESSION: ALL GREEN` (HEAD 6b99f4f, pure-doc registration with zero breakage); numstat==--ignore-cr-at-eol zero line-ending churn; push then origin/main...HEAD 0 0; ledger S8 real-repo bootstrap rc=0. This `-c`-registration ledger commit (adding this section + the speedline -c line above) is itself the next child of `-c`, left unnamed per convention as the next baseline candidate; baseline tag -c kept local-only per convention, E/F dual-disk bundle as backstop (an ls-remote probe confirmed -c is inside both bundles).)
 > Current latest rollback point = `v-baseline-2026-12-02-b` (commit `60b3f900c2906b93e48f133cb5cad8480d34a071` = `60b3f90`, pinning this round's CREMATOR three-layer context-fold landing: loop.py performs reversible folding on the wire COPY (the authoritative history stays verbatim, the cache prefix stays byte-stable) + the ledger panel's cumulative savings (http_server._api_ledger de-dupes the whole append-only ledger by id tail-wins and sums the bytes each fold took off the wire) + a hygiene true-handle (this round's newly-added swallow was dissolved by adding a [ledger-warn] stderr log, and the ratchet baseline was honestly lowered back to http_server=30); verified: the full `run_tests.py` produced `REGRESSION: ALL GREEN`, numstat==--ignore-cr-at-eol zero line-ending churn, push then origin/main...HEAD 0 0, ledger S8 real-repo bootstrap rc=0. This `-b`-registration ledger commit (adding this section + the speedline -b line above) is itself the next child of `-b`, left unnamed per convention as the next baseline candidate; baseline tag -b is kept local-only per convention, with the E/F dual-disk bundle as backstop (an ls-remote probe confirmed -b is inside both bundles).)
@@ -1683,4 +1684,24 @@ This round names a rollback point `v-baseline-2026-12-02-d` on the feature HEAD 
 
 ```bash
 git tag -a v-baseline-2026-12-02-d edf714003009d8bff5fc9ea48ac7c6a9941da50d -F <msg-file>
+```
+
+## 2026-12-02 series (cont.): latest rollback point upgraded to e (test_default_hint_parity third-round widening to 67 assertions)
+
+This round names a rollback point `v-baseline-2026-12-02-e` on the feature HEAD `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc` (`93d4c5f`, `test(drawer): widen test_default_hint_parity to 67 assertions`) (mirroring 12-02-a->3cebed1's "name a feature commit as a rollback point" pattern: locking the third-round widening of the three-way parity gate — table-driven SPECS adds memCompactIdleSec/memActivityGraceSec (MEM_FIELD_SPECS def:30, number in drawer.memidle/memidle2.range, input value=30) and answerFloor (DEFAULTS string default "16384") + closes autoresumeMax.hint/csbudget.range/ctxRefBudget.range + defNum gains a quoted-string-number branch to read answerFloor:"16384"; browserMaxBytes cited as an example was confirmed absent from this repo and honestly left out). This `-e` registration commit (appending this section + the -e overview line above) is itself the next generation of `-e`, left unnamed per convention as the next baseline candidate.
+
+| Current rollback-point tag | Points to commit | Day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-02-e | `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc` | test_default_hint_parity three-way gate widened to 67 assertions in its third round (SPECS adds memCompactIdleSec/memActivityGraceSec/answerFloor + closes autoresumeMax.hint/csbudget.range/ctxRefBudget.range + defNum quoted-string-number branch); the full quick suite is ALL GREEN (67 pass 0 fail); numstat==--ignore-cr-at-eol confirms zero line-ending pollution; baseline tag -e kept local-only, covered by the E/F dual-drive bundles |
+
+**Already on remote?**: local tag, not pushed per convention (ls-remote origin confirmed to lack it; baseline tags stay local-only, remote keeps only main, E/F dual-drive bundles cover them).
+
+### This-round verification (registration)
+
+`-e` is named on this round's feature HEAD `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc`. Evidence: the gate `tests/test_default_hint_parity.mjs` printed `67 passed, 0 failed`; the full `run_tests.py --quick` printed `REGRESSION: ALL GREEN`; numstat==--ignore-cr-at-eol confirms zero line-ending pollution; after push `origin/main...HEAD = 0 0`; ledger S8 real-repo self-boot rc=0 (confirms the 12-02 registration range a..e is contiguous, deref all match, zh/en sets identical); E/F dual-drive bundles cover `-e`. This round additionally ran the full `--full` suite (incl. real-browser e2e) to confirm the widened gate is not flaky under full load.
+
+### Rebuild command (to precisely restore named rollback point e)
+
+```bash
+git tag -a v-baseline-2026-12-02-e 93d4c5f10152cca6f09a21d03b1dfe906e67ffdc -F <msg-file>
 ```
