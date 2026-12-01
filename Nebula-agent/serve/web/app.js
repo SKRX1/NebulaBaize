@@ -6026,18 +6026,20 @@ async function renderLedgerManager() {
     entries = (j && Array.isArray(j.entries)) ? j.entries : [];
     stats = (j && j.stats && typeof j.stats === "object") ? j.stats : null;   // [方案A] cumulative savings
   } catch (e) { entries = []; stats = null; }
-  if (!entries.length) { box.innerHTML = '<div class="muted small">' + esc(t("drawer.ledger.empty")) + '</div>'; return; }
-  // newest first -- the ledger is append-only so the tail is the most recent fold
-  const newest = entries.slice().reverse();
-  // [方案A 2026-12-02] one-line cumulative savings header so "how much does CREMATOR save" is visible
-  // at a glance. fmtBytes mirrors the backend net_saved_bytes accounting (placeholder already subtracted).
+  // [方案A 2026-12-02] one-line cumulative savings header so "how much does CREMATOR save" is
+  // visible at a glance. fmtBytes mirrors the backend net_saved_bytes accounting (placeholder
+  // already subtracted). Rendered whenever stats came back -- INCLUDING an empty ledger (all fields
+  // 0), so "省了多少" is always on screen as "累计净省 0 B（≈0 tokens）" rather than a bare empty state.
   let banner = "";
-  if (stats && (stats.distinct || 0) > 0) {
+  if (stats) {
     const fb = (n) => { n = n || 0; return n < 1024 ? n + " B" : (n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(2) + " MB"); };
     banner = '<div class="muted small ledger-stats" style="margin:0 0 6px">' +
       esc(t("drawer.ledger.stats", { dd: stats.dedup || 0, se: stats.seal || 0, n: stats.distinct || 0,
             b: fb(stats.saved_bytes), tok: Math.max(0, Math.round((stats.saved_bytes || 0) / 3.5)) })) + '</div>';
   }
+  if (!entries.length) { box.innerHTML = banner + '<div class="muted small">' + esc(t("drawer.ledger.empty")) + '</div>'; return; }
+  // newest first -- the ledger is append-only so the tail is the most recent fold
+  const newest = entries.slice().reverse();
   box.innerHTML = banner + newest.map((rec) => {
     const id = esc(rec.id || "");
     const label = esc((rec.tool || "?") + "  #" + (rec.id || "") + "  [" + (rec.kind || "") + "]");

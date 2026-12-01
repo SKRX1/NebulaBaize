@@ -46,7 +46,13 @@ win.fetch = async (url, opt) => {
     return { ok: true, status: 200, json: async () => (rec ? { found: true, entry: rec } : { found: false, entry: null }), text: async () => "" };
   }
   if (u.indexOf("api/ledger") >= 0) {
-    return { ok: true, status: 200, json: async () => ({ entries: (win.__ledgerEmpty ? [] : RECORDS), count: RECORDS.length }), text: async () => "" };
+    // mirrors the real _api_ledger contract: it ALWAYS returns a stats object, and an
+    // empty ledger carries {distinct:0,...} (NOT a missing stats) -- that is what the
+    // empty-but-banner behaviour under test depends on.
+    const stats = win.__ledgerEmpty
+      ? { distinct: 0, dedup: 0, seal: 0, saved_bytes: 0 }
+      : { distinct: 3, dedup: 2, seal: 1, saved_bytes: 2048 };
+    return { ok: true, status: 200, json: async () => ({ entries: (win.__ledgerEmpty ? [] : RECORDS), count: RECORDS.length, stats }), text: async () => "" };
   }
   return { ok: true, status: 200, json: async () => ({}), text: async () => "" };
 };
@@ -73,6 +79,7 @@ console.log("\n=== render lists newest-first with per-row view/copy buttons ==="
   check("row buttons carry data-ledger-view id", first && first.dataset.ledgerView === "cccccccc", first && first.dataset.ledgerView);
   const copyBtns = doc.querySelectorAll("#ledger-mgr-list [data-ledger-copy]");
   check("each row also has a copy button", copyBtns.length === 3);
+  check("a populated ledger shows the cumulative-savings banner header", !!doc.querySelector("#ledger-mgr-list .ledger-stats"));
 }
 
 console.log("\n=== click 'view original' reveals the ORIGINAL body verbatim ===");
@@ -101,6 +108,11 @@ console.log("\n=== empty ledger renders the empty state (no crash) ===");
   const box = doc.getElementById("ledger-mgr-list");
   check("empty ledger shows no rows", box.querySelectorAll(".mem-kb-item").length === 0);
   check("empty ledger shows the empty-state copy", /no folded/i.test(box.textContent), JSON.stringify(box.textContent.slice(0, 30)));
+  // [省了多少始终可见 2026-12-02] the empty state must STILL carry the savings banner
+  // (all-zero) so "how much was saved" is never a blank void -- load-bearing: the old
+  // code returned before computing the banner, so an empty ledger had no .ledger-stats.
+  const ban = box.querySelector(".ledger-stats");
+  check("empty ledger STILL renders the 0-savings banner so savings stay visible", !!ban && /saved/i.test(ban.textContent), JSON.stringify(ban && ban.textContent && ban.textContent.slice(0, 50)));
 }
 
 console.log("\n=== static wiring locks ===");
@@ -113,6 +125,10 @@ console.log("\n=== static wiring locks ===");
         !/renderArchiveManager\(\);[^\n]*\n\s*renderLedgerManager\(\);/.test(unwired));
   check("the refresh button + list click handlers are bound (no inline handler)",
         src.includes('$("ledger-mgr-refresh").onclick') && src.includes('$("ledger-mgr-list").addEventListener'));
+  const EMPTY_BANNER = 'box.innerHTML = banner + \'<div class="muted small">\' + esc(t("drawer.ledger.empty"))';
+  check("static lock: the empty-state branch still prepends the savings banner", src.includes(EMPTY_BANNER));
+  check("static-lock decoy: dropping the banner from the empty-state drops the lock (load-bearing)",
+        !src.replace(EMPTY_BANNER, 'box.innerHTML = \'<div class="muted small">\' + esc(t("drawer.ledger.empty"))').includes(EMPTY_BANNER));
   const html = fs.readFileSync(path.join(WEB, "index.html"), "utf8");
   check("index.html panel buttons carry NO inline onclick (app.js wires them)",
         !/ledger-mgr-refresh"[^>]*onclick/.test(html));
