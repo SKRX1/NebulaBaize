@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-12-01-j` (commit `8cbfa757a87d29f3007188a5040640e290dfcacf` = `8cbfa75`, pinning this round's README "Getting started" step 3 disambiguation (on Linux/macOS pass environment variables instead of editing `run_standalone.bat`) + the `docs/MEMORY-GUIDE` section-6 POSIX memory-library path note (symmetric zh/en edits, doc-only). Verified: the full `run_tests.py --full` produced `REGRESSION: ALL GREEN` and the post-green hook checked out the latest tag `-j` and re-verified -> `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`; numstat==--ignore-cr-at-eol (zero line-ending churn); origin/main...HEAD 0 0. This `-j`-registration ledger commit (the one adding this section + the speedline -j line above) is itself the next child of `-j`, left unnamed per convention as the next baseline candidate; baseline tag -j is kept local-only per convention, with the E/F dual-disk bundle as backstop.)
 > Current latest rollback point = `v-baseline-2026-12-01-i`（commit `295298eae2a40c2c1f26604a8e34ec70d62b1052`，the ledger-registration commit itself named as a rollback point (per the -h / 12-01-g / 11-25-c convention): the ledger commit 295298e that registered `-h` (docs(ledger): register v-baseline-2026-12-01-h + fix -g speedline commit placeholder) is named `-i`. Verified: full `--full` regression ALL GREEN (incl. the post-green hook checking out the newest tag -i -> `VERDICT: TAG IS A WORKING ROLLBACK POINT`), ledger S8 real-repo bootstrap rc=0 ALL GREEN, numstat==--ignore-cr-at-eol zero line-ending pollution, origin/main...HEAD 0 0. The `-i`-registration commit itself (this submission adding this section plus the speedline -i line above) is the next generation after `-i`, left unnamed per convention as the next baseline candidate; baseline tag -i is kept local-only per convention, E/F dual-disk bundle as backstop）
 > Current latest rollback point = `v-baseline-2026-12-01-h` (commit `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8`, the ledger-registration commit itself named as a rollback point, per the -c / 12-01-g convention): the very commit e4f471f that registered `-g` (docs(ledger): register v-baseline-2026-12-01-g) is named `-h`. The `-h`-registration commit itself (the submission this line lives in) is the next generation after `-h`, left unnamed per convention as the next baseline candidate; baseline tag -h kept local per convention, not pushed, E/F dual-drive bundle as backstop)
 > Current rollback point = `v-baseline-2026-12-01-g` (commit `2c675e5fa5a178a77d4e7a05c0ffea84a7003f02`, model-editor context-window GPU auto-probe hint -- a local-self entry (kind=local, empty base_url) with a blank context shows in #mf-ctx-hint that the gateway auto-probes the engine's real n_ctx and adapts to the GPU, while custom endpoints still read 'determined by the endpoint' (decoy); + `model_registry.merge()` symmetrically preserves the stored api_key_file value just like api_key; + CONTRIBUTING §3.6; + a chore landing of 5 cross-workline RULES memory entries (HEAD 2c675e5, snapshot-at-instruction 40a9c99). Verified: real-browser render with the real i18n PASS, quick full-suite ALL GREEN (incl. test_model_switcher T13), numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -g kept local per convention, not pushed, E/F dual-drive bundle as backstop)
@@ -1578,4 +1579,24 @@ This round cuts a named rollback point `v-baseline-2026-12-01-i` for "the ledger
 
 ```bash
 git tag -a v-baseline-2026-12-01-i 295298eae2a40c2c1f26604a8e34ec70d62b1052 -F <msg-file>
+```
+
+## 2026-12-01 series (cont.): pinning this round's README+MEMORY-GUIDE cross-platform doc changes, named rollback point j (points at the feature commit 8cbfa75)
+
+This round cuts a named rollback point `v-baseline-2026-12-01-j` at the functional HEAD `8cbfa75` (`docs(readme+memory-guide): step-3 .bat-vs-env-var disambiguation + memory-library POSIX path note`). This is the landing point of the round's decision "run the full suite to prove the doc-only change breaks nothing + cut a baseline tag to pin this round's README change": two doc-only changes (README getting-started step 3 stating that on Linux/macOS you pass environment variables instead of editing the .bat, and the MEMORY-GUIDE section-6 POSIX memory-library path note), applied symmetrically in zh and en. This `-j`-registration ledger commit (adding this section + the speedline -j line above) is itself the next child of `-j`, left unnamed per convention as the next baseline candidate.
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-01-j | `8cbfa757a87d29f3007188a5040640e290dfcacf` | pinning this round's README step-3 disambiguation + the MEMORY-GUIDE memory-library POSIX path note (symmetric zh/en, doc-only); baseline tag -j kept local-only, E/F dual-disk bundle as backstop |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote origin confirmed absent this tag; baseline tags are kept local-only, the remote carries only main, with the E/F dual-disk bundle as backstop).
+
+### Facts verified this round (doc-only registration, no code change)
+
+`-j` was already cut at `8cbfa75` in the previous round; this round only registers it into this ledger (speedline + standalone section). Verified evidence: the full `run_tests.py --full` produced `REGRESSION: ALL GREEN` and the post-green hook checked out the latest tag `-j` and re-verified -> `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)` (proving `-j` is a real rollback point and the doc-only ledger change broke nothing); ledger S8 real-repo bootstrap rc=0; the tag chain `v-baseline-2026-12-01-a..j` is ten contiguous with no gap. This round also re-ran the E/F dual-disk bundle to fix the final authoritative HEAD containing `-j`, with an ls-remote probe confirming `-j` is inside both bundles.
+
+### Rebuild command (to precisely restore named rollback point j)
+
+```bash
+git tag -a v-baseline-2026-12-01-j 8cbfa757a87d29f3007188a5040640e290dfcacf -F <msg-file>
 ```

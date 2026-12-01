@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-01-j`（commit `8cbfa757a87d29f3007188a5040640e290dfcacf` = `8cbfa75`，固化本轮 README「开始使用」第3步消歧（Linux/macOS 用环境变量传参不改 `run_standalone.bat`）+ `docs/MEMORY-GUIDE` 第6节补记忆库 POSIX 路径说明（中英对称各改，纯文档）；实测：全套 `run_tests.py --full` 跑出 `REGRESSION: ALL GREEN` 且 post-green 钩子 checkout 最新 tag `-j` 复验 → `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`、numstat==--ignore-cr-at-eol 零行尾污染、origin/main...HEAD 0 0；登记 `-j` 的这笔账本 commit（追加本节 + 上方速览 -j 行）自身是 `-j` 的下一代、按惯例未命名，留作下一个 baseline 候选；baseline tag -j 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-i`（commit `295298eae2a40c2c1f26604a8e34ec70d62b1052`，本账本登记点 commit 本身命名作回滚点（仿 -h/12-01-g/11-25-c 惯例）：登记 `-h` 的那笔账本 commit 295298e（docs(ledger): register v-baseline-2026-12-01-h + fix -g speedline commit placeholder）被命名为 `-i`。实测：全套 --full 回归 ALL GREEN（含 post-green checkout 最新 tag -i 复验 `VERDICT: TAG IS A WORKING ROLLBACK POINT`）、ledger S8 真实仓库自举 rc=0 ALL GREEN、numstat==--ignore-cr-at-eol 零行尾污染、origin/main...HEAD 0 0。本 `-i` 登记 commit（追加本节 + 上方速览 -i 行的这笔提交）自身是 `-i` 的下一代、按惯例未命名，留作下一个 baseline 候选；baseline tag -i 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-h`（commit `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8`，本账本登记点 commit 本身命名作回滚点（仿 -c/12-01-g 惯例）：登记 `-g` 的那笔账本 commit e4f471f（docs(ledger): register v-baseline-2026-12-01-g）被命名为 `-h`。本 `-h` 登记 commit 自身（即本行所在提交）是 `-h` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -h 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-g`（commit `2c675e5fa5a178a77d4e7a05c0ffea84a7003f02`，模型编辑器上下文窗口 GPU 自动探测提示（local-self 条目 context 留空=运行时自动探测引擎真实 n_ctx、按显卡适配；custom 端点仍显示「由端点决定」decoy） + `model_registry.merge()` 与 api_key 同构保留 api_key_file 存量值修复 + CONTRIBUTING §3.6 + 别线 5 条 RULES 记忆条目 chore 落账（HEAD 2c675e5，父快照 40a9c99）；实测：浏览器真渲染（真实 i18n）PASS、quick 全套 ALL GREEN（含 test_model_switcher T13）、numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 按惯例本地保留不推、E/F 双盘 bundle 兜底）
@@ -1778,4 +1779,24 @@ git tag -a v-baseline-2026-12-01-h e4f471f7b4dd5c64c39ce3f079f45828f0d986a8 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-01-i 295298eae2a40c2c1f26604a8e34ec70d62b1052 -F <msg-file>
+```
+
+## 2026-12-01 系列（续）：固化本轮 README+MEMORY-GUIDE 跨平台文档改动，命名回滚点 j（指向功能 commit 8cbfa75）
+
+本轮给功能 HEAD `8cbfa75`（`docs(readme+memory-guide): 第3步消歧 .bat vs 环境变量 + 记忆库 POSIX 路径说明`）补打命名回滚点 `v-baseline-2026-12-01-j`。这是本轮三项拍板里「跑 full 坐实纯文档零破坏 + 打 baseline tag 固化本轮 README 改动」的落地点：本轮两项纯文档改动（README 开始使用第3步明确 Linux/macOS 不改 .bat 改用环境变量、MEMORY-GUIDE 第6节补记忆库 POSIX 路径说明）中英对称各改。本 `-j` 登记 commit（追加本节 + 上方速览 -j 行的这笔提交）自身是 `-j` 的下一代、按惯例未命名，留作下一个 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-j | `8cbfa757a87d29f3007188a5040640e290dfcacf` | 固化本轮 README 第3步消歧 + MEMORY-GUIDE 记忆库 POSIX 路径说明（中英对称、纯文档）；baseline tag -j 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮坐实事实（纯文档登记，不改码）
+
+`-j` 于上一轮已打在 `8cbfa75`，本轮仅将其补登进本账本（速览 + 独立节）。实测证据：全套 `run_tests.py --full` 跑出 `REGRESSION: ALL GREEN` 且 post-green 钩子 checkout 最新 tag `-j` 复验 → `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`（坐实 `-j` 是真回滚点、账本纯文档改动零破坏）；ledger S8 真实仓库自举 rc=0；tag 链 `v-baseline-2026-12-01-a..j` 十个连续无断层。本轮另含 E/F 双盘 bundle 补跑固化含 `-j` 的最终权威 HEAD，并 ls-remote 探针坐实 `-j` 在两盘 bundle 内。
+
+### 重建命令（如需精确恢复命名回滚点 j）
+
+```bash
+git tag -a v-baseline-2026-12-01-j 8cbfa757a87d29f3007188a5040640e290dfcacf -F <msg-file>
 ```
