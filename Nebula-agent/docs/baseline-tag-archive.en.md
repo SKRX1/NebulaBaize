@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-12-02-f` (commit `bd364c335efc1358e43423048e90eb74476e9016` = `bd364c3`, locking this round's CREMATOR inspector-resident "cremator saved" badge + ledger promotion: add a "🔥 Cremator saved X (≈Y tokens)" line in the always-on inspector (honestly shows 0 when the ledger is empty, tone=muted, never hidden; boot once + poll every 5s read-only against api/ledger?n=1) + promote the fold-ledger block s-ledgermgr-row from deep inside the settings drawer to the top of st-drawer__body forming an entry(badge)+detail(ledger) two-tier view + add i18n keys insp.cremator / insp.cremator.tip en/zh paired (1516×2) + app.css themed via tokens with zero hard-coded colors + add test_cremator_badge_jsdom.mjs (T1-T5 with a load-bearing diff that neuters const cr) registered into run_tests.py SUITES; baseline tag stays local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-02-e` (commit `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc` = `93d4c5f`, locking this round's third-round widening of the test_default_hint_parity three-way gate to 67 assertions — SPECS adds memCompactIdleSec/memActivityGraceSec/answerFloor + closes autoresumeMax.hint/csbudget.range/ctxRefBudget.range + defNum quoted-string-number branch); the following RULES chore (2eadb02) and CHANGELOG entry (54c16db) are left unnamed per convention as descendants of `-e`; baseline tag kept local-only per convention, covered by the E/F dual-drive bundles)
 > Current latest rollback point = `v-baseline-2026-12-02-d` (commit `edf714003009d8bff5fc9ea48ac7c6a9941da50d` = `edf7140`, locking this round's dedupeBar factory default lowered to 384 + a table-driven 12-field default-vs-说明 three-way parity gate + docs 512->384 repair + CHANGELOG entry; feature HEAD edf7140 containing all 5 of this round's commits; baseline tag kept local-only per convention, covered by the E/F dual-drive bundles)
 > Current latest rollback point = `v-baseline-2026-12-02-c` (commit `6b99f4f76cd7c2bb475441f5790d6e401b320a50` = `6b99f4f`, "the ledger-registration commit itself named as a rollback point" -- i.e. the very commit 6b99f4f that registered `-b` (docs(ledger): register v-baseline-2026-12-02-b as current rollback point) is named `-c`, per the `-h`/`-i`/12-01-c convention). Verified: the full `run_tests.py` produced `REGRESSION: ALL GREEN` (HEAD 6b99f4f, pure-doc registration with zero breakage); numstat==--ignore-cr-at-eol zero line-ending churn; push then origin/main...HEAD 0 0; ledger S8 real-repo bootstrap rc=0. This `-c`-registration ledger commit (adding this section + the speedline -c line above) is itself the next child of `-c`, left unnamed per convention as the next baseline candidate; baseline tag -c kept local-only per convention, E/F dual-disk bundle as backstop (an ls-remote probe confirmed -c is inside both bundles).)
@@ -1704,4 +1705,24 @@ This round names a rollback point `v-baseline-2026-12-02-e` on the feature HEAD 
 
 ```bash
 git tag -a v-baseline-2026-12-02-e 93d4c5f10152cca6f09a21d03b1dfe906e67ffdc -F <msg-file>
+```
+
+
+## 2026-12-02 series (cont.): latest rollback point upgraded to f (inspector-resident "cremator saved" badge + ledger promotion)
+
+This round names a rollback point `v-baseline-2026-12-02-f` on the feature HEAD `bd364c335efc1358e43423048e90eb74476e9016` (`bd364c3`, `feat(cremator): inspector-resident "cremator saved" badge + ledger promotion`) (following 12-02-a/e "name the feature commit as the rollback point"): locking this round's three CREMATOR changes — (1) add a "🔥 Cremator saved X (≈Y tokens)" line to the always-on inspector, honestly showing 0 when the ledger is empty (tone=muted, text says saved 0 B / 0 tokens) instead of hiding it, so "how much saved" is always visible (Plan A), boot once + poll every 5s read-only against `api/ledger?n=1`; (2) promote the fold-ledger block `s-ledgermgr-row` from deep inside the settings drawer to the top of `st-drawer__body`, forming an entry(panel badge)+detail(top-of-drawer ledger) two-tier view; (3) add i18n keys `insp.cremator` / `insp.cremator.tip` en/zh paired, `app.css` themed via tokens with zero hard-coded colors. This `-f` registration commit (appending this section + the -f line in the overview above) is itself the next generation of `-f`, left unnamed per convention as the next baseline candidate.
+
+| Current rollback-point tag | Points to commit | Day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-02-f | `bd364c335efc1358e43423048e90eb74476e9016` | Inspector-resident "cremator saved" badge (honest 0 when empty, tone=muted) + ledger promoted to drawer top + insp.cremator i18n en/zh paired + test_cremator_badge_jsdom.mjs (T1-T5 with load-bearing diff) registered into run_tests SUITES; full run_tests.py REGRESSION: ALL GREEN, numstat==--ignore-cr-at-eol zero line-ending pollution, push leaves origin/main...HEAD 0 0, app.js/index.html pulled from the running 8099 port contain all this round's new lines (confirming front-end reads disk live); baseline tag -f stays local-only, E/F dual-disk bundle as backstop |
+
+**Already on remote?**: local tag, not pushed per convention (ls-remote origin confirmed to lack it; baseline tags stay local-only, remote keeps only main, E/F dual-disk bundle as backstop).
+
+
+`-f` is named on this round's feature HEAD `bd364c335efc1358e43423048e90eb74476e9016`. Evidence: the new `tests/test_cremator_badge_jsdom.mjs` (T1-T5, with a load-bearing diff that neuters `const cr`) printed ALL PASS and was registered into the SUITES of `tools/run_tests.py`; full `run_tests.py` printed `REGRESSION: ALL GREEN`; numstat==--ignore-cr-at-eol zero line-ending pollution; push left `origin/main...HEAD = 0 0`; `app.js`/`index.html` pulled from the running 8099 port contained all this round's new lines (confirming the front-end reads disk live); ledger S8 real-repo bootstrap rc=0 (confirming 12-02 registered range a..f is contiguous, deref all matches, en/zh sets agree); E/F dual-disk bundle backstop contains `-f`.
+
+### Rebuild command (to precisely restore named rollback point f)
+
+```bash
+git tag -a v-baseline-2026-12-02-f bd364c335efc1358e43423048e90eb74476e9016 -F <msg-file>
 ```
