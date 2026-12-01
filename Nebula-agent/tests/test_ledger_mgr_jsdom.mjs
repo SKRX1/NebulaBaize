@@ -16,7 +16,7 @@ import { fileURLToPath } from "url";
 import { createRequire } from "module";
 const require = createRequire("E:/Nebula/NebulaBaize/");
 const { JSDOM } = require("jsdom");
-import { clickConfirm } from "./_ask_confirm_helper.mjs";
+import { clickConfirm, rejectConfirm } from "./_ask_confirm_helper.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(path.resolve(HERE, ".."), "serve", "web");
@@ -143,6 +143,18 @@ console.log("\n=== [one-click clear 2026-12-08] clear button asks, DELETEs, then
   await new Promise((r) => setTimeout(r, 30));
   check("clicking clear fires exactly one DELETE to api/ledger", DEL_CALLED === before + 1, "DEL_CALLED=" + DEL_CALLED);
 }
+
+console.log("\n=== [clear reject branch 2026-12-08] cancelling the confirm box fires NO DELETE (no accidental wipe) ===");
+{
+  const before2 = DEL_CALLED;
+  doc.getElementById("ledger-mgr-clear").dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+  await rejectConfirm(win);   // cancel -> askConfirm resolves false -> clear() returns BEFORE the DELETE
+  await new Promise((r) => setTimeout(r, 30));
+  check("cancelling clear fires exactly ZERO DELETEs", DEL_CALLED === before2, "DEL_CALLED=" + DEL_CALLED + " before2=" + before2);
+  const box2 = doc.getElementById("ledger-mgr-list");
+  check("after cancel the cards are STILL there (ledger was not purged)", box2.querySelectorAll(".mem-kb-item").length > 0, "rows=" + box2.querySelectorAll(".mem-kb-item").length);
+}
+
 
 console.log("\n=== static wiring locks ===");
 {
