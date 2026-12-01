@@ -8986,7 +8986,7 @@ async function streamAssistant(targetSession = null) {
   let genStart = null;                    // first *content* token (decode-speed base, excludes thinking/tool gaps)
   m.startAt = t0;                         // persisted so the footer can tick live and survive reloads
   m._lastActivityAt = Date.now();         // idle-watchdog clock for the running-tool timeout timer
-  const paint = () => { frame = 0; const el = liveMsgEl(m); if (el) updateAssistant(el, m, true); if (busy.sessionId === activeId) scrollDown(); };
+  const paint = () => { frame = 0; const el = liveMsgEl(m); if (el) updateAssistant(el, m, true); if (busy && busy.sessionId === activeId) scrollDown(); };
   // Live duration ticker: updates the footer clock every 500ms while this turn streams. The task panel is
   // repainted here too — its checklist is derived from the streaming text, so it must not wait for the
   // 1 Hz /metrics poll (and it used to wait for the end of the turn, which made it look frozen).

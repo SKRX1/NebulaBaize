@@ -91,6 +91,8 @@ SUITES = [
     "tests/test_mem_tier.mjs",   # 2026-12 C hot/cold step-2 frontend: boots app_utils.js in node vm; locks _memTier T1 empty-ledger==old fold (zero regression), T2 fresh-hit line kept verbatim, T3 unmatched line folded, T4 time-decay folds a stale huge-hit line (PRIMARY factor); REVERSE-DIFF decay->const 1 flips T4 hot (load-bearing)
     "tests/test_mem_shingle_window.mjs",   # 2026-12 memtierWindow drawer setting: booted app_utils.js via sloppy-eval; locks W monotonicity (hot(6)>hot(12)>hot(24)) so the window is load-bearing (data-driven fixture runA25/B19/C7), default(no-win)==explicit12, out-of-range clamps to 12
 
+    "tests/test_paint_busy_guard.mjs",   # 2026-12-01 paint() null-busy guard: grab-closure rebuilds real paint body + flips busy null-vs-live (DECOY drops guard -> red). locks the fix for the auto-bug "reading sessionId of null"
+
     "tests/test_policy.py",
 
     "tests/test_maintain_semantic_db.py",   # 2026-11-21: lock the semantic.db VACUUM gate (threshold + min-pages proven load-bearing) so the size-guard predicate cannot drift

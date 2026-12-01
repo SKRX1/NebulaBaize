@@ -120,7 +120,7 @@ check("still on s1, nothing moved", api.getActiveId() === before);
 console.log("=== T5: source anchors (tail attribution, scroll gates, dual i18n) ===");
 check("tail captures busy.sessionId before busy=null", /const _ownerSid = busy\.sessionId, _origin = busy\.origin;/.test(appCode));
 check("tail write-back is attributed to the originator", /_ownerSid && _ownerSid !== activeId/.test(appCode));
-check("paint scrollDown is gated to the same source", /if \(busy\.sessionId === activeId\) scrollDown\(\)/.test(appCode));
+check("paint scrollDown is gated to the same source (guard kept; drop it -> red)", /if \(busy && busy\.sessionId === activeId\) scrollDown\(\)/.test(appCode));
 check("live-timer scrollDown is gated to the same source", /streamingFollow && busy\.sessionId === activeId\) scrollDown/.test(appCode));
 check("sidebar badge keys the originator", /busy && s\.id === busy\.sessionId/.test(appCode));
 const i18src = fs.readFileSync(path.join(WEB, "i18n.js"), "utf8");
