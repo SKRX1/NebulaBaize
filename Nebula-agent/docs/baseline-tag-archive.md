@@ -9,7 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-12-08-g`（commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` = `d1aad74`，固化本轮「修 paint() RAF 回调读全局 busy 的 null 竞态（自动 bug Cannot read properties of null reading sessionId）：给 paint 的 scrollDown 判定补 busy && 守卫」：含代码+运行实测门禁 test_paint_busy_guard.mjs（grab-closure DECOY 证 load-bearing）+ 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-08-g`（commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` = `d1aad74`，固化本轮「修 paint() RAF 回调读全局 busy 的 null 竞态（自动 bug Cannot read properties of null reading sessionId）：给 paint 的 scrollDown 判定补 busy && 守卫」：含代码+运行实测门禁 test_paint_busy_guard.mjs（grab-closure DECOY 证 load-bearing）+ 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 主人拍板单推已在远端、历史 baseline 仅本地 E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-f`（commit `55bf883f26d36cccfb960fb16cdd84f29db78a08` = `55bf883`，固化本轮「memTierWindow 做成设置抽屉可调项（默认 12，范围 6–24）」：本 `-f` 命名功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（已 push、与 origin/main 一致）；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -f 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-e`（commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`，固化本轮「自主沉淀三库软压缩阈值放宽 SOFT_BUDGET （rules 60→100 / knowledge 150→350 / experience 240→350）+ 把依赖旧阈值的回归夹具改锁行为/确定性化」：详见下方独立节；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -e 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-d`（commit `41a07a338e26f035014b446e936bb2b10380f355` = `41a07a3`，固化「继续按钮放宽到末条非流式助手消息(方案A)+门禁」：该 tag 由上一会话打（deref=`41a07a3`、message 对应方案A成果）但当时漏登本账本，本轮据「续做先补齐未落账登记」一并补登（速览行 + 独立节，中英对称）；baseline tag -d 按惯例仅本地不推、E/F 双盘 bundle 兜底）
@@ -2064,9 +2064,9 @@ git tag -a v-baseline-2026-12-08-f 55bf883f26d36cccfb960fb16cdd84f29db78a08 -F <
 
 | 当前回滚点 tag | 指向 commit | 当日语义 |
 | --- | --- | --- |
-| v-baseline-2026-12-08-g | `d1aad74b0ef6e837694ccfc812cc7ca770591148` | 修 paint() RAF 回调读全局 busy 的 null 竞态（bug: reading sessionId of null）：补 busy && 守卫 + 运行实测门禁 DECOY 证 load-bearing + 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；baseline tag -g 仅本地不推、E/F 双盘 bundle 兜底 |
+| v-baseline-2026-12-08-g | `d1aad74b0ef6e837694ccfc812cc7ca770591148` | 修 paint() RAF 回调读全局 busy 的 null 竞态（bug: reading sessionId of null）：补 busy && 守卫 + 运行实测门禁 DECOY 证 load-bearing + 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；baseline tag -g 主人拍板单推已在远端、历史 baseline 仅本地 E/F 双盘 bundle 兜底 |
 
-**是否已在远端**：本地 tag、按惯例未推（ls-remote origin 实测无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+**是否已在远端**：已在远端（主人 2026-12-02 拍板单推该 tag；ls-remote origin 实测已含 `refs/tags/v-baseline-2026-12-08-g`）。其余历史 baseline tag 仍按惯例仅本地、E/F 双盘 bundle 兜底。
 
 ### 本轮实测坐实
 
