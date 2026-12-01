@@ -101,6 +101,38 @@ def rewrite_mcp_install_paths(cfg, root, venv_py=None):
     return changed
 
 
+def rewrite_app_memory_text(text, root):
+    r"""Re-point the two hardcoded memory paths baked into serve/web/app.js.
+
+    app.js carries exactly two install-absolute literals -- GLOBAL_ROOT and
+    PROJECT_MEMORY (both under "<root>/.Nebula-memory", slash-separated). setup_env.py
+    already re-points mcp_servers.json / the .bat launchers / fs_allowed_roots.txt, but
+    until now NOTHING re-pointed app.js, so a path-move left GLOBAL_ROOT/PROJECT_MEMORY
+    aimed at the OLD box's drive and the migrated install read memory from the wrong
+    (often missing) folder. This pure helper takes the app.js SOURCE TEXT and the new
+    install root (os.path form) and returns (new_text, changed). It INFERS the stale root
+    from the GLOBAL_ROOT literal itself (never hardcoded here), so it works from any box.
+    It touches ONLY those two const lines -- everything else, including CRLF, is byte-
+    preserved by the caller (which reads/writes in binary).
+
+    load-bearing: drop the two re.sub lines and the literals keep the stale root -> RED.
+    """
+    root_fwd = str(root).replace("\\", "/").rstrip("/")
+    m = re.search(r'const\s+GLOBAL_ROOT\s*=\s*"([^"]*)/\.Nebula-memory"', text)
+    if not m:
+        return text, False
+    old_root = m.group(1)
+    if old_root == root_fwd:
+        return text, False
+    new = text.replace(
+        'const GLOBAL_ROOT = "' + old_root + '/.Nebula-memory"',
+        'const GLOBAL_ROOT = "' + root_fwd + '/.Nebula-memory"')
+    new = new.replace(
+        'const PROJECT_MEMORY = "' + old_root + '/.Nebula-memory/MEMORY.md"',
+        'const PROJECT_MEMORY = "' + root_fwd + '/.Nebula-memory/MEMORY.md"')
+    return new, (new != text)
+
+
 def backup_once(src):
     """One-shot backup: copy src -> src + ".bak" ONLY when no .bak exists yet.
 
@@ -251,6 +283,30 @@ def main():
             log("[setup] fs_allowed_roots.txt already matches this machine")
     else:
         log("[setup] WARN: " + faf + " not found, skipped")
+
+    # 3.6) re-point the two hardcoded memory paths inside serve/web/app.js so the
+    #      migrated install reads/writes memory under THIS install root instead of the
+    #      box the zip was exported from. app.js is CRLF and full of Chinese, so it is
+    #      read + written in BINARY (decode/encode only) and rewritten by the pure helper
+    #      which infers the stale root from the GLOBAL_ROOT literal itself.
+    appjs = os.path.join(AGENT, "serve", "web", "app.js")
+    if os.path.exists(appjs):
+        with open(appjs, "rb") as f:
+            src_bytes = f.read()
+        try:
+            src_text = src_bytes.decode("utf-8")
+            new_text, changed = rewrite_app_memory_text(src_text, ROOT)
+            if changed:
+                backup_once(appjs)
+                with open(appjs, "wb") as f:
+                    f.write(new_text.encode("utf-8"))
+                log("[setup] app.js GLOBAL_ROOT/PROJECT_MEMORY -> this install root")
+            else:
+                log("[setup] app.js memory paths already point at this install root")
+        except UnicodeDecodeError:
+            log("[setup] WARN: app.js not utf-8, skipped memory-path rewrite")
+    else:
+        log("[setup] WARN: " + appjs + " not found, skipped memory-path rewrite")
 
     # 5) verify venv python can import everything
     log("[setup] verifying venv python loads all components ...")

@@ -5,3 +5,7 @@
 
 *.bat -text
 # .bat 必须 CRLF：cmd 遇纯 LF 的 if(...)/for 续行结构会逐行错位崩溃
+
+# .command = a double-clickable POSIX launcher for macOS Finder; same LF
+# requirement as .sh (a CRLF shebang = bash 'bad interpreter').
+*.command text eol=lf
