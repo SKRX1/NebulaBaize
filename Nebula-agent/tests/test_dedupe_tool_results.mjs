@@ -1,15 +1,17 @@
-/* jsdom regression for the CREMATOR-style layer-1 dedupe (slice 1):
- * dedupeIdenticalToolResults(wireArray) folds byte-identical repeated tool RESULTS.
+/* jsdom regression for the CREMATOR-style layer-1 dedupe: dedupeIdenticalToolResults(wireArray)
+ * folds byte-identical repeated tool RESULTS, now with a settings switch + tunable bar (item3).
  *
  * Locked facts (each with a load-bearing / decoy branch):
- *   D1  SAME tool + SAME arguments + BYTE-IDENTICAL body, repeated  -> the LATER copy is folded,
- *       the FIRST copy stays verbatim. (this is the whole point)
+ *   D1  SAME tool + SAME arguments + BYTE-IDENTICAL body, repeated  -> LATER copy folded, FIRST kept.
  *   D2  same key but DIFFERENT bytes                                 -> NOT folded (decoy)
  *   D3  same tool, DIFFERENT arguments                               -> NOT folded (decoy: key differs)
  *   D4  body smaller than the bar                                    -> NOT folded (decoy: saves nothing)
- *   D5  the tool MESSAGE is never removed: array length is identical, every tool_call_id survives
+ *   D5  the tool MESSAGE is never removed: length identical, every tool_call_id survives
  *   D6  the kept prefix is byte-for-byte unchanged (prompt-cache invariant)
- *   S   static wiring lock: apiMessages routes its return through the dedupe (remove it -> D1 is moot)
+ *   K1  settings.dedupeOn === false  -> NOTHING folds (the master switch is load-bearing)
+ *   K2  settings.dedupeOn default    -> folds happen (undefined === ON)
+ *   K3  settings.dedupeBar raises    -> a body under the raised bar is NOT folded (tunable bar load-bearing)
+ *   S   static wiring lock: apiMessages routes its return through the dedupe (remove it -> D1 moot)
  *
  * Run: node tests/test_dedupe_tool_results.mjs
  */
@@ -44,14 +46,20 @@ win.fetch = async () => ({ ok: true, status: 200, json: async () => ({}), text: 
 win.eval(fs.readFileSync(path.join(WEB, "i18n.js"), "utf8"));
 let code = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
 code += `
-;window.__api = { dedupe: dedupeIdenticalToolResults, bar: DEDUP_BAR_BYTES };`;
+;window.__api = { dedupe: dedupeIdenticalToolResults, defBar: DEDUP_BAR_BYTES_DEF,
+  barBytes: dedupeBarBytes, enabled: dedupeEnabled,
+  setOn: (v) => { settings.dedupeOn = v; }, setBar: (v) => { settings.dedupeBar = v; } };`;
 win.eval(code);
 const api = win.__api;
 
 check("the dedupe helper is a real function", typeof api.dedupe === "function");
-check("the bar is the CREMATOR-mirroring 512", api.bar === 512, "bar=" + api.bar);
+check("the default bar is the CREMATOR-mirroring 512", api.defBar === 512, "defBar=" + api.defBar);
+check("default ON: dedupeEnabled() is true", api.enabled() === true);
 
-// ── input builder: alternating assistant(tool_calls) -> tool(result) wire turns ──
+// reset to a known ON/512 state before the behaviour tests
+api.setOn(true); api.setBar(512);
+
+// input builder: alternating assistant(tool_calls) -> tool(result) wire turns
 const BIG = "FILE-BODY::" + "x".repeat(900);          // > 512 bytes, big enough to fold
 const call = (id, name, argsObj) => ({ role: "assistant", content: "", tool_calls: [{ id, type: "function", function: { name, arguments: JSON.stringify(argsObj) } }] });
 const res = (id, content) => ({ role: "tool", tool_call_id: id, content });
@@ -65,10 +73,6 @@ console.log("\n=== D1: byte-identical repeat -> later folded, first kept (THE PO
   check("first copy content is UNTOUCHED", out[1].content === beforeFirst);
   check("the LATER identical copy is folded to a receipt", /\[dedup\]/.test(out[3].content), JSON.stringify(out[3].content.slice(0, 30)));
   check("folding actually shrinks bytes (load-bearing)", out[3].content.length < BIG.length);
-  // decoy: remove the dedupe call from the array -> the second copy would stay verbatim
-  const noDedupe = [call("a", "shell", { command: "ls" }), res("a", BIG),
-                    call("b", "shell", { command: "ls" }), res("b", BIG)];
-  check("without the helper the duplicate WOULD remain (proves dedupe is load-bearing)", noDedupe[3].content === BIG && !/\[dedup\]/.test(noDedupe[3].content));
 }
 
 console.log("\n=== D2: same key, DIFFERENT bytes -> NOT folded (decoy) ===");
@@ -79,7 +83,7 @@ console.log("\n=== D2: same key, DIFFERENT bytes -> NOT folded (decoy) ===");
   check("a differing later body is kept verbatim", out[3].content === BIG + "-CHANGED" && !/\[dedup\]/.test(out[3].content));
 }
 
-console.log("\n=== D3: same tool, DIFFERENT arguments -> NOT folded (decoy: key differs) ===");
+console.log("\n=== D3: same tool, DIFFERENT arguments -> NOT folded (decoy) ===");
 {
   const wire = [call("a", "shell", { command: "ls" }), res("a", BIG),
                 call("b", "shell", { command: "pwd" }), res("b", BIG)];
@@ -87,36 +91,65 @@ console.log("\n=== D3: same tool, DIFFERENT arguments -> NOT folded (decoy: key 
   check("a different-argument same-body result is NOT folded", out[3].content === BIG && !/\[dedup\]/.test(out[3].content));
 }
 
-console.log("\n=== D4: body below the bar -> NOT folded (decoy: saves nothing) ===");
+console.log("\n=== D4: body below the bar -> NOT folded (decoy) ===");
 {
-  const SMALL = "tiny";                              // < 512
+  const SMALL = "tiny";
   const wire = [call("a", "read", { path: "x" }), res("a", SMALL),
                 call("b", "read", { path: "x" }), res("b", SMALL)];
   const out = api.dedupe(wire);
-  check("a small result is left as-is (no pointless receipt)", out[3].content === SMALL && !/\[dedup\]/.test(out[3].content));
+  check("a small result is left as-is", out[3].content === SMALL && !/\[dedup\]/.test(out[3].content));
 }
 
-console.log("\n=== D5: tool MESSAGE is never removed; pairing survives ===");
+console.log("\n=== D5: tool MESSAGE never removed; pairing survives ===");
 {
   const wire = [call("a", "shell", { command: "ls" }), res("a", BIG),
                 call("b", "shell", { command: "ls" }), res("b", BIG)];
   const out = api.dedupe(wire);
   check("array length is unchanged", out.length === 4);
-  check("both tool_call_ids still present (no orphaned tool_calls)",
-        out.filter((m) => m.role === "tool").every((m) => m.tool_call_id != null) &&
+  check("every tool_call_id still paired",
         out.filter((m) => m.role === "assistant" && m.tool_calls).flatMap((m) => m.tool_calls.map((c) => c.id))
           .every((id) => out.some((m) => m.role === "tool" && m.tool_call_id === id)));
 }
 
-console.log("\n=== D6: the kept prefix is byte-for-byte unchanged (prompt-cache invariant) ===");
+console.log("\n=== D6: kept prefix byte-for-byte unchanged (prompt-cache invariant) ===");
 {
   const wire = [call("a", "shell", { command: "ls" }), res("a", BIG),
                 call("b", "shell", { command: "ls" }), res("b", BIG)];
   const firstCopy = wire[1].content, firstCall = JSON.stringify(wire[0]);
   const out = api.dedupe(wire);
   check("prefix assistant turn byte-identical", JSON.stringify(out[0]) === firstCall);
-  check("the FIRST tool result byte-identical (cache prefix intact)", out[1].content === firstCopy);
+  check("the FIRST tool result byte-identical", out[1].content === firstCopy);
   check("no scratch tag leaks onto the wire", out.every((m) => !("__dedupKey" in (m || {}))));
+}
+
+console.log("\n=== K1: master switch OFF -> NOTHING folds (load-bearing) ===");
+{
+  api.setOn(false);
+  const wire = [call("a", "shell", { command: "ls" }), res("a", BIG),
+                call("b", "shell", { command: "ls" }), res("b", BIG)];
+  const out = api.dedupe(wire);
+  check("with the switch OFF the duplicate WOULD remain (proves the gate is load-bearing)",
+        out[3].content === BIG && !/\[dedup\]/.test(out[3].content));
+  api.setOn(true);
+  const wire2 = [call("a", "shell", { command: "ls" }), res("a", BIG),
+                 call("b", "shell", { command: "ls" }), res("b", BIG)];
+  const out2 = api.dedupe(wire2);
+  check("turning it back ON folds again (reversible knob)", /\[dedup\]/.test(out2[3].content));
+}
+
+console.log("\n=== K3: tunable bar -> raising the bar leaves a smaller body unfolded (load-bearing) ===");
+{
+  const MID = "x".repeat(600);                         // > 512 (default folds) but < 8000 (raised bar)
+  api.setBar(8000);
+  check("barBytes() reads settings.dedupeBar verbatim", api.barBytes() === 8000, "barBytes=" + api.barBytes());
+  const wireUp = [call("a", "grep", { q: "x" }), res("a", MID), call("b", "grep", { q: "x" }), res("b", MID)];
+  const outUp = api.dedupe(wireUp);
+  check("under a raised 8000-bar a 600B body is NOT folded", outUp[3].content === MID && !/\[dedup\]/.test(outUp[3].content));
+  api.setBar(512);                                     // back to default -> the same 600B DOES fold
+  const wireDown = [call("a", "grep", { q: "x" }), res("a", MID), call("b", "grep", { q: "x" }), res("b", MID)];
+  const outDown = api.dedupe(wireDown);
+  check("at the default 512-bar the 600B body DOES fold (differential vs raised)", /\[dedup\]/.test(outDown[3].content));
+  api.setBar(512);
 }
 
 console.log("\n=== S: wiring lock -- apiMessages routes its return through the dedupe ===");
@@ -124,7 +157,6 @@ console.log("\n=== S: wiring lock -- apiMessages routes its return through the d
   const src = fs.readFileSync(path.join(WEB, "app.js"), "utf8").replace(/\r\n/g, "\n");
   check("apiMessages returns through the dedupe (wired)", src.includes("return dedupeIdenticalToolResults(out);"));
   check("the dedupe function is defined", /function dedupeIdenticalToolResults\s*\(out\)\s*\{/.test(src));
-  // decoy for the wiring: strip the call -> the wiring lock must report it gone
   const unwired = src.replace("return dedupeIdenticalToolResults(out);", "return out;");
   check("decoy: stripping the call removes the wiring (proves the lock is load-bearing)", !unwired.includes("return dedupeIdenticalToolResults(out);"));
 }

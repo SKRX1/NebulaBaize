@@ -1204,6 +1204,11 @@
     <div class="toggle-row" id="s-precondmax-row"><label class="st-label" for="s-precondmax"><span data-i18n="drawer.precondmax">压缩重试上限（防死循环）</span> <output id="o-precondmax">2</output></label>
       <input class="st-slider" type="range" id="s-precondmax" min="1" max="5" step="1" value="2">
       <div class="muted small" data-i18n="drawer.precondmax.hint">连续分段压缩仍装不下时，最多重试几次后停止并告警（防压缩死循环）。默认 2</div></div>
+    <div class="toggle-row"><span><span data-i18n="drawer.dedupe">工具结果减法</span><br><span class="muted small" data-i18n="drawer.dedupe.hint">借鉴 CREMATOR 的无损减法：在压缩之前，把重复的工具结果与"0命中"的徒劳搜索折叠成一行指针，省下固定开销且不重写 prompt 缓存前缀；折叠的内容进可逆账本可还原。关掉即完全不动历史</span></span>
+      <button class="st-toggle" id="s-dedupeon" role="switch" aria-checked="true" aria-label="Tool-result subtraction" data-i18n-attr="aria-label:drawer.dedupe"></button></div>
+    <div class="toggle-row" id="s-dedupebar-row"><label class="st-label" for="s-dedupebar"><span data-i18n="drawer.dedupebar">折叠字节阈值</span> <output id="o-dedupebar">512 B</output></label>
+      <input class="st-input" id="s-dedupebar" type="number" min="64" max="8192" step="64" value="512" data-i18n-attr="title:drawer.dedupebar.tip">
+      <div class="muted small" data-i18n="drawer.dedupebar.hint">仅折叠达到此字节数的工具结果/搜索（太小省不到东西）。默认 512 B；调小更激进，调大更保守</div></div>
     <div class="toggle-row" id="s-sparkfreeze-row"><label class="st-label" for="s-sparkfreeze"><span data-i18n="drawer.sparkfreeze">压缩前保留柱数（sparkline 冻结）</span> <output id="o-sparkfreeze">10</output></label>
       <input class="st-slider" type="range" id="s-sparkfreeze" min="0" max="50" step="1" value="30">
       <div class="muted small" data-i18n="drawer.sparkfreeze.hint">每次压缩后 sparkline 保留压缩前最近多少根柱（虚线分隔当前段）。默认 10，设 0 = 不保留</div></div>

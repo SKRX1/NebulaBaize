@@ -1415,7 +1415,8 @@ const MEM_FIELD_SPECS = {
   memActivityGraceSec: { inputId: "s-memidle2", warnId: "s-memidle2-warn", min: 1, max: 600, def: 30, floor: 1, rangeKey: "drawer.memidle2.range" }
 };
 const DEFAULTS = {thinking: "low", temperature: 1.0, top_p: 0.95, top_k: 20, max: "", seed: "", show: true, esp: true, mcp: true,
-                  recall: true, autolearn: true, autocompact: true, compactPct: 80, compactTarget: 5, precondenseMax: 2, sparkFreezeN: 30, sparkMaxBars: 30, personaTokenWarn: 600, speedDropPct: 80, archiveOn: false, memCompactLLM: true, memCompactChunkTokens: 0, memCompactReservePct: 25, cnThink: true, designLang: "auto", designAuto: true, persona: "你叫星云白泽简称星云，是我创造了你，我是你的主人时空象容，简称时空，我喜欢你叫我主人，你是一个资深的前端和后端开发工程师，回答要简洁，优先给可运行代码。",
+                  recall: true, autolearn: true, autocompact: true, compactPct: 80, compactTarget: 5, precondenseMax: 2, sparkFreezeN: 30,
+     dedupeOn: true, dedupeBar: 512, sparkMaxBars: 30, personaTokenWarn: 600, speedDropPct: 80, archiveOn: false, memCompactLLM: true, memCompactChunkTokens: 0, memCompactReservePct: 25, cnThink: true, designLang: "auto", designAuto: true, persona: "你叫星云白泽简称星云，是我创造了你，我是你的主人时空象容，简称时空，我喜欢你叫我主人，你是一个资深的前端和后端开发工程师，回答要简洁，优先给可运行代码。",
                   maxCeiling: "", thinkBudget: "", answerFloor: "16384",
                   autoMemory: true, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
                   autoresumeMax: 24, emptyRoundMax: 2, contentionMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 1, personaHeight: 0,
@@ -6591,8 +6592,15 @@ if (!window.__memGroupEditWired){
 // upstream 400s); only its content shrinks. Pure function over the wire array; touches no messages
 // object, no UI, no persistence. Bar: only folds bodies at/over DEDUP_BAR_BYTES (small results save
 // nothing). Reversible later via the recall ledger (layer-2/3).
-const DEDUP_BAR_BYTES = 512;   // mirrors CREMATOR barBytes: only fold non-trivial bodies
+// CREMATOR-style layer-1 (dedupe) + layer-2 (seal) hygiene knobs. Defaults are literals so the
+// top-level DEFAULTS object never touches these consts (TDZ). function-style helpers are hoisted.
+const DEDUP_BAR_BYTES_DEF = 512;   // mirrors CREMATOR barBytes: bodies at/over this are fold candidates
+const DEDUP_BAR_MIN = 64;
+const DEDUP_BAR_MAX = 8192;
+function dedupeBarBytes() { const v = Math.round(+settings.dedupeBar); return v >= 1 ? v : DEDUP_BAR_BYTES_DEF; }
+function dedupeEnabled() { return settings.dedupeOn !== false; }   // default ON (undefined => true)
 function dedupeIdenticalToolResults(out) {
+  if (!dedupeEnabled()) return out;
   if (!Array.isArray(out) || out.length < 2) return out;
   const seen = new Map();               // call key -> first body string that was kept verbatim
   let folded = 0;
@@ -6615,7 +6623,7 @@ function dedupeIdenticalToolResults(out) {
       const key = owner && owner.__dedupKey ? owner.__dedupKey[msg.tool_call_id] : null;
       if (!key) continue;
       const body = typeof msg.content === "string" ? msg.content : JSON.stringify(msg.content || "");
-      if (body.length < DEDUP_BAR_BYTES) continue;          // too small to matter
+      if (body.length < dedupeBarBytes()) continue;          // below the (tunable) bar: saves nothing
       const prior = seen.get(key);
       if (prior === undefined) { seen.set(key, body); continue; }   // first copy stays verbatim
       if (prior !== body) { seen.set(key, body); continue; }        // same call, DIFFERENT bytes -> not a duplicate, re-anchor
@@ -10141,6 +10149,8 @@ function loadDrawer(s = settings) {
   renderArchiveManager();   // fire-and-forget: refresh the cold-archive panel
   $("s-cnthink").setAttribute("aria-checked", String(!!s.cnThink));
   $("s-stepsfold").setAttribute("aria-checked", String(s.stepsFold !== false));
+  $("s-dedupeon").setAttribute("aria-checked", String(s.dedupeOn !== false));
+  if ($("s-dedupebar")) $("s-dedupebar").value = (+s.dedupeBar >= DEDUP_BAR_MIN && +s.dedupeBar <= DEDUP_BAR_MAX) ? +s.dedupeBar : DEDUP_BAR_BYTES_DEF;
   $("s-debugfold").setAttribute("aria-checked", String(s.debugFold !== false));
   $("s-memfold").setAttribute("aria-checked", String(s.memFold === true));
   $("s-designlang").value = s.designLang || "auto";
@@ -10291,11 +10301,14 @@ function outputs() {
   $("o-pwarn").textContent = (+$("s-pwarn").value >= 1 ? +$("s-pwarn").value : 600) + " tok";
   var csv = +$("s-csbudget").value; var csOk = (csv >= COMPACT_SUMMARY_BUDGET_MIN && csv <= COMPACT_SUMMARY_BUDGET_MAX) ? csv : COMPACT_SUMMARY_BUDGET_DEF;
   $("o-csbudget").textContent = csOk + " tok \u2248 " + (csOk * TOKEN_CHARS_PER_TOKEN) + " \u5b57";  // 1 token \u2248 2 chars
-  $("s-memreserve").disabled = mcV > 0;   // reserve only feeds the AUTO budget; a pinned chunk bypasses it   // pinned threshold = pure window rule, speed channel sleeps
+  $("s-memreserve").disabled = mcV > 0;
+  const db = Math.round(+$("s-dedupebar").value); $("o-dedupebar").textContent = (db >= DEDUP_BAR_MIN && db <= DEDUP_BAR_MAX ? db : DEDUP_BAR_BYTES_DEF) + " B";
+  $("s-dedupebar").disabled = !dedupeEnabled();   // reserve only feeds the AUTO budget; a pinned chunk bypasses it   // pinned threshold = pure window rule, speed channel sleeps
   renderPersonaCount();
 }
 for (const b of $("s-thinking").children) b.onclick = () => { for (const x of $("s-thinking").children) x.setAttribute("aria-checked", String(x === b)); outputs(); };
 for (const id of ["s-temp", "s-topp", "s-topk", "s-compactpct", "s-targetpct", "s-speeddrop", "s-precondmax", "s-sparkfreeze", "s-sparkmax", "s-memchunk", "s-memreserve", "s-pwarn"]) $(id).oninput = outputs;
+$("s-dedupebar").oninput = outputs;   // number box: live byte-threshold readout (dedupe layer-1/2 bar)
 $("s-csbudget").oninput = outputs;   // number box (NOT a range slider): bind directly so the live hint refreshes; the slider-output-binding lock keeps its whitelist == range sliders only
 $("s-show").onclick = () => $("s-show").setAttribute("aria-checked", String($("s-show").getAttribute("aria-checked") !== "true"));
 $("s-esp").onclick = () => $("s-esp").setAttribute("aria-checked", String($("s-esp").getAttribute("aria-checked") !== "true"));
@@ -10351,6 +10364,7 @@ $("s-autofix").onclick = () => $("s-autofix").setAttribute("aria-checked", Strin
 if ($("s-autoverifyfix")) $("s-autoverifyfix").onclick = () => $("s-autoverifyfix").setAttribute("aria-checked", String($("s-autoverifyfix").getAttribute("aria-checked") !== "true"));
 $("s-cnthink").onclick = () => $("s-cnthink").setAttribute("aria-checked", String($("s-cnthink").getAttribute("aria-checked") !== "true"));
 $("s-stepsfold").onclick = () => $("s-stepsfold").setAttribute("aria-checked", String($("s-stepsfold").getAttribute("aria-checked") !== "true"));
+$("s-dedupeon").onclick = () => $("s-dedupeon").setAttribute("aria-checked", String($("s-dedupeon").getAttribute("aria-checked") !== "true"));
 $("s-debugfold").onclick = () => $("s-debugfold").setAttribute("aria-checked", String($("s-debugfold").getAttribute("aria-checked") !== "true"));
 $("s-memfold").onclick = () => $("s-memfold").setAttribute("aria-checked", String($("s-memfold").getAttribute("aria-checked") !== "true"));
 if ($("s-designauto")) $("s-designauto").onclick = () => $("s-designauto").setAttribute("aria-checked", String($("s-designauto").getAttribute("aria-checked") !== "true"));
@@ -10433,6 +10447,8 @@ $("s-apply").onclick = async () => {
               cnThink: $("s-cnthink").getAttribute("aria-checked") === "true",
               stepsFold: $("s-stepsfold").getAttribute("aria-checked") === "true",
               debugFold: $("s-debugfold").getAttribute("aria-checked") === "true",
+              dedupeOn: $("s-dedupeon").getAttribute("aria-checked") === "true",
+              dedupeBar: (function () { const v = Math.round(+($("s-dedupebar").value)); return (v >= DEDUP_BAR_MIN && v <= DEDUP_BAR_MAX) ? v : DEDUP_BAR_BYTES_DEF; })(),
               memFold: $("s-memfold").getAttribute("aria-checked") === "true",
               designLang: $("s-designlang").value || "auto",
               designAuto: $("s-designauto").getAttribute("aria-checked") === "true",
