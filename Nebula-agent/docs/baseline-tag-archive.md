@@ -9,7 +9,8 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-12-01-g`（commit `%s`，模型编辑器上下文窗口 GPU 自动探测提示（local-self 条目 context 留空=运行时自动探测引擎真实 n_ctx、按显卡适配；custom 端点仍显示「由端点决定」decoy） + `model_registry.merge()` 与 api_key 同构保留 api_key_file 存量值修复 + CONTRIBUTING §3.6 + 别线 5 条 RULES 记忆条目 chore 落账（HEAD 2c675e5，父快照 40a9c99）；实测：浏览器真渲染（真实 i18n）PASS、quick 全套 ALL GREEN（含 test_model_switcher T13）、numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 按惯例本地保留不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-01-h`（commit `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8`，本账本登记点 commit 本身命名作回滚点（仿 -c/12-01-g 惯例）：登记 `-g` 的那笔账本 commit e4f471f（docs(ledger): register v-baseline-2026-12-01-g）被命名为 `-h`。本 `-h` 登记 commit 自身（即本行所在提交）是 `-h` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -h 按惯例本地保留不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-01-g`（commit `2c675e5fa5a178a77d4e7a05c0ffea84a7003f02`，模型编辑器上下文窗口 GPU 自动探测提示（local-self 条目 context 留空=运行时自动探测引擎真实 n_ctx、按显卡适配；custom 端点仍显示「由端点决定」decoy） + `model_registry.merge()` 与 api_key 同构保留 api_key_file 存量值修复 + CONTRIBUTING §3.6 + 别线 5 条 RULES 记忆条目 chore 落账（HEAD 2c675e5，父快照 40a9c99）；实测：浏览器真渲染（真实 i18n）PASS、quick 全套 ALL GREEN（含 test_model_switcher T13）、numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-f`（commit `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435`，固化「外部模型密钥托管闭环」：api_key_file 间接引用（load() 时从 gitignored 的 `.Nebula-secrets/<id>.key` hydrate 进内存 api_key、四处下游 http_server/gateway/scheduler/model_forward 零改动、public 只暴露 api_key_set）+ 修复 `model_registry.merge()` 不再被前端 UI 保存擦除 api_key_file（浏览器 public 视图不回传该字段，须与 api_key 同构保留存量值）+ deepseek-flash 真实 1M context_window=1024000（方案A：P1 收窄到仅 47831 base_url 的 custom 池、异源真实云端改由 P4 守）+ README 双语「模型密钥不进远端」章节。实测：真实 8099 路由 `/api/models/test` 与 `/models/test` 均 HTTP200 `ok:true connected; 2 model(s)`（key 经 api_key_file 解析后带 Bearer 转发成功）、secret_scan 全绿（无明文进 git）、models_ctx_window 全绿、全套回归 REGRESSION ALL GREEN；baseline tag -f 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-e`（commit `5290a1332df723b7244c95376be36f8928c98377`，README 架构取舍小节加「数据来源」脚注并校准工具面数字到探针值（纯文档）；baseline tag -e 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-d`（commit `cc3d8afc4f8197ed8771a096d8fc067f501d16e8`，账本补登 -c 当前回滚点节的纯文档提交（-e 的直接父）；ledger S8 门禁 + quick 全套 ALL GREEN；baseline tag -d 按惯例本地保留不推、E/F 双盘 bundle 兜底）
@@ -1729,4 +1730,31 @@ git tag -a v-baseline-2026-12-01-f 35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-01-g 2c675e5fa5a178a77d4e7a05c0ffea84a7003f02 -F <msg-file>
+```
+
+## 2026-12-01 系列（续）：账本登记点本身命名作回滚点 h（指向登记 -g 的 commit e4f471f；仿 -c 惯例）
+
+本轮给「账本登记点 commit 本身」补打命名回滚点 `v-baseline-2026-12-01-h`，指向 commit `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8`——即上一笔登记 `-g` 的账本 commit `e4f471f`（`docs(ledger): register v-baseline-2026-12-01-g as current rollback point`）。沿用 11-25 `-c`「登记 -b 的 commit ea2d93d 本身命名作 -c」与 11-24 `-g`「账本登记点本身命名作回滚点」惯例，让账本登记点本身也成为命名回滚点。本 `-h` 登记 commit（追加本节 + 上方速览 -h 行的这笔提交）自身是 `-h` 的下一代、按惯例未命名，留作下一个 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-h | `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8` | 账本登记 `-g` 的 commit e4f471f 本身命名作回滚点（仿 11-25 -c / 11-24 -g 惯例）；baseline tag -h 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮补登连锁的完整编排（固化进重建说明，供日后复刻）
+
+本轮（及同类「账本登记点本身命名作回滚点」补登）的完整编排链路如下，复刻时照此顺序：
+
+1. **账本 commit 让 HEAD 前进**：先写账本（速览升级为最新 tag + 追加独立节含 deref + 重建命令），精确 `git add` 两本账本，核对 `git diff --cached --numstat == git diff --cached --ignore-cr-at-eol --numstat`（零行尾污染）后 `git commit -F <UTF-8 msg>`。此 commit 令 HEAD 前进一笔（纯文档登记）。
+2. **push main**：先 `git fetch` 坐实 `origin/main...HEAD = 0 1`（behind 0 纯快进），`git push origin main`，再 `0 0` 对齐。账本登记 commit 进远端 main。
+3. **重 bundle 固化含账本 commit 的最终权威 HEAD**：跑 `python Nebula-agent\tools\backup_precheck.py`（fetch + 0 0 无分叉）→ `python tools\backup-bundle.py --keep 14`。`--all` 天然含命名回滚点 tag pointer，bundle 的权威 HEAD = 含账本 commit 的新 HEAD（**不是**停在补登前），E/F 双盘 clone 演练复现 + 逐文件 keep-14 修剪。
+4. **ledger S8 转绿坐实**：补登后单跑 `python -X utf8 tests\test_ledger_tag_parity.py`，其 S8「真实仓库自举」须 `rc=0 ALL GREEN`（锁已登记日内连续、deref 全符、中英集合一致）。
+5. **回滚点 tag 落最新 HEAD 之前**：因 `-h` 指向的是已 push 的 `e4f471f`（HEAD 当时即 e4f471f，无需先于账本 commit 前进），直接 `git tag -a v-baseline-2026-12-01-h e4f471f7b4dd5c64c39ce3f079f45828f0d986a8 -F <msg-file>`（-F 传 UTF-8 文件，中文 message 勿内联转义）。tag 仅本地不推，由 E/F 双盘 bundle 兜底。
+6. **收尾对账**：脚手架送 Windows 回收站（`Shell.Application.Namespace(10).MoveHere`），`git status` 转 clean、`origin/main...HEAD = 0 0`。
+
+### 重建命令（如需精确恢复命名回滚点 h）
+
+```bash
+git tag -a v-baseline-2026-12-01-h e4f471f7b4dd5c64c39ce3f079f45828f0d986a8 -F <msg-file>
 ```

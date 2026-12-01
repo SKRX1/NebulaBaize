@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-12-01-h` (commit `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8`, the ledger-registration commit itself named as a rollback point, per the -c / 12-01-g convention): the very commit e4f471f that registered `-g` (docs(ledger): register v-baseline-2026-12-01-g) is named `-h`. The `-h`-registration commit itself (the submission this line lives in) is the next generation after `-h`, left unnamed per convention as the next baseline candidate; baseline tag -h kept local per convention, not pushed, E/F dual-drive bundle as backstop)
 > Current rollback point = `v-baseline-2026-12-01-g` (commit `2c675e5fa5a178a77d4e7a05c0ffea84a7003f02`, model-editor context-window GPU auto-probe hint -- a local-self entry (kind=local, empty base_url) with a blank context shows in #mf-ctx-hint that the gateway auto-probes the engine's real n_ctx and adapts to the GPU, while custom endpoints still read 'determined by the endpoint' (decoy); + `model_registry.merge()` symmetrically preserves the stored api_key_file value just like api_key; + CONTRIBUTING §3.6; + a chore landing of 5 cross-workline RULES memory entries (HEAD 2c675e5, snapshot-at-instruction 40a9c99). Verified: real-browser render with the real i18n PASS, quick full-suite ALL GREEN (incl. test_model_switcher T13), numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -g kept local per convention, not pushed, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-01-f` (commit `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435`, locking the end-to-end 'external-model API-key hosting' chain: `api_key_file` indirection (load() hydrates the in-memory api_key from a gitignored `.Nebula-secrets/<id>.key`, the four downstream readers http_server/gateway/scheduler/model_forward untouched, public() still only exposes api_key_set) + a `model_registry.merge()` fix so a browser UI save no longer wipes api_key_file (the public view never echoes that field back, so it must be preserved like api_key) + deepseek-flash keeps its true 1M context_window=1024000 (Plan A: P1 narrowed to the 47831 base_url custom pool only; genuine off-origin cloud models are now guarded by P4 instead) + a bilingual README 'model API keys never reach the remote' section. Verified: the real 8099 routes `/api/models/test` and `/models/test` both return HTTP200 `ok:true connected; 2 model(s)` (the key resolved from api_key_file and forwarded with Bearer), secret_scan ALL GREEN (no plaintext in git), models_ctx_window ALL GREEN, full regression REGRESSION ALL GREEN; baseline tag -f kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-01-e` (commit `5290a1332df723b7244c95376be36f8928c98377`, README architecture-trade-offs section gained a 'data source' footnote and the tool-surface number was calibrated to the probe value (pure doc); baseline tag -e kept local-only per convention, E/F dual-drive bundle as backstop)
@@ -1529,4 +1530,31 @@ Verified: real-browser render (real i18n copy, syncModelKind branch reproduced v
 
 ```bash
 git tag -a v-baseline-2026-12-01-g 2c675e5fa5a178a77d4e7a05c0ffea84a7003f02 -F <msg-file>
+```
+
+## 2026-12-01 series (cont.): the ledger-registration commit itself named as rollback point h (points at commit e4f471f that registered -g; per the -c convention)
+
+This round cuts a named rollback point `v-baseline-2026-12-01-h` for 'the ledger-registration commit itself', pointing at commit `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8` -- the previous round's ledger commit `e4f471f` that registered `-g` (`docs(ledger): register v-baseline-2026-12-01-g as current rollback point`). It follows the 11-25 `-c` convention ('the commit ea2d93d that registered -b named as -c') and the 11-24 `-g` convention ('the ledger-registration point itself named as a rollback point'), so the ledger-registration point itself also becomes a named rollback point. The `-h`-registration commit itself (the submission adding this section plus the speedline -h line above) is the next generation after `-h`, left unnamed per convention as the next baseline candidate.
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-01-h | `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8` | the ledger commit e4f471f that registered -g named as a rollback point (per the 11-25 -c / 11-24 -g convention); baseline tag -h local-only, E/F dual-drive bundle as backstop |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote origin confirmed absent this tag; baseline tags are kept local-only, the remote carries only main, with the E/F dual-disk bundles as backstop).
+
+### The full orchestration of this ledger-registration chain (fixed into the rebuild notes for future replication)
+
+This round (and any sibling 'ledger-registration point itself named as a rollback point' backfill) follows this exact chain; replicate it in this order:
+
+1. **The ledger commit advances HEAD**: first write the ledger (upgrade the speedline to the newest tag + append a standalone section with the deref + the rebuild command), `git add` the two ledger files precisely, verify `git diff --cached --numstat == git diff --cached --ignore-cr-at-eol --numstat` (zero line-ending pollution), then `git commit -F <UTF-8 msg>`. This commit advances HEAD by one (a pure-doc registration).
+2. **push main**: first `git fetch` and confirm `origin/main...HEAD = 0 1` (behind 0, a pure fast-forward), then `git push origin main`, reaching `0 0`. The ledger-registration commit lands on the remote main.
+3. **Re-bundle to fix the final authoritative HEAD that includes the ledger commit**: run `python Nebula-agent\tools\backup_precheck.py` (fetch + 0 0, no divergence) then `python tools\backup-bundle.py --keep 14`. `--all` naturally carries the named-rollback-point tag pointer, so the bundle's authoritative HEAD = the new HEAD that includes the ledger commit (**not** parked before the backfill), E/F dual-disk clone-rehearsal reproduced + per-file keep-14 pruning.
+4. **ledger S8 turns GREEN**: after the backfill, run `python -X utf8 tests\test_ledger_tag_parity.py` single; its S8 'real-repo bootstrap' must return `rc=0 ALL GREEN` (locking registered-day continuity, all derefs matching, EN/ZH set consistency).
+5. **The rollback tag lands before the newest HEAD**: because `-h` points at the already-pushed `e4f471f` (HEAD was e4f471f at that time, so it need not precede the ledger commit advancing), run directly `git tag -a v-baseline-2026-12-01-h e4f471f7b4dd5c64c39ce3f079f45828f0d986a8 -F <msg-file>` (-F passes a UTF-8 file; for a Chinese message never inline-escape). The tag is local-only, not pushed, backstopped by the E/F dual-disk bundles.
+6. **Close-out reconciliation**: send scaffolding to the Windows Recycle Bin (`Shell.Application.Namespace(10).MoveHere`), `git status` turns clean, `origin/main...HEAD = 0 0`.
+
+### Rebuild command (to precisely restore named rollback point h)
+
+```bash
+git tag -a v-baseline-2026-12-01-h e4f471f7b4dd5c64c39ce3f079f45828f0d986a8 -F <msg-file>
 ```
