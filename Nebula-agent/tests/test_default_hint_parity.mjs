@@ -42,12 +42,19 @@ const SPECS = [
 
   // 扩展字段 — number lives where each row declares (verified present + consistent on 2026-12-01).
   { dkey: "memCompactReservePct", i18: [{ k: "drawer.memreserve.hint", lang: "en" }, { k: "drawer.memreserve.hint", lang: "zh" }], inp: "s-memreserve" }, // zh hint has no 默认N (25 lives in en + input value + 25% label)
-  { dkey: "ctxRefBudget",         i18: [{ k: "drawer.ctxrefbudget.tip", lang: "zh" }, { k: "drawer.ctxrefbudget.tip", lang: "en" }] },                   // number in the tip; input has placeholder not value=
-  { dkey: "compactSummaryBudget", i18: [{ k: "drawer.csbudget.tip", lang: "zh" }, { k: "drawer.csbudget.tip", lang: "en" }] },
-  { dkey: "autoresumeMax",        i18: [{ k: "drawer.autoresume.max.tip", lang: "zh" }, { k: "drawer.autoresume.max.tip", lang: "en" }] },
+  { dkey: "ctxRefBudget",         i18: [{ k: "drawer.ctxrefbudget.tip", lang: "zh" }, { k: "drawer.ctxrefbudget.tip", lang: "en" }, { k: "drawer.ctxrefbudget.range", lang: "zh" }, { k: "drawer.ctxrefbudget.range", lang: "en" }] },                   // number in the tip; input has placeholder not value=
+  { dkey: "compactSummaryBudget", i18: [{ k: "drawer.csbudget.tip", lang: "zh" }, { k: "drawer.csbudget.tip", lang: "en" }, { k: "drawer.csbudget.range", lang: "zh" }, { k: "drawer.csbudget.range", lang: "en" }] },
+  { dkey: "autoresumeMax",        i18: [{ k: "drawer.autoresume.max.tip", lang: "zh" }, { k: "drawer.autoresume.max.tip", lang: "en" }, { k: "drawer.autoresume.hint", lang: "zh" }, { k: "drawer.autoresume.hint", lang: "en" }] },
   { dkey: "earlyDoneCap",         i18: [{ k: "drawer.earlydonecap.tip", lang: "zh" }, { k: "drawer.earlydonecap.tip", lang: "en" }] },
   { dkey: "emptyRoundMax",        i18: [{ k: "drawer.emptyroundmax.tip", lang: "zh" }, { k: "drawer.emptyroundmax.tip", lang: "en" }] },
   { dkey: "contentionMax",        i18: [{ k: "drawer.contentionmax.tip", lang: "zh" }, { k: "drawer.contentionmax.tip", lang: "en" }] },
+
+  // 第三轮扩面（2026-12-01 侦察坐实，DEFAULTS/MEM_FIELD_SPECS/i18n/index 三边全自洽）。
+  // 两个压缩定时字段在 MEM_FIELD_SPECS 里 def:30，写死数字落在 .range（非 hint），input value=30。
+  { dkey: "memCompactIdleSec",    i18: [{ k: "drawer.memidle.range", lang: "zh" }, { k: "drawer.memidle.range", lang: "en" }], inp: "s-memidle" },
+  { dkey: "memActivityGraceSec",  i18: [{ k: "drawer.memidle2.range", lang: "zh" }, { k: "drawer.memidle2.range", lang: "en" }], inp: "s-memidle2" },
+  // answerFloor 是带引号字符串默认 "16384"（走 defNum 新增的引号分支）；写死数字在 .hint，input 只有 ph 无 value=。
+  { dkey: "answerFloor",          i18: [{ k: "drawer.answerFloor.hint", lang: "zh" }, { k: "drawer.answerFloor.hint", lang: "en" }] },
 ];
 
 // ---- DEFAULTS numeric map from app.js (also reads MEM_FIELD_SPECS .def for the two timing fields) ----
@@ -55,6 +62,8 @@ const defBlk = (app.match(/const DEFAULTS = \{([\s\S]*?)\};/) || [null, ""])[1];
 const specsBlk = (app.match(/const MEM_FIELD_SPECS = \{([\s\S]*?)\r?\n\};/) || [null, ""])[1];
 function defNum(key) {
   let m = new RegExp("(?:^|[,{\\s])" + key + ":\\s*(-?\\d+(?:\\.\\d+)?)").exec(defBlk);
+  if (m) return Number(m[1]);
+  m = new RegExp("(?:^|[,{\\s])" + key + ':\\s*"(\\d+(?:\\.\\d+)?)"').exec(defBlk);
   if (m) return Number(m[1]);
   m = new RegExp(key + ":\\s*\\{[^}]*?def:\\s*(\\d+)").exec(specsBlk);
   return m ? Number(m[1]) : NaN;
