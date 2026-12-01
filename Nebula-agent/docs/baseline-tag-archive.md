@@ -9,7 +9,8 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-12-08-a`（commit `82511b30ca8adc8197cd728e249c315e73832940` = `82511b3`，固化本轮「停止按钮运行时改实心橙 --st-warn」：主人 2026-12-08 拍板，先实算候选 token 双主题 WCAG（字对比 + vs 底亮眼）后为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 :root 即继承、零硬编码），用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 而不建全局类，使停止按钮运行时呈醒目实心橙；实测：真实像素经 8099 坐实橙实心醒目 + 深字 AA 对比双主题一致；全套 `run_tests.py --quick` 跑出 `REGRESSION: ALL GREEN`（含 CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK）；numstat==--ignore-cr-at-eol（app.css 7/0、tokens.css 2/0）零行尾污染；baseline tag `v-baseline-2026-12-08-a` 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-08-b`（commit `4ae085b0751a18fe98882dd2c857ad9394e5c361` = `4ae085b`，固化本轮「回春账(折叠账本)默认隐藏卡片 + 一键删除 + reject 分支门禁」：逐行卡片默认设为隐藏（`settings.ledgerShowCards` 默认 OFF，开关 `s-ledgershow`），累计节省 banner 在 OFF 态/空账本仍恒可见（空=0 B≈0 tokens，徽标同步不丢），新增一键删除按钮走 `askConfirm`（仅点『确定』才发 DELETE，点『取消』绝不删以防误清）；实测：`tests/test_ledger_mgr_jsdom.mjs` 行为级 `LEDGER-MGR: ALL PASSED`（OFF 隐藏卡片/banner 仍显/点清理恰好一次 DELETE/点取消零 DELETE 且卡片未丢/s-ledgershow 默认 OFF 全部坐实）；baseline tag -b 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一）= `v-baseline-2026-12-08-a`（commit `82511b30ca8adc8197cd728e249c315e73832940` = `82511b3`，固化本轮「停止按钮运行时改实心橙 --st-warn」：主人 2026-12-08 拍板，先实算候选 token 双主题 WCAG（字对比 + vs 底亮眼）后为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 :root 即继承、零硬编码），用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 而不建全局类，使停止按钮运行时呈醒目实心橙；实测：真实像素经 8099 坐实橙实心醒目 + 深字 AA 对比双主题一致；全套 `run_tests.py --quick` 跑出 `REGRESSION: ALL GREEN`（含 CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK）；numstat==--ignore-cr-at-eol（app.css 7/0、tokens.css 2/0）零行尾污染；baseline tag `v-baseline-2026-12-08-a` 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-02-f`（commit `bd364c335efc1358e43423048e90eb74476e9016` = `bd364c3`，固化本轮 CREMATOR 上下文面板常驻「惜字炉已省」徽标 + 折叠账本提一级：在常驻 inspector 加一行「🔥 惜字炉已省 X（≈Y tokens）」徽标（账本空时诚实显示 0、tone=muted、绝不隐藏，boot 一次 + poll 5s 只读轮询 api/ledger?n=1）+ 折叠账本块 s-ledgermgr-row 从设置抽屉深处提到抽屉顶部 st-drawer__body 顶部与徽标形成「入口+明细」两级 + i18n 新增 insp.cremator / insp.cremator.tip 中英成对(1516×2) + app.css 用主题 token 上色零硬编码 + 新增 test_cremator_badge_jsdom.mjs(T1-T5 含 neuters const cr 的 load-bearing 差分)登记 run_tests.py SUITES；baseline tag 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-02-e`（commit `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc` = `93d4c5f`，固化本轮 test_default_hint_parity 第三轮扩面至 67 断言（SPECS 追加 memCompactIdleSec/memActivityGraceSec/answerFloor + 补 autoresumeMax.hint/csbudget.range/ctxRefBudget.range 三漏锁边 + defNum 带引号数字分支）；其后的 RULES 别线 chore（2eadb02）与 CHANGELOG 补登（54c16db）按惯例不命名回滚点，是 `-e` 的后代；baseline tag 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-02-d`（commit `edf714003009d8bff5fc9ea48ac7c6a9941da50d` = `edf7140`，固化本轮 dedupeBar 出厂默认降到 384 + 表驱动 12 字段「默认数字×说明文案」三边对账门禁 + docs 512→384 补修 + CHANGELOG 补登（功能 HEAD edf7140，含本轮全部 5 笔改动；baseline tag 按惯例仅本地不推、E/F 双盘 bundle 兜底））
@@ -1928,13 +1929,16 @@ git tag -a v-baseline-2026-12-02-e 93d4c5f10152cca6f09a21d03b1dfe906e67ffdc -F <
 git tag -a v-baseline-2026-12-02-f bd364c335efc1358e43423048e90eb74476e9016 -F <msg-file>
 ```
 
-## 2026-12-08 系列：当前最新回滚点升级到 a（停止按钮运行时改实心橙 --st-warn，主人拍板）
+## 2026-12-08 系列：当前最新回滚点升级到 b（回春账折叠账本默认隐藏卡片 + 一键删除，主人拍板）
+
+本轮给功能 HEAD `4ae085b0751a18fe98882dd2c857ad9394e5c361`（`4ae085b`，`test(回春账): 一键清理补 reject 分支门禁`，其上是 `feat(回春账): 折叠账本默认隐藏卡片并加一键删除`）打命名回滚点 `v-baseline-2026-12-08-b`（仿 12-02-a/e/f「功能 commit 命名作回滚点」惯例）：固化本轮折叠账本面板改动——逐行卡片默认设为隐藏（`settings.ledgerShowCards` 默认 OFF，开关 `s-ledgershow`），累计节省 banner 在 OFF 态/空账本仍恒可见（stats 计算上移到 empty-return 之前、门槛用 `if(stats)` 而非 `stats.distinct>0`，使「省了多少」空账本也显 0 B≈0 tokens），新增一键删除按钮走 `askConfirm`（仅点『确定』才 DELETE，点『取消』不删）。本 `-b` 登记 commit（追加本节行 + 上方速览 -b 行）自身是 `-b` 的下一代、按惯例未命名，留作下一 baseline 候选。
 
 本轮给功能 HEAD `82511b30ca8adc8197cd728e249c315e73832940`（`82511b3`，`feat(ui): 停止按钮运行时改实心橙 --st-warn（主人 2026-12-08 拍板）`）打命名回滚点 `v-baseline-2026-12-08-a`（仿 12-02-a/e/f「功能 commit 命名作回滚点」惯例）：固化本轮前端按钮配色改动——主人拍板把停止按钮的运行时配色改为醒目实心橙。先实算候选 token 的双主题 WCAG（字对比 + vs 底亮眼），为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 `:root` 即继承、禁硬编码），并用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 而不新建全局类。本 `-a` 登记 commit（追加本节 + 上方速览 -a 行）自身是 `-a` 的下一代、按惯例未命名，留作下一 baseline 候选。
 
 | 当前回滚点 tag | 指向 commit | 当日语义 |
 | --- | --- | --- |
 | v-baseline-2026-12-08-a | `82511b30ca8adc8197cd728e249c315e73832940` | 停止按钮运行时改实心橙 `--st-warn`（主人 2026-12-08 拍板）：先实算候选 token 双主题 WCAG（字对比 + vs 底亮眼）后为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 :root 即继承、零硬编码），用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 不建全局类；真实像素经 8099 坐实橙实心醒目 + 深字 AA 对比双主题一致；全套 `run_tests.py --quick` 跑出 `REGRESSION: ALL GREEN`（含 CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK）；numstat==--ignore-cr-at-eol（app.css 7/0、tokens.css 2/0）零行尾污染；baseline tag -a 仅本地不推、E/F 双盘 bundle 兜底 |
+| v-baseline-2026-12-08-b | `4ae085b0751a18fe98882dd2c857ad9394e5c361` | 回春账(折叠账本)默认隐藏卡片 + 一键删除 + reject 门禁：逐行卡片默认隐藏(`settings.ledgerShowCards` 默认 OFF / 开关 `s-ledgershow`)、累计节省 banner OFF 态/空账本仍恒可见(空=0 B≈0 tokens)、一键删除走 `askConfirm` 仅『确定』才 DELETE；实测 `tests/test_ledger_mgr_jsdom.mjs` 行为级 `LEDGER-MGR: ALL PASSED`(OFF 隐藏卡片/banner 仍显/点清理恰好一次 DELETE/点取消零 DELETE 卡片未丢/默认 OFF) |
 
 **是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
 
