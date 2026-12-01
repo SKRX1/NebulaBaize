@@ -1810,6 +1810,46 @@ git tag -a v-baseline-2026-12-01-i 295298eae2a40c2c1f26604a8e34ec70d62b1052 -F <
 git tag -a v-baseline-2026-12-01-j 8cbfa757a87d29f3007188a5040640e290dfcacf -F <msg-file>
 ```
 
+## 2026-12-01 系列（续）：账本滞后补齐——登记已存在的回滚点 k（test(cremator) 折叠账本面板+e2e还原串联门禁，指向 commit d9c2bed）
+
+本轮给 git 上**早已存在、但账本此前滞后未登记**的回滚点 `v-baseline-2026-12-01-k` 补登入账本。`-k` 指向功能 commit `d9c2beda96e20bfb636cbdec5bbf05ebd3091b4b`（`test(cremator): 固化「折叠账本面板+e2e还原」为串联门禁`，ci 2026-12-01 11:35），是固化 CREMATOR 折叠账本面板与 e2e 还原为串联门禁的回滚点。补登它纯属补齐账本对 git 现存 tag 的滞后（账本此前停在 `-j`、git 已造出 `-k`），**未新造 tag**。之所以本轮必须补登：下一节登记的 `-l` 把登记字母区间推到 `[a,l]`，若 `-k` 仍缺登记，git 真实存在的 `-k` 会落进该区间却未登记，触发 ledger S8 断层——补登 `-k` 是让 12-01 日登记链 `a..l` 连续的技术必需。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-k | `d9c2beda96e20bfb636cbdec5bbf05ebd3091b4b` | 补齐账本滞后：登记 git 已存在的回滚点 `-k`（test(cremator) 折叠账本面板+e2e还原串联门禁，指向 d9c2bed）；baseline tag -k 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮坐实事实（纯文档登记，不改码）
+
+`-k` 早已打在 `d9c2bed`（test(cremator) 串联门禁 commit），本轮仅补登进本账本（独立节，含表格行）。实测证据：`git rev-list -n1 v-baseline-2026-12-01-k` = `d9c2beda96e20bfb636cbdec5bbf05ebd3091b4b` 坐实 deref；补登后 ledger S8 真实仓库自举 rc=0、12-01 日登记链 `a..l` 连续无断层。
+
+### 重建命令（如需精确恢复命名回滚点 k）
+
+```bash
+git tag -a v-baseline-2026-12-01-k d9c2beda96e20bfb636cbdec5bbf05ebd3091b4b -F <msg-file>
+```
+
+## 2026-12-01 系列（续）：固化本轮 --no-db 迁移弹窗提示 + README 双语迁移节，命名回滚点 l（指向功能 commit 224e385）
+
+本轮给功能 HEAD `224e38549c343a0672d007566d7098dce992616d`（`feat(migrate): surface the --no-db rebuild hint in the completion popup + README`，即 `224e385`）补打命名回滚点 `v-baseline-2026-12-01-l`。这是本轮三项拍板里「打 baseline tag 固化本轮权威 HEAD + E/F 双盘 bundle」的落地点：本轮改动为「修 migrate_export.py 完成弹窗里 `--no-db` 重建话术的死代码 bug（改用 `_notify_done` 真参数 `no_db` 承载、body 末尾追加中文『重建语义索引』话术）+ README/README.en.md 中英对称新增『迁移到新机器』章节文档化 `--no-db` 用法与重建话术」。运行时差分实测：`no_db=True` 弹窗含「重建语义索引/未含语义索引库」、`no_db=False` 不含、基础 body 两态完好（load-bearing）。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-l | `224e38549c343a0672d007566d7098dce992616d` | 固化本轮 --no-db 完成弹窗中文重建话术（修死代码 bug）+ README 双语「迁移到新机器」章节；baseline tag -l 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮坐实事实
+
+`-l` 打在本轮功能 HEAD `224e385`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-01-l` = `224e38549c343a0672d007566d7098dce992616d` 坐实 deref；E/F 双盘 bundle `星云白泽-bundle-20261201-231955` 各 clone 演练 tag-count 167（含 `-l`）+ ls-remote 探针坐实 `-l` 在两盘 bundle 内（tag 对象 sha `a3a61d59`）；migrate_export.py 弹窗话术运行时差分实测 ALL GREEN；README 双语章节纯 LF 零行尾污染。
+
+### 重建命令（如需精确恢复命名回滚点 l）
+
+```bash
+git tag -a v-baseline-2026-12-01-l 224e38549c343a0672d007566d7098dce992616d -F <msg-file>
+```
+
 ## 2026-12-02 系列：当前最新回滚点升级到 a（CREMATOR 风格上下文减法三层 + /api/ledger + 消费者面板）
 
 本轮给功能 HEAD `3cebed1`（含 6 个 commit `3603bbb`..`3cebed1`：工具结果减法开关+阈值 / 失败搜索封存 / 可逆折叠账本后端端点 / 前端 producer / 前端 consumer 面板 / 中英设计文档）补打命名回滚点 `v-baseline-2026-12-02-a`。这是本轮三项拍板里「打本地 baseline tag 固化回滚点」的落地点；本 `-a` 登记 commit（追加本节 + 上方速览 -a 行）自身是 `-a` 的下一代、按惯例未命名，留作下一 baseline 候选。

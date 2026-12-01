@@ -1610,6 +1610,46 @@ This round cuts a named rollback point `v-baseline-2026-12-01-j` at the function
 git tag -a v-baseline-2026-12-01-j 8cbfa757a87d29f3007188a5040640e290dfcacf -F <msg-file>
 ```
 
+## 2026-12-01 series (cont.): closing a ledger lag -- registering the already-existing rollback point k (test(cremator) fold-ledger-panel + e2e-restore wiring gate, points at commit d9c2bed)
+
+This round registers the rollback point `v-baseline-2026-12-01-k`, which **already exists in git but the ledger had lagged behind and never recorded**, into the ledger. `-k` points at the functional commit `d9c2beda96e20bfb636cbdec5bbf05ebd3091b4b` (`test(cremator): wire the fold-ledger panel + e2e restore as a joined gate`, ci 2026-12-01 11:35), the rollback point locking the CREMATOR fold-ledger panel and e2e restore as a joined gate. Registering it is purely closing the ledger's lag against git's existing tags (the ledger had stopped at `-j` while git already had `-k`); **no new tag was cut**. Why this round must register it: the next section registers `-l`, which pushes the registered-letter interval out to `[a,l]`; if `-k` stayed unregistered, the git-real `-k` would fall inside that interval yet be unregistered and trip a ledger S8 gap -- registering `-k` is the technical prerequisite for the 12-01 registered chain `a..l` to stay contiguous.
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-01-k | `d9c2beda96e20bfb636cbdec5bbf05ebd3091b4b` | closing a ledger lag: registering the git-existing rollback point `-k` (test(cremator) fold-ledger panel + e2e-restore wiring gate, points at d9c2bed); baseline tag -k kept local-only, E/F dual-disk bundle as backstop |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote origin confirmed absent this tag; baseline tags are kept local-only, the remote carries only main, with the E/F dual-disk bundle as backstop).
+
+### Facts verified this round (doc-only registration, no code change)
+
+`-k` was already cut at `d9c2bed` (the test(cremator) joined-gate commit); this round only registers it into the ledger (standalone section with a table row). Verified evidence: `git rev-list -n1 v-baseline-2026-12-01-k` = `d9c2beda96e20bfb636cbdec5bbf05ebd3091b4b` confirms deref; after registration the ledger S8 real-repo bootstrap returned rc=0 and the 12-01 registered chain `a..l` is contiguous with no gap.
+
+### Rebuild command (to precisely restore named rollback point k)
+
+```bash
+git tag -a v-baseline-2026-12-01-k d9c2beda96e20bfb636cbdec5bbf05ebd3091b4b -F <msg-file>
+```
+
+## 2026-12-01 series (cont.): pinning this round's --no-db migration-popup hint + the bilingual README migration section, named rollback point l (points at the feature commit 224e385)
+
+This round cuts the named rollback point `v-baseline-2026-12-01-l` at the functional HEAD `224e38549c343a0672d007566d7098dce992616d` (`feat(migrate): surface the --no-db rebuild hint in the completion popup + README`, i.e. `224e385`). This is the landing point of the round's decision "cut a baseline tag to pin this round's authoritative HEAD + an E/F dual-disk bundle": this round's change "fixes the dead-code bug where the `--no-db` rebuild guidance never reached migrate_export.py's completion popup (now threaded through a real `no_db` parameter of `_notify_done`, appending the Chinese 'rebuild the semantic index' line to the popup body) + adds a symmetric zh/en 'Migrating to a new machine' section to README/README.en.md documenting the --no-db usage and the rebuild phrase". Runtime differential verification: `no_db=True` popup contains the rebuild line / skip-note, `no_db=False` does not, base body intact in both states (load-bearing).
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-01-l | `224e38549c343a0672d007566d7098dce992616d` | pinning this round's --no-db completion-popup Chinese rebuild line (dead-code-bug fix) + the bilingual README 'Migrating to a new machine' section; baseline tag -l kept local-only, E/F dual-disk bundle as backstop |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote origin confirmed absent this tag; baseline tags are kept local-only, the remote carries only main, with the E/F dual-disk bundle as backstop).
+
+### Facts verified this round
+
+`-l` is cut at this round's functional HEAD `224e385` (the pushed authoritative commit, matching origin/main). Verified evidence: `git rev-list -n1 v-baseline-2026-12-01-l` = `224e38549c343a0672d007566d7098dce992616d` confirms deref; the E/F dual-disk bundle `星云白泽-bundle-20261201-231955` clone-rehearsals on each disk report tag-count 167 (incl. `-l`) and an ls-remote probe confirms `-l` is inside both bundles (tag object sha `a3a61d59`); the migrate_export.py popup line passed a runtime differential ALL GREEN; the bilingual README section is pure-LF with zero line-ending pollution.
+
+### Rebuild command (to precisely restore named rollback point l)
+
+```bash
+git tag -a v-baseline-2026-12-01-l 224e38549c343a0672d007566d7098dce992616d -F <msg-file>
+```
+
 ## 2026-12-02 series: current latest rollback point upgraded to a (CREMATOR-style three-layer context subtraction + /api/ledger + consumer panel)
 
 This round cuts a named rollback point `v-baseline-2026-12-02-a` at the functional HEAD `3cebed1` (6 commits `3603bbb`..`3cebed1`: the tool-result subtraction switch+bar / fruitless-search sealing / the reversible fold-ledger backend endpoint / the frontend producer / the frontend consumer panel / the zh+en design doc). This is the landing point of the round's decision "cut a local baseline tag to pin the rollback point". This `-a`-registration ledger commit (adding this section + the speedline -a line above) is itself the next child of `-a`, left unnamed per convention as the next baseline candidate.
