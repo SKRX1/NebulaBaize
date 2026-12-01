@@ -239,6 +239,23 @@ git -C restore_dir checkout v-baseline-2026-11-21-j
 git -C restore_dir rev-parse HEAD   :: should print 48c7338935399a3bd4d7eef13a2524706d45802b
 ```
 
+## Migrating to a new machine
+
+To move this install to another machine: double-click `记忆迁移.bat` (Windows) / run `记忆迁移.sh`
+(Linux/macOS). It packs the memory that lives **outside git** — `.Nebula-memory/`, the API keys in
+`.Nebula-secrets/`, the semantic index `data/semantic.db` and key data files — together with every
+tracked source/config file into one zip dropped beside the repo root. Copy it to the new machine,
+unzip anywhere (don't hardcode a drive), then double-click `setup.bat` / `bash setup.sh`, which
+rebuilds the venv and re-points every absolute path to the new location.
+
+- **Ships the semantic index by default** (`data/semantic.db`): the new box has full semantic recall
+  out of the box, nothing to do.
+- **Want a smaller zip?** Add `--no-db` (`记忆迁移.bat --no-db` / `bash 记忆迁移.sh --no-db`); it drops
+  `data/semantic.db` (~62MB — the bulk of the zip). That db is only a derived, rebuildable index: the
+  pack still carries `knowledge.md` / `experience.md` and `episodic.jsonl`, so after `setup` on the new
+  box **just tell Nebula "rebuild the semantic index"** and it rebuilds semantic recall in seconds
+  (approximate recovery, not a verbatim copy).
+
 ## Preserving Strata performance tuning across engine upgrades
 
 This repo does not bundle the Strata engine. If you configure **conversation-cache tuning** for Strata (e.g. `--conversation-cache-slots 20 --conversation-cache-mib 32768`), those flags get dropped by the fresh out-of-box config that a new version's setup writes on upgrade (unzipping a folder like `Strata-0.2.15`). Put them in the engine config's `user_args` field and they survive upgrades (that field is outside setup's rewrite keys and is authoritatively merged on every launch); mirror them into `args` too so the new engine picks them up on its next start.

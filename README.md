@@ -213,6 +213,20 @@ git -C restore_dir checkout v-baseline-2026-11-21-j
 git -C restore_dir rev-parse HEAD   :: 应得 48c7338935399a3bd4d7eef13a2524706d45802b
 ```
 
+## 迁移到新机器
+
+把这套安装整体搬到另一台机器：双击 `记忆迁移.bat`（Windows）/ 运行 `记忆迁移.sh`（Linux/macOS），
+它会把**不在 git 里的自治记忆**——`.Nebula-memory/`、密钥 `.Nebula-secrets/`、语义索引
+`data/semantic.db` 及关键 data 文件，连同全部被跟踪源码/配置——打包成一个 zip 丢在仓库根旁。拷到
+新机解压到任意路径（勿写死盘符），双击 `setup.bat` / `bash setup.sh` 自动重建 venv 并把所有绝对路径
+重指到新位置。
+
+- **默认带语义索引库**（`data/semantic.db`）：新机开箱即有完整语义检索，无需任何操作。
+- **想让迁移包更小**：加 `--no-db`（`记忆迁移.bat --no-db` / `bash 记忆迁移.sh --no-db`）会剔除
+  `data/semantic.db`（约 62MB，是 zip 体积大头）。它只是从文本派生的可重建索引——包内仍带
+  `knowledge.md` / `experience.md` 与 `episodic.jsonl`，新机 setup 装好后**对我说一句「重建语义索引」**，
+  我会据此在几秒内重建语义检索（近似恢复，非逐字）。
+
 ## Strata 引擎升级后的性能调优保留
 
 本仓库不自带 Strata 引擎。若你给 Strata 配了**会话缓存调优**（如 `--conversation-cache-slots 20 --conversation-cache-mib 32768`），升级 Strata（解压一个类似 `Strata-0.2.15` 的新版文件夹）时，这些 flag 会被新版 setup 生成的出厂 config 丢掉。把它们写进引擎 config 的 `user_args` 字段即可跨升级保留（该字段不在 setup 的重写键内、每次启动都被权威合并）；在 `args` 里也补一份，可让新版引擎下次启动立即生效。

@@ -246,7 +246,7 @@ def _osascript(body, title):
     return 'display dialog "%s" with title "%s" buttons {"OK"} default button 1 with icon note' % (text, t)
 
 
-def _notify_done(zpath, size, n):
+def _notify_done(zpath, size, n, no_db=False):
     """A native completion popup, best-effort per platform. Silent unless _interactive()
     is True (piped/headless). Never raises -- a missing zenity or odd osascript quoting
     must not turn a SUCCESSFUL zip into a failed run."""
@@ -255,6 +255,10 @@ def _notify_done(zpath, size, n):
     body = ("迁移包已生成：\n%s\n\n共 %d 个文件，%s\n\n"
             "拷到新机 -> 解压到任意路径(勿写死盘) -> 双击 setup.bat / setup.sh 自动装好新路径。"
             % (zpath, n, _fmt_mb(size)))
+    if no_db:
+        body += ("\n\n注意：本包未含语义索引库（--no-db 已剔除 data/semantic.db）。"
+                 "新机开箱、双击 setup 装好之后，对我说一句「重建语义索引」，我会据包内的 "
+                 "knowledge.md / experience.md 与 episodic.jsonl 在几秒内重建语义检索（近似恢复，非逐字）。")
     title = "星云白泽 一键迁移"
     plat = sys.platform
     try:
@@ -337,7 +341,7 @@ def main():
     log("")
     log("迁移包已生成: " + zpath)
     log("拷到新机 -> 解压到任意路径(勿写死盘) -> 双击 setup.bat / setup.sh 自动装好新路径。")
-    _notify_done(zpath, size, n)   # native popup when run by a human (double-click); headless-safe
+    _notify_done(zpath, size, n, no_db=no_db)   # popup when a human runs it (double-click); headless-safe
     return 0
 
 
