@@ -8,6 +8,9 @@
 >
 > 著作权人（时空象容）对自研代码同时拥有两条轨的授权权利，二者相互独立。
 > 这是 Qt / MySQL / MongoDB 等 AGPL 项目通行的盈利模式。
+> 🔧 **CLA 前置清单「可执行版」已落地**：门禁脚本 `Nebula-agent/tools/cla_gate.py`（CI 工作流 `.github/workflows/cla-gate.yml`，本地/CI/测试三处同源）。当前全部提交作者均为著作权人本人或其授权的本地代提交（**零外部贡献者**），门禁自举全绿；未来合并未签 CLA 的外部作者即判红。
+> 
+> 🔧 **Executable version of the CLA pre-check is in place**: gate script `Nebula-agent/tools/cla_gate.py` (CI workflow `.github/workflows/cla-gate.yml`; local/CI/tests share one source of truth). All current commit authors are the copyright holder or his authorized local co-commits (**zero external contributors**), so the gate self-boots ALL GREEN; an un-signed external author turning up later turns it RED.
 
 ---
 
