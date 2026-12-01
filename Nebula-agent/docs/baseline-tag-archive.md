@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-01-i`（commit `295298eae2a40c2c1f26604a8e34ec70d62b1052`，本账本登记点 commit 本身命名作回滚点（仿 -h/12-01-g/11-25-c 惯例）：登记 `-h` 的那笔账本 commit 295298e（docs(ledger): register v-baseline-2026-12-01-h + fix -g speedline commit placeholder）被命名为 `-i`。实测：全套 --full 回归 ALL GREEN（含 post-green checkout 最新 tag -i 复验 `VERDICT: TAG IS A WORKING ROLLBACK POINT`）、ledger S8 真实仓库自举 rc=0 ALL GREEN、numstat==--ignore-cr-at-eol 零行尾污染、origin/main...HEAD 0 0。本 `-i` 登记 commit（追加本节 + 上方速览 -i 行的这笔提交）自身是 `-i` 的下一代、按惯例未命名，留作下一个 baseline 候选；baseline tag -i 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-h`（commit `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8`，本账本登记点 commit 本身命名作回滚点（仿 -c/12-01-g 惯例）：登记 `-g` 的那笔账本 commit e4f471f（docs(ledger): register v-baseline-2026-12-01-g）被命名为 `-h`。本 `-h` 登记 commit 自身（即本行所在提交）是 `-h` 的下一代、按惯例未命名，留作下一 baseline 候选；baseline tag -h 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-g`（commit `2c675e5fa5a178a77d4e7a05c0ffea84a7003f02`，模型编辑器上下文窗口 GPU 自动探测提示（local-self 条目 context 留空=运行时自动探测引擎真实 n_ctx、按显卡适配；custom 端点仍显示「由端点决定」decoy） + `model_registry.merge()` 与 api_key 同构保留 api_key_file 存量值修复 + CONTRIBUTING §3.6 + 别线 5 条 RULES 记忆条目 chore 落账（HEAD 2c675e5，父快照 40a9c99）；实测：浏览器真渲染（真实 i18n）PASS、quick 全套 ALL GREEN（含 test_model_switcher T13）、numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-f`（commit `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435`，固化「外部模型密钥托管闭环」：api_key_file 间接引用（load() 时从 gitignored 的 `.Nebula-secrets/<id>.key` hydrate 进内存 api_key、四处下游 http_server/gateway/scheduler/model_forward 零改动、public 只暴露 api_key_set）+ 修复 `model_registry.merge()` 不再被前端 UI 保存擦除 api_key_file（浏览器 public 视图不回传该字段，须与 api_key 同构保留存量值）+ deepseek-flash 真实 1M context_window=1024000（方案A：P1 收窄到仅 47831 base_url 的 custom 池、异源真实云端改由 P4 守）+ README 双语「模型密钥不进远端」章节。实测：真实 8099 路由 `/api/models/test` 与 `/models/test` 均 HTTP200 `ok:true connected; 2 model(s)`（key 经 api_key_file 解析后带 Bearer 转发成功）、secret_scan 全绿（无明文进 git）、models_ctx_window 全绿、全套回归 REGRESSION ALL GREEN；baseline tag -f 按惯例本地保留不推、E/F 双盘 bundle 兜底）
@@ -1757,4 +1758,24 @@ git tag -a v-baseline-2026-12-01-g 2c675e5fa5a178a77d4e7a05c0ffea84a7003f02 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-01-h e4f471f7b4dd5c64c39ce3f079f45828f0d986a8 -F <msg-file>
+```
+
+## 2026-12-01 系列（续）：账本登记点本身命名作回滚点 i（指向登记 -h 的 commit 295298e；仿 -h 惯例）
+
+本轮给「账本登记点 commit 本身」补打命名回滚点 `v-baseline-2026-12-01-i`，指向 commit `295298eae2a40c2c1f26604a8e34ec70d62b1052`——即上一笔登记 `-h` 的账本 commit `295298e`（`docs(ledger): register v-baseline-2026-12-01-h + fix -g speedline commit placeholder`）。沿用本轮 `-h`「登记 `-g` 的 commit e4f471f 本身命名作 -h」与 11-25 `-c`、11-24 `-g` 惯例，让账本登记点本身也成为命名回滚点。本 `-i` 登记 commit（追加本节 + 上方速览 -i 行的这笔提交）自身是 `-i` 的下一代、按惯例未命名，留作下一个 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-i | `295298eae2a40c2c1f26604a8e34ec70d62b1052` | 账本登记 `-h` 的 commit 295298e 本身命名作回滚点（仿 -h / 11-25 -c / 11-24 -g 惯例）；baseline tag -i 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮坐实事实（纯文档登记，不改码）
+
+`-i` 于上一轮已打在 `295298e`，本轮仅将其补登进本账本（速览 + 独立节）。实测证据：全套 `run_tests.py --full` 跑出 `REGRESSION: ALL GREEN` 且 post-green 钩子 checkout 最新 tag `-i` 复验 → `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)`（坐实 `-i` 是真回滚点、账本纯文档改动零破坏）；ledger S8 真实仓库自举 rc=0；tag 链 `v-baseline-2026-12-01-a..i` 九个连续无断层。
+
+### 重建命令（如需精确恢复命名回滚点 i）
+
+```bash
+git tag -a v-baseline-2026-12-01-i 295298eae2a40c2c1f26604a8e34ec70d62b1052 -F <msg-file>
 ```

@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-12-01-i`（commit `295298eae2a40c2c1f26604a8e34ec70d62b1052`，the ledger-registration commit itself named as a rollback point (per the -h / 12-01-g / 11-25-c convention): the ledger commit 295298e that registered `-h` (docs(ledger): register v-baseline-2026-12-01-h + fix -g speedline commit placeholder) is named `-i`. Verified: full `--full` regression ALL GREEN (incl. the post-green hook checking out the newest tag -i -> `VERDICT: TAG IS A WORKING ROLLBACK POINT`), ledger S8 real-repo bootstrap rc=0 ALL GREEN, numstat==--ignore-cr-at-eol zero line-ending pollution, origin/main...HEAD 0 0. The `-i`-registration commit itself (this submission adding this section plus the speedline -i line above) is the next generation after `-i`, left unnamed per convention as the next baseline candidate; baseline tag -i is kept local-only per convention, E/F dual-disk bundle as backstop）
 > Current latest rollback point = `v-baseline-2026-12-01-h` (commit `e4f471f7b4dd5c64c39ce3f079f45828f0d986a8`, the ledger-registration commit itself named as a rollback point, per the -c / 12-01-g convention): the very commit e4f471f that registered `-g` (docs(ledger): register v-baseline-2026-12-01-g) is named `-h`. The `-h`-registration commit itself (the submission this line lives in) is the next generation after `-h`, left unnamed per convention as the next baseline candidate; baseline tag -h kept local per convention, not pushed, E/F dual-drive bundle as backstop)
 > Current rollback point = `v-baseline-2026-12-01-g` (commit `2c675e5fa5a178a77d4e7a05c0ffea84a7003f02`, model-editor context-window GPU auto-probe hint -- a local-self entry (kind=local, empty base_url) with a blank context shows in #mf-ctx-hint that the gateway auto-probes the engine's real n_ctx and adapts to the GPU, while custom endpoints still read 'determined by the endpoint' (decoy); + `model_registry.merge()` symmetrically preserves the stored api_key_file value just like api_key; + CONTRIBUTING §3.6; + a chore landing of 5 cross-workline RULES memory entries (HEAD 2c675e5, snapshot-at-instruction 40a9c99). Verified: real-browser render with the real i18n PASS, quick full-suite ALL GREEN (incl. test_model_switcher T13), numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -g kept local per convention, not pushed, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-01-f` (commit `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435`, locking the end-to-end 'external-model API-key hosting' chain: `api_key_file` indirection (load() hydrates the in-memory api_key from a gitignored `.Nebula-secrets/<id>.key`, the four downstream readers http_server/gateway/scheduler/model_forward untouched, public() still only exposes api_key_set) + a `model_registry.merge()` fix so a browser UI save no longer wipes api_key_file (the public view never echoes that field back, so it must be preserved like api_key) + deepseek-flash keeps its true 1M context_window=1024000 (Plan A: P1 narrowed to the 47831 base_url custom pool only; genuine off-origin cloud models are now guarded by P4 instead) + a bilingual README 'model API keys never reach the remote' section. Verified: the real 8099 routes `/api/models/test` and `/models/test` both return HTTP200 `ok:true connected; 2 model(s)` (the key resolved from api_key_file and forwarded with Bearer), secret_scan ALL GREEN (no plaintext in git), models_ctx_window ALL GREEN, full regression REGRESSION ALL GREEN; baseline tag -f kept local-only per convention, E/F dual-drive bundle as backstop)
@@ -1557,4 +1558,24 @@ This round (and any sibling 'ledger-registration point itself named as a rollbac
 
 ```bash
 git tag -a v-baseline-2026-12-01-h e4f471f7b4dd5c64c39ce3f079f45828f0d986a8 -F <msg-file>
+```
+
+## 2026-12-01 series (cont.): the ledger-registration commit itself named as rollback point i (points at commit 295298e that registered -h; per the -h convention)
+
+This round cuts a named rollback point `v-baseline-2026-12-01-i` for "the ledger-registration commit itself", pointing at commit `295298eae2a40c2c1f26604a8e34ec70d62b1052` -- the previous round's ledger commit `295298e` that registered `-h` (`docs(ledger): register v-baseline-2026-12-01-h + fix -g speedline commit placeholder`). It follows this round's `-h` convention ("the commit e4f471f that registered -g named as -h") and the 11-25 `-c` / 11-24 `-g` conventions, so the ledger-registration point itself also becomes a named rollback point. The `-i`-registration commit itself (this submission adding this section plus the speedline -i line above) is the next generation after `-i`, left unnamed per convention as the next baseline candidate.
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-01-i | `295298eae2a40c2c1f26604a8e34ec70d62b1052` | the ledger commit 295298e that registered -h named as a rollback point (per the -h / 11-25 -c / 11-24 -g convention); baseline tag -i local-only, E/F dual-disk bundle as backstop |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote origin confirmed absent this tag; baseline tags are kept local-only, the remote carries only main, with the E/F dual-disk bundles as backstop).
+
+### Facts verified this round (doc-only registration, no code change)
+
+`-i` was already cut at `295298e` in the previous round; this round only registers it into this ledger (speedline + standalone section). Verified evidence: the full `run_tests.py --full` run produced `REGRESSION: ALL GREEN` and the post-green hook checked out the newest tag `-i` -> `VERDICT: TAG IS A WORKING ROLLBACK POINT (ALL GREEN)` (confirming `-i` is a real rollback point, doc-only changes broke nothing); ledger S8 real-repo bootstrap rc=0; the tag chain `v-baseline-2026-12-01-a..i` is nine contiguous with no gap.
+
+### Rebuild command (to precisely restore named rollback point i)
+
+```bash
+git tag -a v-baseline-2026-12-01-i 295298eae2a40c2c1f26604a8e34ec70d62b1052 -F <msg-file>
 ```
