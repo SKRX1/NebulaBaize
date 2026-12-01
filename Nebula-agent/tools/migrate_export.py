@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """One-click migration export -> a single portable zip.
 
-Double-click 星云白泽迁移.bat (Windows) / 星云白泽迁移.command (macOS) /
-run 星云白泽迁移.sh (Linux/macOS) and this script packs everything needed to
+Double-click 记忆迁移.bat (Windows) / 记忆迁移.command (macOS) /
+run 记忆迁移.sh (Linux/macOS) and this script packs everything needed to
 recreate THIS NebulaBaize install on another machine into one timestamped zip
 dropped NEXT TO the launcher (i.e. beside the project root -- never a hardcoded
 drive letter, so it works wherever the repo happens to live).

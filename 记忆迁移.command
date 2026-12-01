@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# macOS: first time, run  chmod +x 星云白泽迁移.command  once,
+# macOS: first time, run  chmod +x 记忆迁移.command  once,
 #        afterwards double-click it (it may need  right-click > Open  past Gatekeeper).
 # ============================================================================
 #  NebulaBaize one-click migration EXPORT (Linux / macOS).
-#  Run  ./星云白泽迁移.sh   (or double-click the .command on macOS) to pack
+#  Run  ./记忆迁移.sh   (or double-click the .command on macOS) to pack
 #  everything that is NOT in git -- the autonomous memory (.Nebula-memory/), API
 #  keys (.Nebula-secrets/), the semantic.db FTS index + key data files, plus all
 #  tracked source/config -- into ONE zip dropped right next to this folder (no
