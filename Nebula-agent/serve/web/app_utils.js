@@ -487,7 +487,7 @@ function _memNormText(s) {
 function _memShingleHit(lineN, pvN) {
   if (!lineN || !pvN || lineN.length < 12) return false;
   if (lineN.length >= 24 && lineN.slice(0, 24) === pvN.slice(0, 24)) return true;
-  var W = 18;
+  var W = 12;  // calibrated 2026-12: 18 matched only 2/202 knowledge lines; 12 -> 11.
   for (var i = 0; i + W <= lineN.length; i += W) {
     if (pvN.indexOf(lineN.substr(i, W)) !== -1) return true;
   }
@@ -564,6 +564,58 @@ function _memTier(label, content, usage, threshold) {
     ? ("\n\u2026" + cold + " \u6761\u4f4e\u9891/\u9648\u65e7\u672a\u5c55\u5f00\uff0c\u53ef\u7528 memory__recall \u68c0\u7d22")
     : "";
   return "\n\n\u3010" + label + "\u3011(\u70ed\u70b9\u5168\u6587)\n" + kept.join("\n") + note;
+}
+
+// Rough token estimate (CJK ~1 token/char, latin ~4 chars/token); pure std, used only
+// for the panel's "how much did tiering save" readout.
+function estimateTokens(s) {
+  if (!s) return 0;
+  var cjk = (s.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f]/g) || []).length;
+  var other = s.length - cjk;
+  return cjk + Math.ceil(other / 4);
+}
+
+// Mirror of _memTier's keep/fold decision WITHOUT building the string, so the panel can
+// show the SAME hot/cold counts + the exact chars the injector spares. Decision logic must
+// stay byte-identical to _memTier: same helpers, same thresholds, same summary fold branch.
+function _memTierStats(label, content, usage, threshold) {
+  var empty = { underBudget: true, hot: 0, cold: 0, lines: 0, savedChars: 0, savedTokens: 0, tokens: 0 };
+  if (!content || !content.trim()) return empty;
+  var trimmed = content.trim();
+  var budget = (typeof threshold === "number" && threshold > 0) ? threshold : 3000;
+  if (trimmed.length <= budget) { empty.tokens = estimateTokens(trimmed); return empty; }
+
+  var recs = _memLedgerRecs(usage);
+  var nowMs = Date.now();
+  var lines = trimmed.split("\n");
+  var kept = [], cold = 0, hot = 0, nonHeader = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var l = lines[i];
+    if (!l.trim() || /^#/.test(l.trim())) { kept.push(l); continue; }
+    nonHeader++;
+    var isHot = false;
+    if (recs.length) {
+      var matched = _memMatchedRecs(_memNormText(l), recs);
+      for (var m = 0; m < matched.length; m++) {
+        if (_memRecScore(matched[m], nowMs) >= MEM_HOT_SCORE) { isHot = true; break; }
+      }
+    }
+    if (isHot) { hot++; kept.push(l); } else cold++;
+  }
+  var anyKept = kept.some(function (x) { return x.trim() && !/^#/.test(x.trim()); });
+  var fullLen = ("\n\n\u3010" + label + "\u3011\n" + trimmed).length;
+  var tiered;
+  if (!anyKept) {
+    tiered = ("\n\n\u3010" + label + "\u3011(" + _memEntryCount(trimmed) +
+              " \u6761\uff0c\u5185\u5bb9\u8f83\u5927\u5df2\u7701\u7565\u5168\u6587\uff0c\u8bf7\u7528 memory__recall \u5de5\u5177\u6309\u9700\u68c0\u7d22)").length;
+  } else {
+    var note = cold > 0 ? ("\n\u2026" + cold + " \u6761\u4f4e\u9891/\u9648\u65e7\u672a\u5c55\u5f00\uff0c\u53ef\u7528 memory__recall \u68c0\u7d22") : "";
+    tiered = ("\n\n\u3010" + label + "\u3011(\u70ed\u70b9\u5168\u6587)\n" + kept.join("\n") + note).length;
+  }
+  var saved = Math.max(0, fullLen - tiered);
+  return { underBudget: false, hot: hot, cold: cold, lines: nonHeader,
+           savedChars: saved, savedTokens: Math.round(saved / 4),
+           tokens: estimateTokens(trimmed) };
 }
 
 // ---- compaction pure transforms (extracted from app.js): buildCtxArr = per-turn context occupancy percent series from message stats (the single source shared by the sparkline + freeze so chart and freeze can never drift); renderMsgForCompact = render one message into a compact-summary string (role tag + text + tool_calls + image/file counts, cap-truncated). Both pure: Array/String/JSON/Math only over their arguments, no DOM, no app.js module globals, no mutation. ----

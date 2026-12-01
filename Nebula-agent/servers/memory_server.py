@@ -68,7 +68,12 @@ def _bump_usage(keys, query):
             # frontend map a semantic/episodic recall hit back to the knowledge.md
             # line it corresponds to (the stores are textually different on purpose).
             if preview:
-                rec["t"] = preview[:180]
+                # A wider preview raises the odds that some contiguous run of this
+                # recalled text also appears verbatim inside the matching knowledge.md
+                # line, which is exactly what _memShingleHit detects on the frontend.
+                # 180 was too short: only 2/202 knowledge lines ever matched a ledger
+                # record. 600 keeps the whole entry body for most store entries.
+                rec["t"] = preview[:600]
             if "q" not in rec:
                 rec["q"] = (query or "")[:60]
         tmp = USAGE_PATH + ".tmp"

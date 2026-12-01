@@ -6209,7 +6209,24 @@ async function renderKbCard() {
   if (!mcpInfo.tools) { list.innerHTML = '<div class="kb-source muted">' + t("mem.kb.nomcp") + '</div>'; return; }
   const srcs = await mcpTxt("memory", "sources", {});
   const rows = srcs ? srcs.split("\n").map((l) => l.trim()).filter(Boolean) : [];
-  const sum = $("mem-kb-sum"); if (sum) sum.textContent = rows.length ? t("mem.kb.count", {n: rows.length}) : "";
+  const sum = $("mem-kb-sum");
+  if (sum) {
+    let _sumtxt = rows.length ? t("mem.kb.count", {n: rows.length}) : "";
+    // C hot/cold readout (2026-12): surface how much the knowledge.md injection line
+    // is sparing via tiering, straight from the in-memory ledger + knowledge text.
+    // Computed here (not from _memInject) so it shows even before any prompt is built.
+    try {
+      const _kbt = (workspaceKnowledge && workspaceKnowledge.trim()) ? workspaceKnowledge
+                 : (globalKnowledge && globalKnowledge.trim()) ? globalKnowledge : "";
+      if (_kbt && typeof _memTierStats === "function") {
+        const _st = _memTierStats("knowledge", _kbt, (memUsage && typeof memUsage === "object") ? memUsage : {}, LAZY_MEM_THRESHOLD);
+        if (_st && !_st.underBudget && (_st.hot > 0 || _st.cold > 0)) {
+          _sumtxt += (_sumtxt ? "  \u00b7  " : "") + t("mem.kb.tier", { hot: _st.hot, cold: _st.cold, tok: _st.savedTokens });
+        }
+      }
+    } catch (e) { /* non-critical readout */ }
+    sum.textContent = _sumtxt;
+  }
   if (!rows.length) { list.innerHTML = '<div class="kb-source muted">' + t("mem.kb.empty") + '</div>'; return; }
   // perf (A+B, approved 2026-10-27): default to the most recent KB_SHOW_LIMIT rows + load-more,
   // so opening the page with hundreds of sources does not stamp the whole list in one paint.
