@@ -155,10 +155,11 @@ console.log("\n=== K3: tunable bar -> raising the bar leaves a smaller body unfo
 console.log("\n=== S: wiring lock -- apiMessages routes its return through the dedupe ===");
 {
   const src = fs.readFileSync(path.join(WEB, "app.js"), "utf8").replace(/\r\n/g, "\n");
-  check("apiMessages returns through the dedupe (wired)", src.includes("return dedupeIdenticalToolResults(out);"));
+  check("apiMessages returns through the dedupe (wired, nested inside the seal layer)",
+        src.includes("return sealFruitlessSearches(dedupeIdenticalToolResults(out));"));
   check("the dedupe function is defined", /function dedupeIdenticalToolResults\s*\(out\)\s*\{/.test(src));
-  const unwired = src.replace("return dedupeIdenticalToolResults(out);", "return out;");
-  check("decoy: stripping the call removes the wiring (proves the lock is load-bearing)", !unwired.includes("return dedupeIdenticalToolResults(out);"));
+  const unwired = src.replace("sealFruitlessSearches(dedupeIdenticalToolResults(out))", "out");
+  check("decoy: unwrapping both layers removes the wiring (proves the chain is load-bearing)", !unwired.includes("sealFruitlessSearches(dedupeIdenticalToolResults(out))"));
 }
 
 console.log("");

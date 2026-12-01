@@ -4990,7 +4990,7 @@ function apiMessages(targetSession = null) {
       out.push(...assistantMessages(m));
     }
   }
-  return dedupeIdenticalToolResults(out);
+  return sealFruitlessSearches(dedupeIdenticalToolResults(out));
 }
 // F3-enh (G2): build a recall query that survives short follow-up turns. A bare "继续" / "为什么" /
 // "改一下" would make a keyword recall miss; fall back to / concatenate the previous user message instead
@@ -6633,6 +6633,86 @@ function dedupeIdenticalToolResults(out) {
     }
   }
   for (const m of out) if (m && m.__dedupKey) delete m.__dedupKey;   // strip scratch so it never rides the wire
+  return out;
+}
+
+// CREMATOR-style layer-2 "fruitless-search sealing". A run of ZERO-HIT searches/recalls/greps
+// closes a futile episode; instead of carrying every terse miss we fold the INTERIOR ones into a
+// one-line receipt and keep the FIRST and LAST verbatim (the model still sees it started and ended
+// a miss there). Like layer-1 this is a pure function over the wire array, governed by the SAME
+// master switch (settings.dedupeOn), and it NEVER removes a tool message (id pairing stays intact).
+// The zero-hit phrasings below are the REAL ASCII strings the MCP servers emit (websearch "no
+// results", memory "nothing found"/"no chunks for"/"no match", fs grep empty / "not found:"), so
+// they survive code-page differences and never mis-match a content-bearing hit.
+const SEAL_MIN_RUN = 2;     // fold only when >= this many consecutive misses close the episode
+function sealSearchLikeName(name) {
+  if (typeof name !== "string") return false;
+  return /search|recall|grep|find|glob|lookup/.test(name.toLowerCase());
+}
+function sealFruitlessBody(body) {
+  if (typeof body !== "string") return false;
+  const t = body.trim().toLowerCase();
+  if (t.length === 0) return true;                  // an empty result is a miss
+  if (t.length > 240) return false;                 // a long body is a real hit, never sealed
+  return /^(no results|no match(es)?|nothing found|no chunks for|not found:|no hits|0 results)/.test(t);
+}
+function sealFruitlessSearches(out) {
+  if (!dedupeEnabled()) return out;                  // shared switch: off -> history fully untouched
+  if (!Array.isArray(out) || out.length < 2) return out;
+  // index each assistant turn's tool_call_id -> its function name (scratch tag, stripped before wire)
+  for (let i = 0; i < out.length; i++) {
+    const msg = out[i];
+    if (msg && msg.role === "assistant" && Array.isArray(msg.tool_calls) && msg.tool_calls.length) {
+      for (const c of msg.tool_calls) {
+        const fn = (c && c.function) || {};
+        if (!c || !c.id) continue;
+        msg.__sealName = msg.__sealName || {};
+        msg.__sealName[c.id] = typeof fn.name === "string" ? fn.name : "";
+      }
+    }
+  }
+  // resolve each tool message's owner index + query string in one forward pass
+  for (let i = 0; i < out.length; i++) {
+    const msg = out[i];
+    if (msg && msg.role === "tool" && msg.tool_call_id != null) {
+      let owner = -1;
+      for (let k = i - 1; k >= 0; k--) {
+        const a = out[k];
+        if (a && a.role === "assistant" && Array.isArray(a.tool_calls) && a.tool_calls.some((c) => c && c.id === msg.tool_call_id)) { owner = k; break; }
+      }
+      msg.__ownerIdx = owner;
+      if (owner >= 0) {
+        const c = out[owner].tool_calls.find((x) => x && x.id === msg.tool_call_id);
+        const a = c && c.function && c.function.arguments;
+        msg.__sealArgs = (typeof a === "string") ? a.slice(0, 120) : JSON.stringify(a || "").slice(0, 120);
+      }
+    }
+  }
+  const isMiss = (m) => m && m.role === "tool" && m.tool_call_id != null && m.__ownerIdx >= 0 &&
+    sealSearchLikeName(out[m.__ownerIdx].__sealName ? out[m.__ownerIdx].__sealName[m.tool_call_id] : "") &&
+    sealFruitlessBody(typeof m.content === "string" ? m.content : JSON.stringify(m.content || ""));
+  // walk runs of consecutive misses (assistant turns between them do NOT break the run); fold interior
+  const flush = (from, to) => {
+    if (to - from + 1 < SEAL_MIN_RUN) return;
+    for (let idx = from + 1; idx < to; idx++) {       // keep first & last verbatim, fold the interior
+      const m = out[idx];
+      if (!m || m.role !== "tool") continue;
+      m.content = "[sealed] fruitless search for " + JSON.stringify(m.__sealArgs || "") +
+        " (0 hits, like its neighbours); interior result elided. Re-run the call or consult the recall ledger to restore it.";
+    }
+  };
+  let runStart = -1, last = -1;
+  for (let i = 0; i < out.length; i++) {
+    const m = out[i];
+    if (isMiss(m)) {
+      if (runStart === -1) runStart = i;
+      last = i;
+    } else if (m && m.role === "tool") {
+      if (runStart !== -1) { flush(runStart, last); runStart = -1; }
+    }
+  }
+  if (runStart !== -1) flush(runStart, last);
+  for (const m of out) if (m) { delete m.__sealName; delete m.__ownerIdx; delete m.__sealArgs; }
   return out;
 }
 
