@@ -33,9 +33,12 @@ const S = new Function("t", `
   let maxCtx = 0, lastPromptTokens = 0, messages = [], busy = null, pendingCompact = false;
   let autoCompactCooldown = 0, autoCompactRetryTimer = null;
   let compacted = 0;
+  let engineMonitor = null;   // 方案A: feeds the REAL engineRealTokensOf() grabbed below
+  let speedBaseline = null;   // rule-2 speed signal (disabled: null) so a small per-session chat never enters the speed branch
   const nativeWindow = () => 128000;
   function compactConversation(auto){ compacted++; pendingCompact = auto ? "auto" : "manual"; autoCompactCooldown = Date.now() + 120000; }
   ${grab("autoCompactThreshold")}
+  ${grab("engineRealTokensOf")}
   ${grab("autoCompactBlockReason")}
   ${grab("maybeAutoCompact")}
   return { setSettings:(o)=>{settings=Object.assign({},settings,o)}, setMaxCtx:(v)=>{maxCtx=v},
@@ -43,7 +46,7 @@ const S = new Function("t", `
     setPending:(v)=>{pendingCompact=v}, setCooldown:(v)=>{autoCompactCooldown=v},
     getTimer:()=>autoCompactRetryTimer, clearTimer:()=>{clearTimeout(autoCompactRetryTimer); autoCompactRetryTimer=null;},
     threshold:()=>autoCompactThreshold(), blockReason:()=>autoCompactBlockReason(),
-    getCompacted:()=>compacted, getPendingCompact:()=>pendingCompact, run:()=>maybeAutoCompact(), t };
+    getCompacted:()=>compacted, getPendingCompact:()=>pendingCompact, run:()=>maybeAutoCompact(), setEngineReal:(v)=>{engineMonitor = (v > 0) ? { available: true, engineRealTokens: v } : null;}, t };
 `)(t);
 
 console.log("=== auto-compact cooldown re-check (behaviour) ===");
@@ -99,6 +102,25 @@ const first = S.getTimer();
 S.run();
 check("re-arm is idempotent (same single timer)", first != null && S.getTimer() === first);
 S.clearTimer();
+
+// [方案A] engine-real occupancy drives the trigger EVEN when THIS session's own prompt is small.
+// Load-bearing: under the OLD per-session-only driver an LPT below the threshold would NOT fire;
+// max(per-session, engine-real) makes a genuinely-full engine fire EARLY (fixes the 79%-refused bug).
+S.clearTimer(); S.setPending(false); S.setCooldown(0); S.setMessages(Array(8).fill({ role: "user" }));
+S.setLPT(5000);          // 15% of 32768: far below the 75% threshold (24576)
+S.setEngineReal(0);      // engine reports nothing -> pure OLD behaviour
+S.run();
+check("engine-real=0 keeps the OLD per-session behaviour (no fire at 15%)", S.getCompacted() === beforeQuiet);
+const beforeEng = S.getCompacted();
+S.setPending(false); S.setCooldown(0); S.setEngineReal(30000);   // 91.5% of the window via the shared engine pool
+S.run();
+check("engine-real full fires EVEN with per-session at 15% (方案A load-bearing)", S.getCompacted() === beforeEng + 1 && S.getPendingCompact() === "auto");
+S.clearTimer(); S.setPending(false); S.setCooldown(0); S.setEngineReal(99999999);   // >2*maxCtx -> neutered by the REAL helper clamp
+S.setLPT(5000);          // per-session still below threshold
+const beforeWild = S.getCompacted();
+S.run();
+check("wild engine reading neutered by the real helper clamp, no stray fire", S.getCompacted() === beforeWild);
+S.setEngineReal(0);
 
 // Busy guard unchanged: even past threshold, while busy arm nothing.
 S.clearTimer(); S.setBusy({ controller: null, msg: {} }); S.setCooldown(Date.now() + 120000); S.setLPT(30000);

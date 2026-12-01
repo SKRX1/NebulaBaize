@@ -3623,7 +3623,7 @@ function autoCompactBlockReason() {
   if (!settings.autocompact) return null;
   if (pendingCompact || autoCompactRetryTimer) return null;              // already acting on it
   if (!maxCtx || !lastPromptTokens) return null;
-  if (lastPromptTokens < (autoCompactThreshold() / 100) * maxCtx) return null;   // threshold not crossed: nothing to explain
+  if (Math.max(lastPromptTokens || 0, engineRealTokensOf()) < (autoCompactThreshold() / 100) * maxCtx) return null;   // neither this session nor the engine crossed: nothing to explain
   if (autoCompactCooldown > Date.now())
     return t("insp.compact.block.cooldown", { s: Math.ceil((autoCompactCooldown - Date.now()) / 1000) });
   if (messages.length <= 6) return t("insp.compact.block.shortchat");
@@ -3636,6 +3636,19 @@ function autoCompactThreshold() {
   const trigger = effective * 0.75;
   const pct = Math.round((trigger / maxCtx) * 100);
   return Math.min(Math.max(pct, 50), 90);
+}
+// [方案A 2026-12 触发口径双驱动] The engine's TRUE cross-session KV-pool occupancy is the
+// honest signal for "the upstream is about to / already refuse", which the per-session prompt %
+// shown in the panel cannot predict (we have seen refusals at ~27%). The monitor poll already
+// carries engineRealTokens (latched anti-jitter, taken from requests[].tokensIn); we fold it into
+// the trigger as max(per-session, engine-real) so a genuinely-full engine fires EARLY (fixes
+// "80% set, refused at 79%"), while a session that has not reported usage yet still never
+// self-compacts (that case is contention, handled by the upstream-refusal chain, not here).
+function engineRealTokensOf() {
+  if (!engineMonitor || !engineMonitor.available) return 0;
+  const r = +engineMonitor.engineRealTokens || 0;
+  if (!r || r < 0 || r > (maxCtx || 0) * 2) return 0;   // defensive: a wild reading must never drive the trigger
+  return r;
 }
 let compactCount = 0;                             // compactions performed in this page session (manual + auto)
 // H2: workspace procedural rules (the "工作规则" tier). Two parts:
@@ -4289,7 +4302,11 @@ function maybeAutoCompact() {
   // and only the cooldown is in the way, schedule one re-check for when it expires --
   // otherwise a failed/undone compaction leaves the bar red forever (2026-10 report
   // "crossed the threshold but never compacted").
-  const pastThreshold = maxCtx && lastPromptTokens && lastPromptTokens >= (autoCompactThreshold() / 100) * maxCtx;
+  // Trigger on the HIGHER of THIS session's prompt vs the engine's true cross-session occupancy
+  // (方案A). lastPromptTokens is still required so a brand-new session with no usage of its own
+  // never self-compacts just because OTHER sessions filled the engine pool (that is contention).
+  const triggerTok = Math.max(lastPromptTokens || 0, engineRealTokensOf());
+  const pastThreshold = maxCtx && lastPromptTokens && triggerTok >= (autoCompactThreshold() / 100) * maxCtx;
   if (autoCompactCooldown > Date.now()) {
     if (pastThreshold && !autoCompactRetryTimer)
       autoCompactRetryTimer = setTimeout(() => { autoCompactRetryTimer = null; maybeAutoCompact(); }, autoCompactCooldown - Date.now());
@@ -4298,7 +4315,7 @@ function maybeAutoCompact() {
   if (!maxCtx || !lastPromptTokens) return;
   if (messages.length <= 6 && !(pastThreshold && (settings.compactPct > 0 || lastPromptTokens >= maxCtx * 0.95))) return;      // tiny chats stay whole -- unless the window is genuinely full
   // rule 1: window rule (unchanged) - fires at threshold% of the physical window
-  let fire = lastPromptTokens >= (autoCompactThreshold() / 100) * maxCtx;
+  let fire = triggerTok >= (autoCompactThreshold() / 100) * maxCtx;
   // rule 2: speed rule - measured decode speed fell below 85% of the low-occupancy
   // baseline while we are past half the window. Whichever rule fires first wins.
   if (!fire && !settings.compactPct && speedBaseline != null && lastPromptTokens >= maxCtx * 0.5) {
