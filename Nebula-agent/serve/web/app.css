@@ -1273,6 +1273,13 @@ body.side-collapsed .st-ctx-menu { display: none; }
                   background: var(--st-surface); color: var(--st-ink); cursor: pointer; max-width: 96px; }
 .st-perm-select:hover { border-color: var(--st-accent); }
 .st-composer__bar .st-perm-select { margin-left: 2px; }
+/* 停止按钮运行时实心橙（2026-12-08 主人拍板）：橙=进行/可中断警示语义，醒目但不违背
+   本前端「停止是常态非故障、故意不红」理念；ink 走 --st-warn-ink(深橙棕)，两主题均过 WCAG AA。
+   仅覆盖 #stop-btn(id 特异性压过 .st-btn--secondary 灰描边)，不新建全局类、零硬编码新色。 */
+#stop-btn { background:var(--st-warn); color:var(--st-warn-ink); border:0;
+  box-shadow:0 6px 16px color-mix(in srgb, var(--st-warn) 28%, transparent); }
+#stop-btn:hover { background:color-mix(in srgb, var(--st-warn) 88%, var(--st-warn-ink)); }
+#stop-btn .st-icon { color:var(--st-warn-ink); }
 /* 方案A：跨任务上下文只读注入的参考会话选择器 + 回显标签（仅复用主题 token） */
 .st-ctxref-select { max-width: 140px; }
 .st-ctxref-select:disabled { opacity: .45; cursor: default; }

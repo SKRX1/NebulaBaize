@@ -49,6 +49,8 @@
 
   --st-info:#0f97ff;     --st-info-tint:#e8f4ff;    --st-info-text:#0668c2;
   --st-warn:#e39b0b;     --st-warn-tint:#fff6e0;    --st-warn-text:#8a5a00;   /* (derived) */
+  /* 实心暖底(橙/黄)上的深字单一真源：#3a2600 深橙棕，两主题同值均过 WCAG AA(橙底 暗7.9/浅6.2)。 */
+  --st-warn-ink:#3a2600;
   --st-danger:#e0283f;   --st-danger-tint:#fdecee;  --st-danger-text:#b01a2e; /* (derived) */
 --st-yellow:#f5c518;   --st-yellow-tint:#fff8e1;   --st-yellow-text:#8a6d00;  /* pure yellow (distinct from orange warn) */
   /* semantic status tokens — single source for app.css state colours (derived) */
