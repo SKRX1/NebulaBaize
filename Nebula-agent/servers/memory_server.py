@@ -1,8 +1,11 @@
 """Memory MCP server: expose episodic + semantic memory as tools (pure std lib)."""
 from __future__ import annotations
 
+import io
+import json
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "runtime"))
@@ -11,6 +14,69 @@ from memory.episodic import EpisodicMemory  # noqa: E402
 from memory.semantic import SemanticMemory  # noqa: E402
 
 DATA = os.environ.get("AGENT_DATA", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data"))
+
+# --- recall hit ledger (C hot/cold tiering, step 1) -------------------------------
+# memory__recall used to be read-only: it never recorded WHICH entries a query hit,
+# so there was no signal to tell hot knowledge from cold. This ledger is the ONLY
+# source of that signal. Best-effort: a write failure must never block a recall, so
+# every write is wrapped and logged to stderr (no silent swallow).
+USAGE_PATH = os.path.join(DATA, "mem_usage.json")
+
+
+def _ehash(text):
+    """Stable short id for an episodic event, matching the dedup hash the stores use."""
+    import hashlib
+    return hashlib.sha256((text or "").strip().lower().encode("utf-8")).hexdigest()[:16]
+
+
+def _load_usage():
+    try:
+        with io.open(USAGE_PATH, "r", encoding="utf-8") as f:
+            d = json.load(f)
+            return d if isinstance(d, dict) else {}
+    except FileNotFoundError:
+        return {}
+    except Exception as exc:  # corrupt json -> start fresh, keep old as .bad
+        try:
+            os.replace(USAGE_PATH, USAGE_PATH + ".bad")
+        except OSError as keep:
+            sys.stderr.write("[mem_usage] could not keep .bad copy: %s\n" % keep)
+        sys.stderr.write("[mem_usage] load failed, reset: %s\n" % exc)
+        return {}
+
+
+def _bump_usage(keys, query):
+    """Accumulate hit counts + last_ts for the entries a recall just returned.
+
+    keys: iterable of "id" strings OR (id, text) tuples (text is kept as a
+    preview for cross-store mapping). Best-effort: any
+    failure logs to stderr and returns without raising, so recall never breaks on
+    ledger trouble.
+    """
+    try:
+        now = time.time()
+        usage = _load_usage()
+        for item in keys:
+            k, preview = (item if isinstance(item, tuple) else (item, ""))
+            rec = usage.get(k)
+            if not isinstance(rec, dict):
+                rec = {"hits": 0, "first_ts": now, "last_ts": 0}
+                usage[k] = rec
+            rec["hits"] = int(rec.get("hits", 0)) + 1
+            rec["last_ts"] = now
+            # keep a longer text preview: the ledger is the bridge that lets the
+            # frontend map a semantic/episodic recall hit back to the knowledge.md
+            # line it corresponds to (the stores are textually different on purpose).
+            if preview:
+                rec["t"] = preview[:180]
+            if "q" not in rec:
+                rec["q"] = (query or "")[:60]
+        tmp = USAGE_PATH + ".tmp"
+        with io.open(tmp, "w", encoding="utf-8") as f:
+            json.dump(usage, f, ensure_ascii=False)
+        os.replace(tmp, USAGE_PATH)   # atomic: a crash mid-write never truncates the ledger
+    except Exception as exc:
+        sys.stderr.write("[mem_usage] bump failed (recall unaffected): %s\n" % exc)
 
 
 class MemoryServer(McpServerBase):
@@ -49,6 +115,13 @@ class MemoryServer(McpServerBase):
                 out.append(f"[episodic] {e.get('event','')} {e.get('meta','')}")
             for s in sem[:5]:
                 out.append(f"[semantic] {s.get('text','')}")
+            # C hot/cold step 1: log which entries this query actually hit. semantic
+            # entries carry a stable int id; episodic are keyed by their event hash.
+            hit_keys = [("sem:%s" % s.get("id"), s.get("text", ""))
+                        for s in sem[:5] if s.get("id") is not None]
+            hit_keys += [("epi:%s" % _ehash(e.get("event", "")), e.get("event", ""))
+                         for e in epi[:5] if e.get("event")]
+            _bump_usage(hit_keys, q)
             return "\n".join(out) if out else "nothing found"
         if name == "ingest":
             from corpus import ingest_file

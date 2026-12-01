@@ -311,6 +311,8 @@ SAMPLING_SNAPSHOT = os.environ.get("STRATA_SAMPLING_SNAPSHOT",
 SAMPLING_DEFAULTS = os.environ.get("STRATA_SAMPLING_DEFAULTS",
                                   os.path.join(ROOT, "data", "sampling_defaults.json"))
 SAMPLING_DEFAULTS_FALLBACK = {"sampling": "euler_a", "scheduler": "simple"}
+MEM_USAGE = os.environ.get("STRATA_MEM_USAGE",
+                            os.path.join(ROOT, "data", "mem_usage.json"))
 
 # 方案A（2026-11-29）：前端 UI 状态（工作区/会话/任务/采样设置等）的后端权威副本，
 # 落 data/ui_state.json（data/ 被 gitignore，含 apikey 也不进 git）。重装系统清浏览器
@@ -2201,6 +2203,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path.rstrip("/") == "/api/sampling-defaults":
             self._api_sampling_defaults(method)   # [方案A 2026-11-28] 默认采样方法/调度器落盘
             return True
+        if path.rstrip("/") == "/api/mem-usage":
+            self._api_mem_usage(method)   # [C hot/cold step-2 2026-12] read the recall hit ledger for frontend line scoring
+            return True
         if path.rstrip("/") == "/api/store":
             self._api_store(method)   # [方案A 2026-11-29] UI 状态 KV 落 data/ui_state.json
             return True
@@ -3370,6 +3375,27 @@ class GatewayHandler(BaseHTTPRequestHandler):
             if isinstance(v, str) and v.strip():
                 merged[k] = v.strip()
         self._json(200, {"ok": True, "path": path, "settings": merged})
+
+    def _api_mem_usage(self, method: str):
+        """GET /api/mem-usage: the recall hit ledger (data/mem_usage.json) verbatim.
+
+        Read by the frontend to score knowledge.md lines hot (recently recalled)
+        vs cold (fold). Absent/corrupt ledger -> {} (cold start: every line folds,
+        i.e. the same whole-store fold as before step-1 existed). GET-only: the
+        ledger is written by memory_server, never by the browser.
+        """
+        if method != "GET":
+            self._json(405, {"error": {"type": "method_not_allowed",
+                                     "message": f"{method} not allowed"}})
+            return
+        try:
+            with io.open(MEM_USAGE, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            data = {}
+        if not isinstance(data, dict):
+            data = {}
+        self._json(200, {"ok": True, "usage": data})
 
     def _api_models(self, method: str, path: str):
         """GET/POST /api/models, POST /api/models/test - the composer's model switcher."""

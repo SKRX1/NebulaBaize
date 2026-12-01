@@ -38,7 +38,7 @@ const check = (label, cond, extra = "") => {
   if (!cond) FAILURES.push(label);
 };
 
-const HELPERS = ["timeStr", "fmtBytesSel", "parsePlanItems", "extractNextSteps", "extractProposalsFromText", "detectLang", "classifyTool", "splitPath", "proposalMarkdown", "designFileName", "safeGroup", "endpointKey", "normalizeTags", "toolResultText", "_memEstTokens", "_memEntryCount"];
+const HELPERS = ["timeStr", "fmtBytesSel", "parsePlanItems", "extractNextSteps", "extractProposalsFromText", "detectLang", "classifyTool", "splitPath", "proposalMarkdown", "designFileName", "safeGroup", "endpointKey", "normalizeTags", "toolResultText", "_memEstTokens"];
 // publish the three function declarations onto window (model classic-script globals)
 const EXPOSE = `
 ;window.timeStr = typeof timeStr === "function" ? timeStr : undefined;
@@ -211,6 +211,15 @@ for (const fn of HELPERS) {
   check("app.js NO LONGER defines " + fn, !new RegExp("^function\\s+" + fn + "\\b", "m").test(appSrc));
   check("app.js still CALLS " + fn, new RegExp("\\b" + fn + "\\b").test(appSrc));
 }
+// 2026-12 C hot/cold tiering changed _memEntryCount's consumer: it is now invoked from
+// inside _memTier (also in app_utils.js), NOT directly by app.js. app.js instead calls
+// _memTier. Lock the NEW form so neither helper is orphaned and the delegation is wired.
+check("app_utils.js defines _memTier (the hot/cold scorer)", /^function\s+_memTier\s*\(/m.test(utilSrc));
+check("app_utils.js _memTier consumes _memEntryCount (not orphaned as dead code)",
+      /function\s+_memTier[\s\S]*?_memEntryCount\(/.test(utilSrc));
+check("app.js still CALLS _memTier (the delegation call site is intact)", /\b_memTier\b/.test(appSrc));
+check("app.js no longer directly calls _memEntryCount (it moved behind _memTier)",
+      !/_memEntryCount/.test(appSrc));
 const oI = htmlSrc.indexOf("web/i18n.js");
 const oU = htmlSrc.indexOf("web/app_utils.js");
 const oA = htmlSrc.indexOf("web/app.js");

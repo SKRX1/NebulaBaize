@@ -459,6 +459,113 @@ function _memEntryCount(s) {
   return s.trim().split(/\n/).filter(function(l){ return l.trim() && !/^#/.test(l.trim()); }).length;
 }
 
+// ---- C hot/cold knowledge tiering (pure; same store contract as _memEntryCount) ----
+// memory__recall writes a hit ledger (data/mem_usage.json) recording, per recalled
+// entry, a text preview ("t") + hit count + last_ts. _memInject used to fold a WHOLE
+// store the instant it crossed the budget, hiding even the lines a user keeps actively
+// recalling. These pure fns score each line and keep HOT lines in full, folding only
+// the cold remainder. With no ledger yet accumulated nothing matches -> identical to
+// the old whole-store fold (zero regression until real use-data accrues).
+var MEM_HOT_HALF_LIFE_DAYS = 14;  // time decay: a hit's freshness halves every 14 days
+var MEM_HOT_SCORE = 1.0;          // >= this keeps a line in full (time-decay * log1p(hits))
+
+function _memNormText(s) {
+  // lowercase; keep letters+digits (incl. CJK via \p{L}) and drop all punctuation/space
+  // so line-vs-preview comparison ignores markdown bullets, spacing and code-fence noise.
+  try {
+    return (s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  } catch (e) {
+    // old engines without unicode property escapes -> conservative ASCII-ish keep set
+    return (s || "").toLowerCase().replace(/[^\w]+/g, "");
+  }
+}
+
+// Does `lineN` (normalized) share text with `pvN` (a normalized preview)? Fixed-window
+// shingles + a head-equality shortcut so a PARTIAL overlap (the common case between a
+// refined rule line and its longer source chunk) still matches. Load-bearing: remove
+// this and no line ever matches, so every store folds == the old behavior.
+function _memShingleHit(lineN, pvN) {
+  if (!lineN || !pvN || lineN.length < 12) return false;
+  if (lineN.length >= 24 && lineN.slice(0, 24) === pvN.slice(0, 24)) return true;
+  var W = 18;
+  for (var i = 0; i + W <= lineN.length; i += W) {
+    if (pvN.indexOf(lineN.substr(i, W)) !== -1) return true;
+  }
+  if (lineN.length > W && pvN.indexOf(lineN.slice(-W)) !== -1) return true;
+  return false;
+}
+
+// The ledger records a line matched, as [{hits,last_ts}...]. Returns [] when nothing
+// covers the line (cold -> no time signal -> score 0).
+function _memMatchedRecs(lineN, recs) {
+  var out = [];
+  for (var i = 0; i < recs.length; i++) {
+    if (_memShingleHit(lineN, recs[i].n)) out.push(recs[i]);
+  }
+  return out;
+}
+
+// Flatten the usage ledger into [{n: normalizedPreview, hits, last_ts}]. Skips records
+// with no text (cannot be matched to a line).
+function _memLedgerRecs(usage) {
+  var out = [];
+  if (!usage || typeof usage !== "object") return out;
+  var ks = Object.keys(usage);
+  for (var i = 0; i < ks.length; i++) {
+    var rec = usage[ks[i]];
+    if (rec && rec.t) {
+      var n = _memNormText(rec.t);
+      if (n) out.push({ n: n, hits: Number(rec.hits) || 0, last_ts: Number(rec.last_ts) || 0 });
+    }
+  }
+  return out;
+}
+
+// Score one already-matched record: time decay (PRIMARY) * log1p(hits) (booster).
+function _memRecScore(rec, nowMs) {
+  var ageDays = Math.max(0, (nowMs - (rec.last_ts * 1000)) / 86400000);
+  var decay = Math.pow(0.5, ageDays / MEM_HOT_HALF_LIFE_DAYS);
+  return decay * (1 + Math.log(1 + rec.hits));
+}
+
+// Compose the injected block for one store. Under budget -> full (unchanged). Over
+// budget -> per-line score; hot lines kept verbatim, cold lines folded into a counted
+// hint. No/empty ledger -> no line scores -> the EXACT old summary-only fold.
+function _memTier(label, content, usage, threshold) {
+  if (!content || !content.trim()) return "";
+  var trimmed = content.trim();
+  var budget = (typeof threshold === "number" && threshold > 0) ? threshold : 3000;
+  if (trimmed.length <= budget) return "\n\n\u3010" + label + "\u3011\n" + trimmed;
+
+  var recs = _memLedgerRecs(usage);
+  var nowMs = Date.now();
+  var lines = trimmed.split("\n");
+  var kept = [], cold = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var l = lines[i];
+    if (!l.trim() || /^#/.test(l.trim())) { kept.push(l); continue; }  // structural lines verbatim
+    var hot = false;
+    if (recs.length) {
+      var matched = _memMatchedRecs(_memNormText(l), recs);
+      for (var m = 0; m < matched.length; m++) {
+        if (_memRecScore(matched[m], nowMs) >= MEM_HOT_SCORE) { hot = true; break; }
+      }
+    }
+    if (hot) kept.push(l); else cold++;
+  }
+
+  var anyKept = kept.some(function(x){ return x.trim() && !/^#/.test(x.trim()); });
+  if (!anyKept) {
+    // nothing hot (cold start / no time-fresh match): replicate the old fold exactly
+    return "\n\n\u3010" + label + "\u3011(" + _memEntryCount(trimmed) +
+           " \u6761\uff0c\u5185\u5bb9\u8f83\u5927\u5df2\u7701\u7565\u5168\u6587\uff0c\u8bf7\u7528 memory__recall \u5de5\u5177\u6309\u9700\u68c0\u7d22)";
+  }
+  var note = cold > 0
+    ? ("\n\u2026" + cold + " \u6761\u4f4e\u9891/\u9648\u65e7\u672a\u5c55\u5f00\uff0c\u53ef\u7528 memory__recall \u68c0\u7d22")
+    : "";
+  return "\n\n\u3010" + label + "\u3011(\u70ed\u70b9\u5168\u6587)\n" + kept.join("\n") + note;
+}
+
 // ---- compaction pure transforms (extracted from app.js): buildCtxArr = per-turn context occupancy percent series from message stats (the single source shared by the sparkline + freeze so chart and freeze can never drift); renderMsgForCompact = render one message into a compact-summary string (role tag + text + tool_calls + image/file counts, cap-truncated). Both pure: Array/String/JSON/Math only over their arguments, no DOM, no app.js module globals, no mutation. ----
 // The per-turn occupancy series, derived from message stats. Shared by renderInspector and the
 // compaction freeze below so "what the chart shows" and "what gets frozen" can never drift apart.

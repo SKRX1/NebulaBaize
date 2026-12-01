@@ -4828,11 +4828,23 @@ $("chat-scroll").addEventListener("scroll", (e) => {
 // The workspace-specific system prompt (working dir + plan/next-steps conventions). Kept as a helper
 // so apiMessages can compose it with the always-on base prompt, persona, and RAG context.
 const LAZY_MEM_THRESHOLD = 3000; // chars: stores above this get summary-only injection
+var memUsage = {}; // recall hit ledger (data/mem_usage.json) loaded from /api/mem-usage; feeds _memTier line scoring. var (not let/const): read by boot-time builders + jsdom boot.
+async function loadMemUsage() {
+  // fetch the hit ledger once per memory load. On any failure keep the
+  // last-known ledger (cold start -> {} -> every line folds = old behavior).
+  try {
+    const r = await fetch("api/mem-usage", { headers: headers(true) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d && d.ok && d.usage && typeof d.usage === "object") memUsage = d.usage;
+  } catch (e) { /* offline gateway: keep prior ledger */ }
+  return memUsage;
+}
 function _memInject(label, content) {
-  if (!content || !content.trim()) return "";
-  if (content.trim().length <= LAZY_MEM_THRESHOLD) return "\n\n\u3010" + label + "\u3011\n" + content.trim();
-  var n = _memEntryCount(content);
-  return "\n\n\u3010" + label + "\u3011(" + n + " \u6761\uff0c\u5185\u5bb9\u8f83\u5927\u5df2\u7701\u7565\u5168\u6587\uff0c\u8bf7\u7528 memory__recall \u5de5\u5177\u6309\u9700\u68c0\u7d22)";
+  // C hot/cold tiering: delegate to _memTier (app_utils.js global). It keeps
+  // recently-recalled lines (score >= MEM_HOT_SCORE) verbatim and folds only
+  // the cold remainder. With no/empty ledger nothing is hot, so it reproduces
+  // the old whole-store fold byte-for-byte -> zero regression until hit data grows.
+  return _memTier(label, content, (memUsage && typeof memUsage === "object") ? memUsage : {}, LAZY_MEM_THRESHOLD);
 }
 
 function workspaceSystem(ws) {
@@ -5254,6 +5266,7 @@ async function loadMemoryState(ws) {
   rulesSel = new Set(pendingDraft);               // everything ticked by default
   // Cross-project global tier (applies to every workspace; the human promotes entries here).
   globalRules = await fsRead(`${GLOBAL_ROOT}/RULES.md`);
+  await loadMemUsage();   // hot/cold tiering: refresh the recall hit ledger before stores are scored
   globalKnowledge = await fsRead(`${GLOBAL_ROOT}/knowledge.md`);
   globalExperience = await fsRead(`${GLOBAL_ROOT}/experience.md`);
   // Dedupe: when this workspace IS the global-memory root parent, the

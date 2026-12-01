@@ -86,6 +86,9 @@ SUITES = [
     "tests/test_registry_server.py",
 
     "tests/test_memory_server_tools.py",
+    "tests/test_mem_usage_ledger.py",   # 2026-12 C hot/cold step-1: recall hit ledger (fresh-process recall on real semantic.db) locks L1 hits recorded, L2 hits accumulate across queries (the hot/cold rank signal), L3 text preview "t" bridges a recall hit back to a knowledge.md line, L4 atomic write leaves no .tmp residue; self-contained stdlib, throwaway ledger path
+    "tests/test_mem_usage_endpoint.py",   # 2026-12 C hot/cold step-2 backend: GET /api/mem-usage reads data/mem_usage.json (fake-self direct _api_mem_usage); locks GET ledger round-trip, no-file/corrupt-json/non-dict -> {}, POST->405 (browser read-only), env-isolated via STRATA_MEM_USAGE
+    "tests/test_mem_tier.mjs",   # 2026-12 C hot/cold step-2 frontend: boots app_utils.js in node vm; locks _memTier T1 empty-ledger==old fold (zero regression), T2 fresh-hit line kept verbatim, T3 unmatched line folded, T4 time-decay folds a stale huge-hit line (PRIMARY factor); REVERSE-DIFF decay->const 1 flips T4 hot (load-bearing)
 
     "tests/test_policy.py",
 
