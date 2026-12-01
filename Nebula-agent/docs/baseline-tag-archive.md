@@ -9,6 +9,8 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-08-e`（commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`，固化本轮「自主沉淀三库软压缩阈值放宽 SOFT_BUDGET （rules 60→100 / knowledge 150→350 / experience 240→350）+ 把依赖旧阈值的回归夹具改锁行为/确定性化」：详见下方独立节；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -e 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-08-d`（commit `41a07a338e26f035014b446e936bb2b10380f355` = `41a07a3`，固化「继续按钮放宽到末条非流式助手消息(方案A)+门禁」：该 tag 由上一会话打（deref=`41a07a3`、message 对应方案A成果）但当时漏登本账本，本轮据「续做先补齐未落账登记」一并补登（速览行 + 独立节，中英对称）；baseline tag -d 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-08-c`（commit `b588ea1ba2980250dade454f6950ae3938596465` = `b588ea1`，固化本轮「mem 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）」：本轮权威 commit `b588ea1` 的 baseline tag `-c` 已在上一轮（被打断轮）靠 deref+message 核对识别并打好，本轮据此未重复打 tag、仅补登账本。baseline tag -c 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-b`（commit `4ae085b0751a18fe98882dd2c857ad9394e5c361` = `4ae085b`，固化本轮「回春账(折叠账本)默认隐藏卡片 + 一键删除 + reject 分支门禁」：逐行卡片默认设为隐藏（`settings.ledgerShowCards` 默认 OFF，开关 `s-ledgershow`），累计节省 banner 在 OFF 态/空账本仍恒可见（空=0 B≈0 tokens，徽标同步不丢），新增一键删除按钮走 `askConfirm`（仅点『确定』才发 DELETE，点『取消』绝不删以防误清）；实测：`tests/test_ledger_mgr_jsdom.mjs` 行为级 `LEDGER-MGR: ALL PASSED`（OFF 隐藏卡片/banner 仍显/点清理恰好一次 DELETE/点取消零 DELETE 且卡片未丢/s-ledgershow 默认 OFF 全部坐实）；baseline tag -b 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一）= `v-baseline-2026-12-08-a`（commit `82511b30ca8adc8197cd728e249c315e73832940` = `82511b3`，固化本轮「停止按钮运行时改实心橙 --st-warn」：主人 2026-12-08 拍板，先实算候选 token 双主题 WCAG（字对比 + vs 底亮眼）后为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 :root 即继承、零硬编码），用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 而不建全局类，使停止按钮运行时呈醒目实心橙；实测：真实像素经 8099 坐实橙实心醒目 + 深字 AA 对比双主题一致；全套 `run_tests.py --quick` 跑出 `REGRESSION: ALL GREEN`（含 CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK）；numstat==--ignore-cr-at-eol（app.css 7/0、tokens.css 2/0）零行尾污染；baseline tag `v-baseline-2026-12-08-a` 按惯例仅本地不推、E/F 双盘 bundle 兜底）
@@ -2011,3 +2013,25 @@ git tag -a v-baseline-2026-12-08-a 82511b30ca8adc8197cd728e249c315e73832940 -F <
 ```bash
 git tag -a v-baseline-2026-12-08-c b588ea1ba2980250dade454f6950ae3938596465 -F <msg-file>
 ```
+## 2026-12-08 系列（续）：补登漏登的 d + 升级到 e（自主沉淀三库软压缩阈值放宽 SOFT_BUDGET）
+
+本轮先为功能 HEAD `9d17c61edeb605130fbf8f835e91ecdaedf2736b`（`9d17c61`，`feat(memory): 自主沉淀三库软压缩阈值放宽 SOFT_BUDGET + 夹具行为化/确定性化`）打命名回滚点 `v-baseline-2026-12-08-e`（仿 12-02 / 12-08-a~c「功能 commit 命名作回滚点」惯例）。补登时还发现上一会话已打 `v-baseline-2026-12-08-d`（deref=`41a07a338e26f035014b446e936bb2b10380f355`，「继续按钮放宽到末条非流式助手消息(方案A)+门禁」）却漏登本账本——若不补 d，12-08 已登记字母范围会变成 a/b/c/e 缺 d 的断层、触发 ledger S1 翻红，故本轮一并补 d、e 两枚（速览行 + 各自独立节，中英对称）。本登记 commit（追加本节行 + 上方速览 e/d 行）自身是 `-e` 的下一代、按惯例未命名，留作下一 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-08-d | `41a07a338e26f035014b446e936bb2b10380f355` | 继续按钮放宽到末条非流式助手消息(方案A)+门禁（`tests/test_continue_btn_always.mjs` C1-C7 单变量差分锁）：上一会话已打 tag 但漏登账本，本轮补登；baseline tag -d 仅本地不推、E/F 双盘 bundle 兜底 |
+| v-baseline-2026-12-08-e | `9d17c61edeb605130fbf8f835e91ecdaedf2736b` | 自主沉淀三库软压缩阈值放宽 SOFT_BUDGET（rules100/knowledge350/experience350）+ test_memory_compact/test_auto_memory 夹具动态引用 api.SOFT_BUDGET 锁行为、test_mem_tier_readout 改确定性合成 fixture（hot=11/cold=29/lines=40）；全套 --full ALL GREEN；baseline tag -e 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：均本地 tag、按惯例未推（ls-remote origin 实测无 `v-baseline-2026-12-08-d`/`-e`；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮实测坐实
+
+`-e` 打在本轮功能 HEAD `9d17c61edeb605130fbf8f835e91ecdaedf2736b`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-e` deref = `9d17c61edeb605130fbf8f835e91ecdaedf2736b`；`-d` deref = `41a07a338e26f035014b446e936bb2b10380f355`（上一会话已打，message 对应继续按钮方案A）；`git ls-remote origin refs/tags/v-baseline-2026-12-08-d`、`...-e` 均返回空（仅本地未推）；补登后 12-08 已登记范围 a..e 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0；全套 `tools/run_tests.py --full` 跑出 `REGRESSION (incl. post-green): ALL GREEN`；numstat==--ignore-cr-at-eol 零行尾污染；E/F 双盘 bundle 兜底含 `-d`/`-e`。
+
+### 重建命令（如需精确恢复命名回滚点 d / e）
+
+```bash
+git tag -a v-baseline-2026-12-08-d 41a07a338e26f035014b446e936bb2b10380f355 -F <msg-file>
+git tag -a v-baseline-2026-12-08-e 9d17c61edeb605130fbf8f835e91ecdaedf2736b -F <msg-file>
+```
+
