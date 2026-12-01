@@ -134,7 +134,7 @@ console.log("\n=== 2. RULES are conservative: LLM fn never called ===");
 console.log("\n=== 3. knowledge/experience use LLM when supplied; fail-safe on throw ===");
 {
   // success path: stub returns a denser, shorter list
-  setup({ [fileOf("knowledge")]: Array.from({ length: 160 }, (_, i) => "k" + i).join("\n") });
+  setup({ [fileOf("knowledge")]: Array.from({ length: api.SOFT_BUDGET.knowledge + 10 }, (_, i) => "k" + i).join("\n") });
   api.setLlmCompactFn(null);
   const stub = (text) => "merged-1\nmerged-2\nmerged-3";
   const r = await api.compactMemoryStore("knowledge", "workspace", WS, "", { llm: stub });
@@ -167,14 +167,19 @@ console.log("\n=== 4. restoreCompaction reverts the pre-compaction file ===");
 // ================================================================ 5. trigger wiring in maybeProposeMemory
 console.log("\n=== 5. auto-compact fires once a store crosses its soft budget ===");
 {
-  // 100 unique + 50 copies of "dup" = 150 lines (101 unique). Add 1 new unique -> 151 lines,
-  // crosses SOFT_BUDGET.knowledge(150). Lossless dedup collapses the 50 "dup" copies -> 102 lines.
-  const seed = Array.from({ length: 100 }, (_, i) => "u" + i).concat(Array.from({ length: 50 }, () => "dup")).join("\n");
+  // Soft-budget-relative seed (robust to future SOFT_BUDGET tuning): seed EXACTLY equals the
+  // knowledge soft budget, so it does NOT yet trigger; adding one brand-new line crosses it and
+  // fires compaction. seed = (softKb - 50) unique + 50 copies of "dup". After dedup the 50 dup
+  // copies collapse to 1, so final = (softKb - 50) + 1 (brand-new) + 1 (dup) = softKb - 48.
+  // The load-bearing behaviour locked here is "crossing the soft budget triggers lossless dedup"
+  // (dup -> 1, new entry kept); the exact line count is DERIVED from the live budget, not hard-coded.
+  const kb = api.SOFT_BUDGET.knowledge;
+  const seed = Array.from({ length: kb - 50 }, (_, i) => "u" + i).concat(Array.from({ length: 50 }, () => "dup")).join("\n");
   setup({ [fileOf("knowledge")]: seed });
   api.setSettings({ autoMemory: true, memCompactLLM: false });
   await api.maybeProposeMemory(PROPOSE(KNOW, ["brand-new"]));
   const f = disk(fileOf("knowledge")).split("\n").filter(Boolean);
-  check("post-trigger store slimmed by dedup (102 lines)", f.length === 102, "lines=" + f.length);
+  check("post-trigger store slimmed by dedup (dup copies collapsed => lines = kb - 48)", f.length === kb - 48, "lines=" + f.length + " kb=" + kb);
   check("new entry present", f.includes("brand-new"));
   check("duplicated entry collapsed to one", f.filter((l) => l === "dup").length === 1);
 }
@@ -191,8 +196,9 @@ console.log("\n=== 6. SOFT_BUDGET sits strictly below the hard wall ===");
 // ================================================================ 7. IDLE-GATE: busy defers the LLM merge (load-bearing)
 console.log("\n=== 7. idle-gate: a busy session skips the LLM merge but still dedups losslessly ===");
 {
-  // seed > SOFT_BUDGET.knowledge(150) unique + 30 dup -> crosses the budget so the LLM branch is reached.
-  const seed = Array.from({ length: 200 }, (_, i) => "u" + i).concat(Array.from({ length: 30 }, () => "dup")).join("\n");
+  // seed > SOFT_BUDGET.knowledge unique + 30 dup -> crosses the live budget so the LLM branch is reached.
+  const kbU = api.SOFT_BUDGET.knowledge + 50;   // unique feed lines: strictly > the live soft budget
+  const seed = Array.from({ length: kbU }, (_, i) => "u" + i).concat(Array.from({ length: 30 }, () => "dup")).join("\n");
 
   // busy path: hold the session busy and cap the wait short, so waitIdleForLlmCompact() times out -> idle=false.
   setup({ [fileOf("knowledge")]: seed });
@@ -202,7 +208,7 @@ console.log("\n=== 7. idle-gate: a busy session skips the LLM merge but still de
   api.setBusy(false); api.setMemCompactMaxWaitMs(60000);
   const fb = disk(fileOf("knowledge")).split("\n").filter(Boolean);
   check("busy => LLM merge NOT invoked", llmCalls === 0, "calls=" + llmCalls);
-  check("busy => still lossless-deduped (201 unique: 200 + dup)", fb.length === 201, "lines=" + fb.length);
+  check("busy => still lossless-deduped (kbU unique + 1 collapsed dup)", fb.length === kbU + 1, "lines=" + fb.length + " expected=" + (kbU + 1));
   check("busy => not flagged as LLM", rb.usedLLM === false);
 
   // idle path (control): same seed, session idle -> the LLM merge DOES fire and collapses to the stub result.

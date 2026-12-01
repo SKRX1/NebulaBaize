@@ -16,8 +16,29 @@ const i18n = fs.readFileSync(RW("i18n.js"), "utf8");
 const au   = fs.readFileSync(RW("app_utils.js"), "utf8").replace(/"use strict";?/, "");
 const app  = fs.readFileSync(RW("app.js"), "utf8");
 const rawIdx = fs.readFileSync(RW("index.html"), "utf8");
-const KN = fs.readFileSync(path.join(REPO, ".Nebula-memory", "knowledge.md"), "utf8").replace(/\r\n/g, "\n");
-const USAGE = JSON.parse(fs.readFileSync(D("mem_usage.json"), "utf8"));
+// ---- SYNTHETIC fixture (replaces the volatile gitignored knowledge.md + mem_usage.json, whose
+// hot count drifts with real use-data; the old lock hot==11 went RED the day the store grew
+// past it, for reasons unrelated to the injector). We build a >3000-char knowledge body of
+// N_LINES lines whose 12-grams are pairwise-unique (each line embeds a distinct base-36 token
+// in its own padding run), so NO cold line can shingle-match a hot record. HOT_LINES of them
+// get a fresh, high-hit usage record (t == the exact line text -> its normalized preview
+// matches by the front-24 shortcut, age ~= 0 + hits>0 -> score > MEM_HOT_SCORE). This keeps
+// the REAL _memTierStats under test while making hot/cold deterministic on any machine.
+const HOT_LINES = 11, COLD_LINES = 29, N_LINES = HOT_LINES + COLD_LINES;
+function lineToken(i) { return String.fromCharCode(97 + Math.floor(i / 26)) + String.fromCharCode(97 + (i % 26)); }
+function synthLine(i) {
+  // "- " + a unique (token+"q") base repeated 38x. Different i -> different 2-letter token -> the
+  // sliding 12-gram windows of line i NEVER intersect those of line j, and head-24 differs, so a
+  // cold line can never shingle-match a hot record. latin-only keeps token math exact. 40 lines x
+  // ~117 chars => KN ~4.7k > 3000 budget (probed: hot=11 cold=29 lines=40 exactly, on any machine).
+  return "- " + (lineToken(i) + "q").repeat(38);
+}
+const LINES = Array.from({ length: N_LINES }, (_, i) => synthLine(i));
+const KN = "# knowledge fixture\n" + LINES.join("\n");
+// fresh last_ts so the hot records clear the 1.0 score threshold (age ~0, hits=10 -> 1+ln11 ~ 3.4)
+const nowSec = Date.now() / 1000;
+const USAGE = {};
+for (let i = 0; i < HOT_LINES; i++) { USAGE["synth:" + i] = { t: LINES[i], hits: 10, last_ts: nowSec, first_ts: nowSec }; }
 
 // ASCII-only, language-neutral assertion helpers: the tier readout in BOTH zh & en contains
 // the literal token "tokens" + a "~<number>" savings + a bare hot count. Lock only those.
@@ -57,15 +78,17 @@ const api = w.__api;
 const sum = w.document.getElementById("mem-kb-sum");
 
 check("B0 mem-kb-sum node exists in index.html", !!sum);
-check("B1 memTierStats returns hot=11 with real data (calibration lock)",
-  (() => { const s = api.stats()("knowledge", KN, USAGE, 3000); return s.hot === 11 && s.underBudget === false; })());
+const ST = api.stats()("knowledge", KN, USAGE, 3000);
+check("B1 memTierStats returns the deterministic synthetic counts",
+  ST.underBudget === false && ST.hot === HOT_LINES && ST.cold === COLD_LINES && ST.lines === N_LINES,
+  "hot=" + ST.hot + " cold=" + ST.cold + " lines=" + ST.lines);
 
 api.setKn(KN, ""); api.setMem(USAGE); api.setTools();
 await w.renderKbCard();
 const txt = sum ? sum.textContent : "";
 check("B2 summary carries the tier readout (language-neutral: contains 'tokens')", hasTokens(txt), "| got: " + JSON.stringify(txt));
 check("B3 savings number > 0 and sane (language-neutral ~<N> tokens)", savingsOf(txt) > 0 && savingsOf(txt) < 1_000_000, "| savings: " + savingsOf(txt));
-check("B4 readout reflects the 11 hot lines (literal 11 appears)", /(^|[^0-9])11([^0-9]|$)/.test(txt), "| got: " + JSON.stringify(txt));
+check("B4 readout reflects the hot-line count (" + HOT_LINES + " appears)", new RegExp("(^|[^0-9])" + HOT_LINES + "([^0-9]|$)").test(txt), "| got: " + JSON.stringify(txt));
 
 // empty knowledge -> no tier line (no 'tokens')
 api.setKn("", "");

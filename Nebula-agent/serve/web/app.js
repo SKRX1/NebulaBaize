@@ -5541,7 +5541,7 @@ async function tidyMemory() {
 // ---- Tier 1: proactive memory-store compaction ----------------------------------------------
 // Soft budget (in lines) per store. Strictly below the hard wall (MEMORY_STORES.maxLines) so a store is
 // slimmed BEFORE it hits the ceiling. Crossing it triggers compactMemoryStore (wired in maybeProposeMemory).
-const SOFT_BUDGET = { rules: 60, knowledge: 150, experience: 240 };
+const SOFT_BUDGET = { rules: 100, knowledge: 350, experience: 350 };
 // Injected LLM compaction fn (overridable for tests). Returns compacted text, or null to fall back to lossless.
 let _llmCompactFn = null;
 function setLlmCompactFn(fn) { _llmCompactFn = (typeof fn === "function") ? fn : null; }

@@ -83,7 +83,7 @@ appCode += `
   getSettings: () => settings, setSettings: (s) => { settings = Object.assign({}, settings, s); },
   setSessions: (s) => { sessions = s; }, setActiveId: (id) => { activeId = id; },
   setMcpTools: (n) => { mcpInfo.tools = n; }, getMcpTools: () => mcpInfo.tools,
-  MEMORY_STORES, MEMORY_ORDER, GLOBAL_ROOT, safeGroup, groupDir, storePath, auditPath,
+  MEMORY_STORES, SOFT_BUDGET, MEMORY_ORDER, GLOBAL_ROOT, safeGroup, groupDir, storePath, auditPath,
   extractMemoryProposals,
   maybeProposeMemory, loadMemoryState, mergeMemoryInto, appendMemoryAudit,
   undoAutoMemory, loadPendingDrafts, approveMemoryDraft, discardMemoryDraft,
@@ -446,20 +446,26 @@ console.log("\n=== 14. weekly summary modal gathers entries within the last 7 da
 
 // ================================================================ 15. fix A: over-budget store that CAN be losslessly compacted merges straight in
 {
-  // Knowledge hard cap is 200. Seed 205 content lines: 195 unique + 10 exact duplicates -> lossless
-  // dedup drops the 10 dupes, landing at 195 (< maxLines), leaving room to merge the fresh line.
-  // Before fix A an over-budget store fell straight to the draft path, so the fresh line would NOT be
-  // in the store file. With A it compacts then merges, so the fresh line lands in the store file.
-  const uniq = Array.from({ length: 195 }, (_, i) => "kn-unique-" + i);
+  // Soft/hard-budget-relative seed (robust to future SOFT_BUDGET + hard-wall tuning): seed EXCEEDS the
+  // live knowledge soft budget so lossless compaction fires, and the deduped store stays under the live
+  // hard wall (leaving room to merge the fresh line). Seed = (soft + 10) unique + 10 exact dupes ->
+  // after dedup it is (soft + 10) unique, plus the fresh line = soft + 11, still < the hard wall. Before
+  // fix A an over-budget store fell straight to the draft path, so the fresh line would NOT be in the
+  // store file; with A it compacts then merges, so the fresh line lands in the store file. The exact
+  // line counts are DERIVED from the live budgets, not hard-coded to the old 195/200.
+  const kb = api.SOFT_BUDGET.knowledge;
+  const cap = api.MEMORY_STORES.knowledge.maxLines;
+  const uniqN = kb + 10;                          // seed total (uniqN + 10) strictly > the soft budget
+  const uniq = Array.from({ length: uniqN }, (_, i) => "kn-unique-" + i);
   const dupes = uniq.slice(0, 10);
-  const seedLines = uniq.concat(dupes);          // 205 content lines, 195 unique after dedup
+  const seedLines = uniq.concat(dupes);           // uniqN + 10 content lines, uniqN unique after dedup
   setup({ [fileOf("knowledge")]: seedLines.join("\n") }, "");
   api.setSettings({ autoMemory: true, memCompactLLM: false });
   await api.maybeProposeMemory(PROPOSE(KNOW, ["A-FIX-NEW-ENTRY"]));
   const kf = disk(fileOf("knowledge")).split("\n").map((l) => l.trim()).filter(Boolean);
-  check("fix A: lossless compaction dropped the 10 duplicate lines", kf.filter((l) => /^kn-unique-/.test(l)).length === 195, String(kf.filter((l) => /^kn-unique-/.test(l)).length));
+  check("fix A: lossless compaction dropped the 10 duplicate lines", kf.filter((l) => /^kn-unique-/.test(l)).length === uniqN, String(kf.filter((l) => /^kn-unique-/.test(l)).length));
   check("fix A: the fresh line merged straight into the store file", kf.includes("A-FIX-NEW-ENTRY"), JSON.stringify(kf.slice(-3)));
-  check("fix A: store stayed within hard cap after merge", kf.length <= 200, String(kf.length));
+  check("fix A: store stayed within hard cap after merge", kf.length <= cap, String(kf.length));
   check("fix A: fresh line is NOT stuck in a draft", !(disk(fileOf("knowledge") + ".draft.md") || "").includes("A-FIX-NEW-ENTRY"));
   api.setSettings({ autoMemory: false, memCompactLLM: false });
 }
