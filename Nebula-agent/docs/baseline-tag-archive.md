@@ -9,6 +9,7 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
+> 当前最新回滚点 = `v-baseline-2026-12-01-g`（commit `%s`，模型编辑器上下文窗口 GPU 自动探测提示（local-self 条目 context 留空=运行时自动探测引擎真实 n_ctx、按显卡适配；custom 端点仍显示「由端点决定」decoy） + `model_registry.merge()` 与 api_key 同构保留 api_key_file 存量值修复 + CONTRIBUTING §3.6 + 别线 5 条 RULES 记忆条目 chore 落账（HEAD 2c675e5，父快照 40a9c99）；实测：浏览器真渲染（真实 i18n）PASS、quick 全套 ALL GREEN（含 test_model_switcher T13）、numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-f`（commit `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435`，固化「外部模型密钥托管闭环」：api_key_file 间接引用（load() 时从 gitignored 的 `.Nebula-secrets/<id>.key` hydrate 进内存 api_key、四处下游 http_server/gateway/scheduler/model_forward 零改动、public 只暴露 api_key_set）+ 修复 `model_registry.merge()` 不再被前端 UI 保存擦除 api_key_file（浏览器 public 视图不回传该字段，须与 api_key 同构保留存量值）+ deepseek-flash 真实 1M context_window=1024000（方案A：P1 收窄到仅 47831 base_url 的 custom 池、异源真实云端改由 P4 守）+ README 双语「模型密钥不进远端」章节。实测：真实 8099 路由 `/api/models/test` 与 `/models/test` 均 HTTP200 `ok:true connected; 2 model(s)`（key 经 api_key_file 解析后带 Bearer 转发成功）、secret_scan 全绿（无明文进 git）、models_ctx_window 全绿、全套回归 REGRESSION ALL GREEN；baseline tag -f 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-e`（commit `5290a1332df723b7244c95376be36f8928c98377`，README 架构取舍小节加「数据来源」脚注并校准工具面数字到探针值（纯文档）；baseline tag -e 按惯例本地保留不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-01-d`（commit `cc3d8afc4f8197ed8771a096d8fc067f501d16e8`，账本补登 -c 当前回滚点节的纯文档提交（-e 的直接父）；ledger S8 门禁 + quick 全套 ALL GREEN；baseline tag -d 按惯例本地保留不推、E/F 双盘 bundle 兜底）
@@ -1706,4 +1707,26 @@ git tag -a v-baseline-2026-12-01-e 5290a1332df723b7244c95376be36f8928c98377 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-01-f 35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435 -F <msg-file>
+```
+
+## 2026-12-01 系列（续）：当前最新回滚点升级到 g（模型编辑器上下文窗口 GPU 自动探测提示 + api_key_file 对称 merge + CONTRIBUTING §3.6 + RULES 落账）
+
+本轮在 commit `2c675e5fa5a178a77d4e7a05c0ffea84a7003f02`（HEAD，chore(rules): land 5 cross-workline RULES entries；打 tag 时下指令快照 HEAD 为 40a9c99，本 tag 落 2c675e5 使回滚点含 RULES 落账为最新）打命名回滚点 `v-baseline-2026-12-01-g`（**当前最新回滚点**），固化「模型编辑器上下文窗口按显卡自动探测」这套提示端到端可用：
+
+- 模型编辑器 context 提示：`kind=local` 且 base_url 为空的本地自连条目，context 留空时 `#mf-ctx-hint` 显示「本地引擎的上下文窗口留空即可：网关会在运行时自动探测引擎的真实 n_ctx、按你的显卡适配」，placeholder 同步「留空 = 自动探测引擎真实 n_ctx（跟随你的显卡），显存更大可手填更大值」；custom/external 端点仍显示「由端点决定」（decoy 反向证 load-bearing）。新增 i18n 键 `ctx.local.tip`、`key.file.tip` 中英各就位。
+- `serve/model_registry.py`：`merge()` 与 api_key 同构保留 api_key_file 存量值——浏览器 public 视图不回传该字段，须同 api_key 一样从 existing 存量回填，否则任意一次网页保存即静默丢 key（http_server 调 merge 时 existing 必传整 doc 含 models 列表，而非单 entry）。
+- `CONTRIBUTING.md` §3.6 + 别线 5 条已沉淀未 commit 的有效 RULES 记忆条目整批独立 chore 落账（test-runner wrapper 约定、api_key_file 间接引用、ctx-window 门禁分工、merge 对称、门禁分工）。
+
+实测：浏览器真渲染（真实 i18n 文案、逐字复刻 syncModelKind 分支）PASS——local-self 未报态 hint 真显示自动探测文案、custom 端点显示「由端点决定」、新键 dictOK=true；quick 全套回归 ALL GREEN（含新增 test_model_switcher T13）；提交前 numstat==--ignore-cr-at-eol 零行尾污染逐一坐实。依赖编排：先 RULES chore 落账使 HEAD 前进 → push 含新 HEAD（origin/main 0 0）→ 浏览器实测取证 → tag 落最新 HEAD（让 tag message 据实写「已实测」）。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-01-g | `2c675e5fa5a178a77d4e7a05c0ffea84a7003f02` | 模型编辑器 context GPU 自动探测提示 + merge 对称保 api_key_file + CONTRIBUTING §3.6 + 5 条 RULES 落账；baseline tag -g 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 重建命令（如需精确恢复命名回滚点 g）
+
+```bash
+git tag -a v-baseline-2026-12-01-g 2c675e5fa5a178a77d4e7a05c0ffea84a7003f02 -F <msg-file>
 ```

@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current rollback point = `v-baseline-2026-12-01-g` (commit `2c675e5fa5a178a77d4e7a05c0ffea84a7003f02`, model-editor context-window GPU auto-probe hint -- a local-self entry (kind=local, empty base_url) with a blank context shows in #mf-ctx-hint that the gateway auto-probes the engine's real n_ctx and adapts to the GPU, while custom endpoints still read 'determined by the endpoint' (decoy); + `model_registry.merge()` symmetrically preserves the stored api_key_file value just like api_key; + CONTRIBUTING §3.6; + a chore landing of 5 cross-workline RULES memory entries (HEAD 2c675e5, snapshot-at-instruction 40a9c99). Verified: real-browser render with the real i18n PASS, quick full-suite ALL GREEN (incl. test_model_switcher T13), numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -g kept local per convention, not pushed, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-01-f` (commit `35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435`, locking the end-to-end 'external-model API-key hosting' chain: `api_key_file` indirection (load() hydrates the in-memory api_key from a gitignored `.Nebula-secrets/<id>.key`, the four downstream readers http_server/gateway/scheduler/model_forward untouched, public() still only exposes api_key_set) + a `model_registry.merge()` fix so a browser UI save no longer wipes api_key_file (the public view never echoes that field back, so it must be preserved like api_key) + deepseek-flash keeps its true 1M context_window=1024000 (Plan A: P1 narrowed to the 47831 base_url custom pool only; genuine off-origin cloud models are now guarded by P4 instead) + a bilingual README 'model API keys never reach the remote' section. Verified: the real 8099 routes `/api/models/test` and `/models/test` both return HTTP200 `ok:true connected; 2 model(s)` (the key resolved from api_key_file and forwarded with Bearer), secret_scan ALL GREEN (no plaintext in git), models_ctx_window ALL GREEN, full regression REGRESSION ALL GREEN; baseline tag -f kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-01-e` (commit `5290a1332df723b7244c95376be36f8928c98377`, README architecture-trade-offs section gained a 'data source' footnote and the tool-surface number was calibrated to the probe value (pure doc); baseline tag -e kept local-only per convention, E/F dual-drive bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-01-d` (commit `cc3d8afc4f8197ed8771a096d8fc067f501d16e8`, the pure-doc commit that registered the -c current-rollback-point section into the ledgers, the direct parent of -e; ledger S8 gate + quick full regression ALL GREEN; baseline tag -d kept local-only per convention, E/F dual-drive bundle as backstop)
@@ -1506,4 +1507,26 @@ Verified: the real 8099 routes `/api/models/test` and `/models/test` both return
 
 ```bash
 git tag -a v-baseline-2026-12-01-f 35f0e7cbb4c20e1eb5c57f0240bc64e9ff971435 -F <msg-file>
+```
+
+## 2026-12-01 series (cont.): current latest rollback point upgraded to g (model-editor context-window GPU auto-probe hint + api_key_file symmetric merge + CONTRIBUTING §3.6 + RULES landing)
+
+This round cuts named rollback point `v-baseline-2026-12-01-g` (**the current latest rollback point**) at commit `2c675e5fa5a178a77d4e7a05c0ffea84a7003f02` (HEAD, chore(rules): land 5 cross-workline RULES entries; the snapshot HEAD when the instruction was issued was 40a9c99, and this tag lands on 2c675e5 so the rollback point is the latest and includes the RULES landing), locking the 'model-editor context-window auto-probes per GPU' hint end-to-end:
+
+- Model-editor context hint: for a local-self entry (kind=local with empty base_url) that leaves context blank, `#mf-ctx-hint` now reads 'the gateway will auto-probe the engine's real n_ctx at runtime and adapt to your GPU', with the placeholder matching ('blank = auto-probe the engine's real n_ctx, following your GPU; hand-fill a larger value for a bigger VRAM'); custom/external endpoints still read 'determined by the endpoint' (a load-bearing decoy). New i18n keys `ctx.local.tip` and `key.file.tip` added in both languages.
+- `serve/model_registry.py`: `merge()` now preserves the stored api_key_file value symmetrically with api_key -- the browser public view never echoes the field back, so like api_key it must be refilled from the existing stored value, otherwise any single web save silently drops the key (http_server must pass the whole doc-with-models as existing when calling merge, not the single entry).
+- `CONTRIBUTING.md` §3.6 plus a batch chore landing of 5 already-distilled-but-uncommitted RULES memory entries from other work lines (test-runner wrapper convention, api_key_file indirection, ctx-window gate division, merge symmetry, gate division).
+
+Verified: real-browser render (real i18n copy, syncModelKind branch reproduced verbatim) PASS -- the local-self unreported-state hint really shows the auto-probe copy, custom endpoints show 'determined by the endpoint', new keys dictOK=true; quick full-suite regression ALL GREEN (incl. new test_model_switcher T13); before committing, numstat==--ignore-cr-at-eol confirmed zero line-ending pollution one by one. Orchestration: land the RULES chore first to advance HEAD -> push the new HEAD (origin/main 0 0) -> browser-measure for evidence -> land the tag on the latest HEAD (so the tag message can honestly say 'measured').
+
+| Current rollback tag | Points at commit | Same-day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-01-g | `2c675e5fa5a178a77d4e7a05c0ffea84a7003f02` | model-editor context GPU auto-probe hint + symmetric merge preserving api_key_file + CONTRIBUTING §3.6 + 5 RULES entries landed; baseline tag -g local-only, E/F dual-disk bundle as backstop |
+
+**Already on remote?**: local tag, per convention not pushed (ls-remote origin confirmed absent this tag; baseline tags are kept local-only, the remote carries only main, with the E/F dual-disk bundles as backstop).
+
+### Rebuild command (to precisely restore named rollback point g)
+
+```bash
+git tag -a v-baseline-2026-12-01-g 2c675e5fa5a178a77d4e7a05c0ffea84a7003f02 -F <msg-file>
 ```
