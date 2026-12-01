@@ -89,6 +89,7 @@ SUITES = [
     "tests/test_mem_usage_ledger.py",   # 2026-12 C hot/cold step-1: recall hit ledger (fresh-process recall on real semantic.db) locks L1 hits recorded, L2 hits accumulate across queries (the hot/cold rank signal), L3 text preview "t" bridges a recall hit back to a knowledge.md line, L4 atomic write leaves no .tmp residue; self-contained stdlib, throwaway ledger path
     "tests/test_mem_usage_endpoint.py",   # 2026-12 C hot/cold step-2 backend: GET /api/mem-usage reads data/mem_usage.json (fake-self direct _api_mem_usage); locks GET ledger round-trip, no-file/corrupt-json/non-dict -> {}, POST->405 (browser read-only), env-isolated via STRATA_MEM_USAGE
     "tests/test_mem_tier.mjs",   # 2026-12 C hot/cold step-2 frontend: boots app_utils.js in node vm; locks _memTier T1 empty-ledger==old fold (zero regression), T2 fresh-hit line kept verbatim, T3 unmatched line folded, T4 time-decay folds a stale huge-hit line (PRIMARY factor); REVERSE-DIFF decay->const 1 flips T4 hot (load-bearing)
+    "tests/test_mem_shingle_window.mjs",   # 2026-12 memtierWindow drawer setting: booted app_utils.js via sloppy-eval; locks W monotonicity (hot(6)>hot(12)>hot(24)) so the window is load-bearing (data-driven fixture runA25/B19/C7), default(no-win)==explicit12, out-of-range clamps to 12
 
     "tests/test_policy.py",
 

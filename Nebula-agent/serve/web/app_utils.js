@@ -484,10 +484,16 @@ function _memNormText(s) {
 // shingles + a head-equality shortcut so a PARTIAL overlap (the common case between a
 // refined rule line and its longer source chunk) still matches. Load-bearing: remove
 // this and no line ever matches, so every store folds == the old behavior.
-function _memShingleHit(lineN, pvN) {
+function _memShingleHit(lineN, pvN, win) {
   if (!lineN || !pvN || lineN.length < 12) return false;
   if (lineN.length >= 24 && lineN.slice(0, 24) === pvN.slice(0, 24)) return true;
-  var W = 12;  // calibrated 2026-12: 18 matched only 2/202 knowledge lines; 12 -> 11.
+  // W = the fixed shingle window. Default 12 is calibrated 2026-12 (18 matched only 2/202 knowledge
+  // lines; 12 -> 11) and stays the safe factory value. `win` is owner-tunable via the drawer setting
+  // memTierWindow: LARGER = needs a longer exact substring to count as a hit => FEWER lines score hot
+  // => MORE conservative (folds more); SMALLER = a short fragment matches => more lines hot => more
+  // aggressive. The <12 short-line guard and the 24 head-equality shortcut below are the algorithm's
+  // structural constants (a too-short preview is unreliable) and are intentionally NOT tunable.
+  var W = (typeof win === "number" && win >= 6 && win <= 24) ? win : 12;
   for (var i = 0; i + W <= lineN.length; i += W) {
     if (pvN.indexOf(lineN.substr(i, W)) !== -1) return true;
   }
@@ -497,10 +503,10 @@ function _memShingleHit(lineN, pvN) {
 
 // The ledger records a line matched, as [{hits,last_ts}...]. Returns [] when nothing
 // covers the line (cold -> no time signal -> score 0).
-function _memMatchedRecs(lineN, recs) {
+function _memMatchedRecs(lineN, recs, win) {
   var out = [];
   for (var i = 0; i < recs.length; i++) {
-    if (_memShingleHit(lineN, recs[i].n)) out.push(recs[i]);
+    if (_memShingleHit(lineN, recs[i].n, win)) out.push(recs[i]);
   }
   return out;
 }
@@ -531,7 +537,7 @@ function _memRecScore(rec, nowMs) {
 // Compose the injected block for one store. Under budget -> full (unchanged). Over
 // budget -> per-line score; hot lines kept verbatim, cold lines folded into a counted
 // hint. No/empty ledger -> no line scores -> the EXACT old summary-only fold.
-function _memTier(label, content, usage, threshold) {
+function _memTier(label, content, usage, threshold, win) {
   if (!content || !content.trim()) return "";
   var trimmed = content.trim();
   var budget = (typeof threshold === "number" && threshold > 0) ? threshold : 3000;
@@ -546,7 +552,7 @@ function _memTier(label, content, usage, threshold) {
     if (!l.trim() || /^#/.test(l.trim())) { kept.push(l); continue; }  // structural lines verbatim
     var hot = false;
     if (recs.length) {
-      var matched = _memMatchedRecs(_memNormText(l), recs);
+      var matched = _memMatchedRecs(_memNormText(l), recs, win);
       for (var m = 0; m < matched.length; m++) {
         if (_memRecScore(matched[m], nowMs) >= MEM_HOT_SCORE) { hot = true; break; }
       }
@@ -578,7 +584,7 @@ function estimateTokens(s) {
 // Mirror of _memTier's keep/fold decision WITHOUT building the string, so the panel can
 // show the SAME hot/cold counts + the exact chars the injector spares. Decision logic must
 // stay byte-identical to _memTier: same helpers, same thresholds, same summary fold branch.
-function _memTierStats(label, content, usage, threshold) {
+function _memTierStats(label, content, usage, threshold, win) {
   var empty = { underBudget: true, hot: 0, cold: 0, lines: 0, savedChars: 0, savedTokens: 0, tokens: 0 };
   if (!content || !content.trim()) return empty;
   var trimmed = content.trim();
@@ -595,7 +601,7 @@ function _memTierStats(label, content, usage, threshold) {
     nonHeader++;
     var isHot = false;
     if (recs.length) {
-      var matched = _memMatchedRecs(_memNormText(l), recs);
+      var matched = _memMatchedRecs(_memNormText(l), recs, win);
       for (var m = 0; m < matched.length; m++) {
         if (_memRecScore(matched[m], nowMs) >= MEM_HOT_SCORE) { isHot = true; break; }
       }

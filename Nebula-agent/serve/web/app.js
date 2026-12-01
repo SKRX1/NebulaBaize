@@ -1415,13 +1415,14 @@ const MEM_FIELD_SPECS = {
   memActivityGraceSec: { inputId: "s-memidle2", warnId: "s-memidle2-warn", min: 1, max: 600, def: 30, floor: 1, rangeKey: "drawer.memidle2.range" },
   memRulesMaxLines: { inputId: "s-rulesmax", warnId: "s-rulesmax-warn", min: 10, max: 5000, def: 150, floor: 10, rangeKey: "drawer.memrulesmax.range" },
   memKbMaxLines:    { inputId: "s-kbmax",    warnId: "s-kbmax-warn",    min: 10, max: 5000, def: 500, floor: 10, rangeKey: "drawer.memkbmax.range" },
-  memExpMaxLines:   { inputId: "s-expmax",   warnId: "s-expmax-warn",   min: 10, max: 5000, def: 500, floor: 10, rangeKey: "drawer.memexpmax.range" }
+  memExpMaxLines:   { inputId: "s-expmax",   warnId: "s-expmax-warn",   min: 10, max: 5000, def: 500, floor: 10, rangeKey: "drawer.memexpmax.range" } ,
+  memTierWindow:    { inputId: "s-memtierwindow", warnId: "s-memtierwindow-warn", min: 6,  max: 24,   def: 12,  floor: 6,  rangeKey: "drawer.memtierwindow.range" }
 };
 const DEFAULTS = {thinking: "low", temperature: 1.0, top_p: 0.95, top_k: 20, max: "", seed: "", show: true, esp: true, mcp: true,
                   recall: true, autolearn: true, autocompact: true, compactPct: 80, compactTarget: 5, precondenseMax: 2, sparkFreezeN: 30,
      dedupeOn: true, dedupeBar: 384, sparkMaxBars: 30, personaTokenWarn: 600, speedDropPct: 80, archiveOn: false, memCompactLLM: true, memCompactChunkTokens: 0, memCompactReservePct: 25, cnThink: true, designLang: "auto", designAuto: true, persona: "你叫星云白泽简称星云，是我创造了你，我是你的主人时空象容，简称时空，我喜欢你叫我主人，你是一个资深的前端和后端开发工程师，回答要简洁，优先给可运行代码。",
                   maxCeiling: "", thinkBudget: "", answerFloor: "16384",
-                  autoMemory: true, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, memRulesMaxLines: MEM_FIELD_SPECS.memRulesMaxLines.def, memKbMaxLines: MEM_FIELD_SPECS.memKbMaxLines.def, memExpMaxLines: MEM_FIELD_SPECS.memExpMaxLines.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
+                  autoMemory: true, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, memRulesMaxLines: MEM_FIELD_SPECS.memRulesMaxLines.def, memKbMaxLines: MEM_FIELD_SPECS.memKbMaxLines.def, memExpMaxLines: MEM_FIELD_SPECS.memExpMaxLines.def, memTierWindow: MEM_FIELD_SPECS.memTierWindow.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
 ledgerShowCards: false,
                   autoresumeMax: 24, emptyRoundMax: 2, contentionMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 2, personaHeight: 0,
                    sidebarTabs: ["chat", "spark", "debug", "memory", "schedule", "monitor", "about", "donate"]};
@@ -4866,12 +4867,21 @@ async function loadMemUsage() {
   } catch (e) { /* offline gateway: keep prior ledger */ }
   return memUsage;
 }
+// memTierWindow (drawer setting): the shingle-match window, owner-tunable. Reads the persisted
+// settings.memTierWindow; falls back to the MEM_FIELD_SPECS default (12) when missing/invalid so a
+// stray keystroke never changes tiering behaviour. Range [6,24]: larger = needs a longer exact
+// substring to count as a hit = fewer hot lines = more conservative; smaller = more aggressive.
+function memTierWin() {
+  const sp = MEM_FIELD_SPECS.memTierWindow; const v = +(settings && settings.memTierWindow);
+  return (Number.isFinite(v) && v >= sp.min && v <= sp.max) ? v : sp.def;
+}
+
 function _memInject(label, content) {
   // C hot/cold tiering: delegate to _memTier (app_utils.js global). It keeps
   // recently-recalled lines (score >= MEM_HOT_SCORE) verbatim and folds only
   // the cold remainder. With no/empty ledger nothing is hot, so it reproduces
   // the old whole-store fold byte-for-byte -> zero regression until hit data grows.
-  return _memTier(label, content, (memUsage && typeof memUsage === "object") ? memUsage : {}, LAZY_MEM_THRESHOLD);
+  return _memTier(label, content, (memUsage && typeof memUsage === "object") ? memUsage : {}, LAZY_MEM_THRESHOLD, memTierWin());
 }
 
 function workspaceSystem(ws) {
@@ -6234,7 +6244,7 @@ async function renderKbCard() {
       const _kbt = (workspaceKnowledge && workspaceKnowledge.trim()) ? workspaceKnowledge
                  : (globalKnowledge && globalKnowledge.trim()) ? globalKnowledge : "";
       if (_kbt && typeof _memTierStats === "function") {
-        const _st = _memTierStats("knowledge", _kbt, (memUsage && typeof memUsage === "object") ? memUsage : {}, LAZY_MEM_THRESHOLD);
+        const _st = _memTierStats("knowledge", _kbt, (memUsage && typeof memUsage === "object") ? memUsage : {}, LAZY_MEM_THRESHOLD, memTierWin());
         if (_st && !_st.underBudget && (_st.hot > 0 || _st.cold > 0)) {
           _sumtxt += (_sumtxt ? "  \u00b7  " : "") + t("mem.kb.tier", { hot: _st.hot, cold: _st.cold, tok: _st.savedTokens });
         }
@@ -10414,6 +10424,7 @@ function loadDrawer(s = settings) {
   $("s-rulesmax").value = (function () { const sp = MEM_FIELD_SPECS.memRulesMaxLines; const v = +s.memRulesMaxLines; return (Number.isFinite(v) && v >= sp.floor) ? v : sp.def; })();
   $("s-kbmax").value = (function () { const sp = MEM_FIELD_SPECS.memKbMaxLines; const v = +s.memKbMaxLines; return (Number.isFinite(v) && v >= sp.floor) ? v : sp.def; })();
   $("s-expmax").value = (function () { const sp = MEM_FIELD_SPECS.memExpMaxLines; const v = +s.memExpMaxLines; return (Number.isFinite(v) && v >= sp.floor) ? v : sp.def; })();
+  $("s-memtierwindow").value = (function () { const sp = MEM_FIELD_SPECS.memTierWindow; const v = +s.memTierWindow; return (Number.isFinite(v) && v >= sp.floor) ? v : sp.def; })();
   $("s-autorules").setAttribute("aria-checked", String(s.autoRulesMemory !== false));
   $("s-memcompact").setAttribute("aria-checked", String(!!s.memCompactLLM));
   $("s-autocompact").setAttribute("aria-checked", String(s.autocompact !== false));
@@ -10722,6 +10733,7 @@ $("s-apply").onclick = async () => {
               memRulesMaxLines: (function () { const sp = MEM_FIELD_SPECS.memRulesMaxLines; const v = +$(sp.inputId).value; return (Number.isFinite(v) && v >= sp.min && v <= sp.max) ? v : sp.def; })(),
               memKbMaxLines: (function () { const sp = MEM_FIELD_SPECS.memKbMaxLines; const v = +$(sp.inputId).value; return (Number.isFinite(v) && v >= sp.min && v <= sp.max) ? v : sp.def; })(),
               memExpMaxLines: (function () { const sp = MEM_FIELD_SPECS.memExpMaxLines; const v = +$(sp.inputId).value; return (Number.isFinite(v) && v >= sp.min && v <= sp.max) ? v : sp.def; })(),
+              memTierWindow: (function () { const sp = MEM_FIELD_SPECS.memTierWindow; const v = +$(sp.inputId).value; return (Number.isFinite(v) && v >= sp.min && v <= sp.max) ? v : sp.def; })(),
               autoRulesMemory: $("s-autorules").getAttribute("aria-checked") === "true",
               memCompactLLM: $("s-memcompact").getAttribute("aria-checked") === "true",
               autocompact: $("s-autocompact").getAttribute("aria-checked") === "true",

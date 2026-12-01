@@ -53,6 +53,11 @@ function parity(spec, label, src) {
 }
 parity(specIdle, "idle", IDX);
 parity(specGrace, "grace", IDX);
+const specWindow = parseSpec("memTierWindow");
+ok(!!specWindow, "memTierWindow spec parsed from app.js");
+if (specWindow) { parity(specWindow, "window", IDX);
+  ok(specWindow.def === 12, "memTierWindow factory default == 12 (calibrated; do not drift)");
+  ok(specWindow.min === 6 && specWindow.max === 24, "memTierWindow range == 6..24"); }
 
 // --- factory defaults pinned (idle=30 wait, grace=30 debounce) ---
 ok(specGrace.def === 30, "grace factory default == 30 (owner-set new default, 2026-11-30)");
