@@ -4989,7 +4989,7 @@ function apiMessages(targetSession = null) {
       out.push(...assistantMessages(m));
     }
   }
-  return out;
+  return dedupeIdenticalToolResults(out);
 }
 // F3-enh (G2): build a recall query that survives short follow-up turns. A bare "继续" / "为什么" /
 // "改一下" would make a keyword recall miss; fall back to / concatenate the previous user message instead
@@ -6581,6 +6581,52 @@ if (!window.__memGroupEditWired){
 // history back unchanged every time, so the user saw 分段压缩失败 + lost context and could never
 // compact past the bad row. Coerce to a string the same lossless way the UI does (JSON for objects,
 // empty for null), never for the valid user multimodal arrays (those go through a different path).
+
+// CREMATOR-style subtraction (layer-1, slice 1): collapse byte-identical repeated tool RESULTS.
+// When the SAME tool is called with the SAME arguments and returns EXACTLY the same bytes again, the
+// later copy is provably redundant (the first copy already sits in the transcript). We keep the FIRST
+// occurrence verbatim and fold every later duplicate's content into a one-line pointer -- unlike
+// CREMATOR's delete-the-earlier rule, we delete the LATER copy so the shared prompt-cache prefix is
+// never rewritten. The tool MESSAGE itself is preserved (every tool_call_id must stay paired or the
+// upstream 400s); only its content shrinks. Pure function over the wire array; touches no messages
+// object, no UI, no persistence. Bar: only folds bodies at/over DEDUP_BAR_BYTES (small results save
+// nothing). Reversible later via the recall ledger (layer-2/3).
+const DEDUP_BAR_BYTES = 512;   // mirrors CREMATOR barBytes: only fold non-trivial bodies
+function dedupeIdenticalToolResults(out) {
+  if (!Array.isArray(out) || out.length < 2) return out;
+  const seen = new Map();               // call key -> first body string that was kept verbatim
+  let folded = 0;
+  for (let i = 0; i < out.length; i++) {
+    const msg = out[i];
+    if (!msg) continue;
+    if (msg.role === "assistant" && Array.isArray(msg.tool_calls) && msg.tool_calls.length) {
+      // index every call's key -> its id, so the matching tool message below can be resolved
+      for (const c of msg.tool_calls) {
+        const fn = (c && c.function) || {};
+        if (!c || !c.id || !fn.name) continue;
+        const key = fn.name + "\u0000" + (typeof fn.arguments === "string" ? fn.arguments : JSON.stringify(fn.arguments || ""));
+        msg.__dedupKey = msg.__dedupKey || {};
+        msg.__dedupKey[c.id] = key;
+      }
+      continue;
+    }
+    if (msg.role === "tool" && msg.tool_call_id != null) {
+      const owner = out[i - 1];
+      const key = owner && owner.__dedupKey ? owner.__dedupKey[msg.tool_call_id] : null;
+      if (!key) continue;
+      const body = typeof msg.content === "string" ? msg.content : JSON.stringify(msg.content || "");
+      if (body.length < DEDUP_BAR_BYTES) continue;          // too small to matter
+      const prior = seen.get(key);
+      if (prior === undefined) { seen.set(key, body); continue; }   // first copy stays verbatim
+      if (prior !== body) { seen.set(key, body); continue; }        // same call, DIFFERENT bytes -> not a duplicate, re-anchor
+      // byte-identical repeat: fold this LATER copy's content, keep structure intact
+      msg.content = "[dedup] identical result to an earlier call of the same tool with the same arguments (bytes identical); body elided to save context. Re-run the call or consult the recall ledger to restore it.";
+      folded++;
+    }
+  }
+  for (const m of out) if (m && m.__dedupKey) delete m.__dedupKey;   // strip scratch so it never rides the wire
+  return out;
+}
 
 function assistantMessages(m) {
   const ran = (m.tools || []).filter((t) => t.round != null && t.result != null && t.state !== "skipped");
