@@ -12,6 +12,7 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
+> Current latest rollback point = `v-baseline-2026-12-08-a` (commit `82511b30ca8adc8197cd728e249c315e73832940` = `82511b3`, locking this round's 'stop button runtime color -> solid orange --st-warn' (owner's 2026-12-08 decision): after measuring the candidate tokens' WCAG for both themes (text contrast + on-warm-surface legibility), it added a single-source token `--st-warn-ink` for 'dark ink on a solid warm surface' (same value in both themes placed in :root so it inherits, zero hard-coded colors) and overrode `.st-btn--secondary` via id specificity `#stop-btn` instead of a new global class, making the stop button a loud solid orange at runtime. Verified: real pixels via 8099 confirmed the solid-orange + dark-ink AA contrast is consistent across both themes; the full `run_tests.py --quick` produced `REGRESSION: ALL GREEN` (incl. CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK); numstat==--ignore-cr-at-eol (app.css 7/0, tokens.css 2/0) zero line-ending pollution; baseline tag `v-baseline-2026-12-08-a` kept local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-02-f` (commit `bd364c335efc1358e43423048e90eb74476e9016` = `bd364c3`, locking this round's CREMATOR inspector-resident "cremator saved" badge + ledger promotion: add a "🔥 Cremator saved X (≈Y tokens)" line in the always-on inspector (honestly shows 0 when the ledger is empty, tone=muted, never hidden; boot once + poll every 5s read-only against api/ledger?n=1) + promote the fold-ledger block s-ledgermgr-row from deep inside the settings drawer to the top of st-drawer__body forming an entry(badge)+detail(ledger) two-tier view + add i18n keys insp.cremator / insp.cremator.tip en/zh paired (1516×2) + app.css themed via tokens with zero hard-coded colors + add test_cremator_badge_jsdom.mjs (T1-T5 with a load-bearing diff that neuters const cr) registered into run_tests.py SUITES; baseline tag stays local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point = `v-baseline-2026-12-02-e` (commit `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc` = `93d4c5f`, locking this round's third-round widening of the test_default_hint_parity three-way gate to 67 assertions — SPECS adds memCompactIdleSec/memActivityGraceSec/answerFloor + closes autoresumeMax.hint/csbudget.range/ctxRefBudget.range + defNum quoted-string-number branch); the following RULES chore (2eadb02) and CHANGELOG entry (54c16db) are left unnamed per convention as descendants of `-e`; baseline tag kept local-only per convention, covered by the E/F dual-drive bundles)
 > Current latest rollback point = `v-baseline-2026-12-02-d` (commit `edf714003009d8bff5fc9ea48ac7c6a9941da50d` = `edf7140`, locking this round's dedupeBar factory default lowered to 384 + a table-driven 12-field default-vs-说明 three-way parity gate + docs 512->384 repair + CHANGELOG entry; feature HEAD edf7140 containing all 5 of this round's commits; baseline tag kept local-only per convention, covered by the E/F dual-drive bundles)
@@ -1725,4 +1726,24 @@ This round names a rollback point `v-baseline-2026-12-02-f` on the feature HEAD 
 
 ```bash
 git tag -a v-baseline-2026-12-02-f bd364c335efc1358e43423048e90eb74476e9016 -F <msg-file>
+```
+
+## 2026-12-08 series: current latest rollback point upgraded to a (stop button runtime color -> solid orange --st-warn, owner's decision)
+
+This round names a rollback point `82511b30ca8adc8197cd728e249c315e73832940` on the feature HEAD `82511b3` (`v-baseline-2026-12-08-a`, `feat(ui): stop button runtime color -> solid orange --st-warn (owner's 2026-12-08 decision)`) (following 12-02-a/e/f's 'name the feature commit as the rollback point' convention): locking this round's front-end button-color change - the owner decided the stop button's runtime color becomes a loud solid orange. It first measured the candidate tokens' WCAG for both themes (text contrast + on-warm-surface legibility), then added a single-source token `--st-warn-ink` for 'dark ink on a solid warm surface' (same value in both themes placed in `:root` so it inherits, no hard-coded colors), and overrode `.st-btn--secondary` via id specificity `#stop-btn` rather than a new global class. This `-a` registration commit (appending this section + the -a overview line above) is itself the next generation of `-a`, left unnamed per convention as the next baseline candidate.
+
+| Current rollback-point tag | Points to commit | Day semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-08-a | `82511b30ca8adc8197cd728e249c315e73832940` | Stop button runtime color -> solid orange `--st-warn` (owner's 2026-12-08 decision): after measuring the candidate tokens' WCAG for both themes it added a single-source token `--st-warn-ink` (same value in both themes in :root, zero hard-coded colors) and overrode `.st-btn--secondary` via id `#stop-btn` (no new global class); real pixels via 8099 confirmed the solid-orange + dark-ink AA contrast consistent across both themes; full `run_tests.py --quick` `REGRESSION: ALL GREEN` (incl. CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK); numstat==--ignore-cr-at-eol (app.css 7/0, tokens.css 2/0) zero line-ending pollution; baseline tag -a kept local-only per convention, E/F dual-disk bundle as backstop |
+
+**Already on remote?**: local tag, not pushed per convention (ls-remote origin confirmed to lack it; baseline tags stay local-only, remote keeps only main, E/F dual-disk bundle as backstop).
+
+### This-round verification (registration)
+
+`-a` is named on this round's feature HEAD `82511b30ca8adc8197cd728e249c315e73832940` (the already-pushed authoritative commit, in sync with origin/main). Evidence: real pixels via the running 8099 confirmed the stop button renders a loud solid orange with dark-ink AA contrast consistent across both themes; the full `run_tests.py --quick` produced `REGRESSION: ALL GREEN` (incl. the CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK gates); numstat==--ignore-cr-at-eol (app.css 7/0, tokens.css 2/0) zero line-ending pollution; ledger S8 real-repo bootstrap rc=0 (confirming the 12-08 registered range is only a, contiguous, deref matches, zh/en sets identical); E/F dual-disk bundle backstop contains `-a`.
+
+### Rebuild command (to precisely restore named rollback point a)
+
+```bash
+git tag -a v-baseline-2026-12-08-a 82511b30ca8adc8197cd728e249c315e73832940 -F <msg-file>
 ```
