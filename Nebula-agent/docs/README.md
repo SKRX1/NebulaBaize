@@ -26,6 +26,10 @@
 - [`plan-b-shell-direct-exec-review.md`](plan-b-shell-direct-exec-review.md) / [English](plan-b-shell-direct-exec-review.en.md) —
   shell 直接执行（plan B）方案评审记录。
 
+- [`context-subtraction-cremator.md`](context-subtraction-cremator.md) / [English](context-subtraction-cremator.en.md) —
+  CREMATOR 风格上下文减法三层设计（去重 / 失败搜索封存 / 可逆账本）：判据、不变式（纯函数 wire 层、tool 消息永不删、
+  prompt-cache 前缀不动、一开关全失效、向后兼容）、配置面与门禁矩阵。含与 CREMATOR（TS 库 vs 前端纯函数）的取舍。
+
 ## 历史 / 归档
 
 - [`baseline-tag-archive.md`](baseline-tag-archive.md) / [English](baseline-tag-archive.en.md) —

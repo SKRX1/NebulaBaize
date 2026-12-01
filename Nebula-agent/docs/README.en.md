@@ -32,6 +32,12 @@ document, register a one-line entry here (grouped by topic).
 - [`plan-b-shell-direct-exec-review.md`](plan-b-shell-direct-exec-review.md) / [简体中文](plan-b-shell-direct-exec-review.md) — review record of
   Plan B (direct shell execution).
 
+- [`context-subtraction-cremator.md`](context-subtraction-cremator.md) / [简体中文](context-subtraction-cremator.md) —
+  the CREMATOR-style three-layer context-subtraction design (dedupe / fruitless-search sealing / reversible
+  ledger): criteria, invariants (pure functions at the wire layer, a tool message is never removed, the
+  prompt-cache prefix stays untouched, one switch disables all, backward compatible), the config surface and
+  the gate matrix. Includes the trade-offs vs CREMATOR (a TS library vs frontend pure functions).
+
 ## History / archive
 
 - [`baseline-tag-archive.md`](baseline-tag-archive.md) / [简体中文](baseline-tag-archive.md) —
