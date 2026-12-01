@@ -9,7 +9,8 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-12-08-f`（commit `55bf883f26d36cccfb960fb16cdd84f29db78a08` = `55bf883`，固化本轮「memTierWindow 做成设置抽屉可调项（默认 12，范围 6–24）」：本 `-f` 命名功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（已 push、与 origin/main 一致）；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -f 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-08-g`（commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` = `d1aad74`，固化本轮「修 paint() RAF 回调读全局 busy 的 null 竞态（自动 bug Cannot read properties of null reading sessionId）：给 paint 的 scrollDown 判定补 busy && 守卫」：含代码+运行实测门禁 test_paint_busy_guard.mjs（grab-closure DECOY 证 load-bearing）+ 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-08-f`（commit `55bf883f26d36cccfb960fb16cdd84f29db78a08` = `55bf883`，固化本轮「memTierWindow 做成设置抽屉可调项（默认 12，范围 6–24）」：本 `-f` 命名功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（已 push、与 origin/main 一致）；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -f 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-e`（commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`，固化本轮「自主沉淀三库软压缩阈值放宽 SOFT_BUDGET （rules 60→100 / knowledge 150→350 / experience 240→350）+ 把依赖旧阈值的回归夹具改锁行为/确定性化」：详见下方独立节；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -e 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-d`（commit `41a07a338e26f035014b446e936bb2b10380f355` = `41a07a3`，固化「继续按钮放宽到末条非流式助手消息(方案A)+门禁」：该 tag 由上一会话打（deref=`41a07a3`、message 对应方案A成果）但当时漏登本账本，本轮据「续做先补齐未落账登记」一并补登（速览行 + 独立节，中英对称）；baseline tag -d 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-08-c`（commit `b588ea1ba2980250dade454f6950ae3938596465` = `b588ea1`，固化本轮「mem 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）」：本轮权威 commit `b588ea1` 的 baseline tag `-c` 已在上一轮（被打断轮）靠 deref+message 核对识别并打好，本轮据此未重复打 tag、仅补登账本。baseline tag -c 按惯例仅本地不推、E/F 双盘 bundle 兜底）
@@ -2056,3 +2057,23 @@ git tag -a v-baseline-2026-12-08-e 9d17c61edeb605130fbf8f835e91ecdaedf2736b -F <
 git tag -a v-baseline-2026-12-08-f 55bf883f26d36cccfb960fb16cdd84f29db78a08 -F <msg-file>
 ```
 
+
+## 2026-12-08 系列（续）：当前最新回滚点升级到 g（修 paint() null-busy 竞态：RAF 回调读全局 busy 缺守卫，全套绿）
+
+本轮给功能 commit `d1aad74b0ef6e837694ccfc812cc7ca770591148`（`d1aad74`，`fix(paint): busy=null 竞态守卫——修『reading sessionId of null』自动 bug`）打命名回滚点 `v-baseline-2026-12-08-g`（仿 12-08-a~f 惯例：把本轮实测坐实的 bug 修复 HEAD 命名为回滚点）。根因：paint() 是 RAF 调度回调、捕获 m 但读全局 busy；stream 结束/中止把 busy 清成 null 后，一个已排队的 paint 回调才跑 -> 读 busy.sessionId 即崩（同段 liveTimer 早已有 busy 守卫，paint 是唯一漏守卫的读点）。修复=给 paint 的 scrollDown 判定补 `busy &&`，与 liveTimer 守卫语义对齐（busy 存活时行为逐字节不变，仅 null 时安全跳过滚动）。新增运行实测门禁 test_paint_busy_guard.mjs（grab-closure 重建 paint 真身 + 单变量翻转 busy null-vs-live，DECOY 去守卫即翻红证 load-bearing）登记 run_tests SUITES；test_switch_busy.mjs 第123行静态锁随正当修复更新为锁带守卫的新形状。本登记 commit（追加本节 + 上方速览 -g 行、-f 降为上一）自身是 `-g` 的下一代、按惯例未命名，留作下一 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-08-g | `d1aad74b0ef6e837694ccfc812cc7ca770591148` | 修 paint() RAF 回调读全局 busy 的 null 竞态（bug: reading sessionId of null）：补 busy && 守卫 + 运行实测门禁 DECOY 证 load-bearing + 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；baseline tag -g 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag、按惯例未推（ls-remote origin 实测无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+
+### 本轮实测坐实
+
+`-g` 打在本轮功能 commit `d1aad74b0ef6e837694ccfc812cc7ca770591148`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-g` deref = `d1aad74b0ef6e837694ccfc812cc7ca770591148`；`git ls-remote origin refs/tags/v-baseline-2026-12-08-g` 返回空（仅本地未推）；补登后 12-08 已登记范围 a..g 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0；全套 `tools/run_tests.py --full` ALL GREEN（含 post-green 回滚复验）；numstat==--ignore-cr-at-eol 零行尾污染；E/F 双盘 bundle 兜底含 `-g`。
+
+### 重建命令（如需精确恢复命名回滚点 g）
+
+```bash
+git tag -a v-baseline-2026-12-08-g d1aad74b0ef6e837694ccfc812cc7ca770591148 -F <msg-file>
+```

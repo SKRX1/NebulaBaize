@@ -12,7 +12,8 @@ cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
 
-> Current latest rollback point = `v-baseline-2026-12-08-f` (commit `55bf883f26d36cccfb960fb16cdd84f29db78a08` = `55bf883`, locking this round's "memTierWindow as a drawer-tunable setting (default 12, range 6-24)"; `-f` names the feature HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08` (pushed, matching origin/main); full --full suite ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -f stays local per convention, E/F dual-disk bundles as backstop)
+> Current latest rollback point = `v-baseline-2026-12-08-g` (commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` = `d1aad74`, locking this round's "fix the paint() RAF-callback null-busy race (auto-bug Cannot read properties of null reading sessionId): add a busy && guard to paint's scrollDown check"; includes code + runtime gate test_paint_busy_guard.mjs (grab-closure DECOY proves load-bearing) + updated test_switch_busy static lock; full --full suite ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -g stays local per convention, E/F dual-disk bundles as backstop)
+> Current latest rollback point (previous) = `v-baseline-2026-12-08-f` (commit `55bf883f26d36cccfb960fb16cdd84f29db78a08` = `55bf883`, locking this round's "memTierWindow as a drawer-tunable setting (default 12, range 6-24)"; `-f` names the feature HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08` (pushed, matching origin/main); full --full suite ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -f stays local per convention, E/F dual-disk bundles as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-e` (commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`, locking this round's "self-distill three-store soft-compaction threshold widened (SOFT_BUDGET: rules 60->100 / knowledge 150->350 / experience 240->350) plus de-literalising the regression fixtures that depended on the old threshold (lock behaviour, not numbers)"; see the standalone section below; full --full suite ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -e stays local per convention, E/F dual-disk bundles as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-d` (commit `41a07a338e26f035014b446e936bb2b10380f355` = `41a07a3`, locking "Continue button relaxed to the last non-streaming assistant turn (Plan A) + gate": this tag was struck by a prior session (deref=`41a07a3`, message matching the Plan-A result) but was missed in this ledger at the time; this round back-fills it under the "on resume, first diff-and-register un-logged entries" rule (overview line + standalone section, zh/en symmetric); baseline tag -d stays local per convention, E/F dual-disk bundles as backstop)
 > Current latest rollback point = `v-baseline-2026-12-08-c` (commit `b588ea1ba2980250dade454f6950ae3938596465` = `b588ea1`, locking this round's 'mem: inject knowledge/experience by hit hot/cold tiering (Cremator plan-C step 2)'): the baseline tag `-c` for this round's authoritative commit `b588ea1` was already created in the previous (interrupted) round and identified via deref+message, so this round did NOT re-tag -- it only back-registered the ledger. baseline tag -c kept local-only per convention, E/F dual-disk bundle as backstop.)
@@ -1856,3 +1857,23 @@ This round names rollback point `v-baseline-2026-12-08-f` on this round's featur
 git tag -a v-baseline-2026-12-08-f 55bf883f26d36cccfb960fb16cdd84f29db78a08 -F <msg-file>
 ```
 
+
+## 2026-12-08 series (cont.): current latest rollback point upgraded to g (fix the paint() null-busy race: RAF callback reads the global busy with no guard, all green)
+
+This round names rollback point `v-baseline-2026-12-08-g` on this round's fix commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` (`d1aad74`, `fix(paint): busy=null race guard -- fix the 'reading sessionId of null' auto-bug`) (following the 12-08-a~f convention of naming a verified-this-round bug-fix HEAD as a rollback point). Root cause: paint() is a RAF-scheduled callback that captures m but reads the GLOBAL busy; once the stream ends/aborts and busy is cleared to null, a still-queued paint runs -> reading busy.sessionId throws (the adjacent liveTimer already guards this with a busy check; paint was the lone unguarded reader). The fix adds a busy && guard to paint's scrollDown check, matching the liveTimer guard (byte-identical while busy is alive; only a null-busy paint safely skips the scroll). New runtime gate test_paint_busy_guard.mjs (grab-closure rebuild of the real paint body + single-variable flip of busy null-vs-live, DECOY dropping the guard -> red, proving load-bearing) registered in run_tests SUITES; test_switch_busy.mjs line-123 static lock updated to the guarded shape. This registration commit (adding this section + the g overview line, demoting f to previous) is itself the next generation after `-g`, un-named per convention, left as the next baseline candidate.
+
+| Current rollback-point tag | Pointing commit | That day's semantics |
+| --- | --- | --- |
+| v-baseline-2026-12-08-g | `d1aad74b0ef6e837694ccfc812cc7ca770591148` | fix the paint() RAF-callback null-busy race (bug: reading sessionId of null): add busy && guard + runtime gate DECOY proves load-bearing + update test_switch_busy static lock; full --full ALL GREEN; baseline tag -g stays local, E/F dual-disk bundles as backstop |
+
+**Already on remote?**: local tag, not pushed per convention (ls-remote origin confirmed to lack it; baseline tags stay local, only main lives on the remote, E/F dual-disk bundles as backstop).
+
+### This-round verification (registration)
+
+`-g` is named on this round's fix commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` (the already-pushed authoritative commit, matching origin/main). Evidence: `git rev-list -n1 v-baseline-2026-12-08-g` deref = `d1aad74b0ef6e837694ccfc812cc7ca770591148`; `git ls-remote origin refs/tags/v-baseline-2026-12-08-g` returns empty (local-only, not pushed); after back-filling the 12-08 registered range a..g is contiguous with every deref matching and the zh/en sets agreeing, so ledger S8 real-repo bootstrap returns rc=0; the full `tools/run_tests.py --full` suite is ALL GREEN (incl. post-green rollback re-verify); numstat==--ignore-cr-at-eol zero line-ending pollution; E/F dual-disk bundles as backstop contain `-g`.
+
+### Rebuild command (to precisely restore named rollback point g)
+
+```bash
+git tag -a v-baseline-2026-12-08-g d1aad74b0ef6e837694ccfc812cc7ca770591148 -F <msg-file>
+```
