@@ -9,7 +9,8 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-12-08-h`（commit `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` = `7d153f1`，固化本轮「GitHub 改名 SKRX1→WSG1988 全量同步（badge/前端链接/门禁锁值/cla_gate 白名单新旧并存/remote），数字 ID 58912948 未变；法律文本署名自然人姓名不随账号名变；全套本地回归 ALL GREEN）：本登记 commit 是 -h 的下一代、按惯例未命名、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-08-i`（commit `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` = `d86c5ed`，固化本轮「远端只见法律、本地含商业意图」：CLA 填空签署条+CLA.en 纯英文版上远端、商业意图 gitignore 留本地，CLA=贡献者签给维护者，CLA.en CJK=0，全套 ALL GREEN）：本登记 commit 是 -i 的下一代、按主人指示仅本地不推、bundle 已兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-08-h`（commit `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` = `7d153f1`，固化本轮「GitHub 改名 SKRX1→WSG1988 全量同步（badge/前端链接/门禁锁值/cla_gate 白名单新旧并存/remote），数字 ID 58912948 未变；法律文本署名自然人姓名不随账号名变；全套本地回归 ALL GREEN）：本登记 commit 是 -h 的下一代、按惯例未命名、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-g`（commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` = `d1aad74`，固化本轮「修 paint() RAF 回调读全局 busy 的 null 竞态（自动 bug Cannot read properties of null reading sessionId）：给 paint 的 scrollDown 判定补 busy && 守卫」：含代码+运行实测门禁 test_paint_busy_guard.mjs（grab-closure DECOY 证 load-bearing）+ 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 主人拍板单推已在远端、历史 baseline 仅本地 E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-f`（commit `55bf883f26d36cccfb960fb16cdd84f29db78a08` = `55bf883`，固化本轮「memTierWindow 做成设置抽屉可调项（默认 12，范围 6–24）」：本 `-f` 命名功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（已 push、与 origin/main 一致）；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -f 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-e`（commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`，固化本轮「自主沉淀三库软压缩阈值放宽 SOFT_BUDGET （rules 60→100 / knowledge 150→350 / experience 240→350）+ 把依赖旧阈值的回归夹具改锁行为/确定性化」：详见下方独立节；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -e 按惯例仅本地不推、E/F 双盘 bundle 兜底）
@@ -2096,4 +2097,23 @@ git tag -a v-baseline-2026-12-08-g d1aad74b0ef6e837694ccfc812cc7ca770591148 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-08-h 7d153f1882d814f729782d0bf7e4c1a6b8146dfa -F <msg-file>
+```
+## 2026-12-08 系列（续）：当前最新回滚点升级到 i（CLA 填空签署条 + CLA.en 纯英文版 + 商业意图 gitignore 留本地，全套绿）
+
+本轮给最终权威 HEAD `d86c5edc1b8edf99d2ba7054f16f4d42991531cc`（`d86c5ed`）打命名回滚点 `v-baseline-2026-12-08-i`（仿 12-08-a~h 惯例：把本轮实测坐实的 HEAD 命名为回滚点）。最终权威状态=「远端只见法律、本地含商业意图」：本地 main 链为 CLA.md 补填空签署条（中英对照节）+ CLA.en.md 纯英文贡献者版 + 商业意图 `.gitignore` 规则（COMMERCIAL-LICENSE-TEMPLATE 家族），经 cherry-pick 把两条 CLA 法律 commit 单独摘到 origin/main 顶上 push、商业意图 gitignore commit 留本地（远端 `.gitignore` 实测不含模板规则、本地含；LR origin/main...HEAD=0 1，远端是本地祖先、可快进无真分叉）。CLA 方向=贡献者签署给维护者（保留版权+授予商用再授权权），属公开法律文件应上远端。实测：全套 run_tests ALL GREEN（含 post-green）；CLA.en.md CJK 字数=0 坐实纯英文、零行尾污染；cla_gate 自举 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。本登记 commit（追加本节 + 中英速览 -i 行、-h 降上一）自身是 `-i` 的下一代、按主人指示仅本地不推、bundle 已兜底，留作下一 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-08-i | `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` | CLA 填空签署条 + CLA.en 纯英文贡献者版（上远端）+ 商业意图 gitignore 留本地；CLA=贡献者签给维护者（保留版权+授予商用再授权）；CLA.en CJK=0 纯英文；全套 ALL GREEN；baseline tag 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-i 实测为空）；由 E/F 双盘 bundle 兜底。
+
+### 本轮实测坐实
+
+`-i` 打在最终权威 HEAD `d86c5edc1b8edf99d2ba7054f16f4d42991531cc`。实测证据：`git rev-list -n1 v-baseline-2026-12-08-i` deref = `d86c5edc1b8edf99d2ba7054f16f4d42991531cc`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；`git ls-remote origin refs/tags/v-baseline-2026-12-08-i` 返回空（仅本地未推）；CLA.en.md CJK 字数=0、CLA.md 含填空签署条；远端 .gitignore 不含模板规则、本地含；LR origin/main...HEAD=0 1（远端 c17866d 是本地祖先）；全套本地回归 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。补登后 12-08 已登记范围 a..i 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0。
+
+### 重建命令（如需精确恢复命名回滚点 i）
+
+```bash
+git tag -a v-baseline-2026-12-08-i d86c5edc1b8edf99d2ba7054f16f4d42991531cc -F <msg-file>
 ```
