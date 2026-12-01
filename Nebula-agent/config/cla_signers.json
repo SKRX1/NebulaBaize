@@ -1,0 +1,10 @@
+{
+  "_comment": "CLA signed-roster for tools/cla_gate.py. 'owner' = the copyright holder's own identities (auto-trusted: he owns the code, his own commits need no separate CLA). 'signers' = external contributors who have signed CLA.md (write the sentence in their first PR per CLA.md, then add their commit-author email here). Today all authors are owner-tooling so the gate is ALL GREEN; an un-signed external author turning RED is the gate working as designed.",
+  "owner": [
+    "58912948+skrx1@users.noreply.github.com"
+  ],
+  "signers": [
+    "agent@local",
+    "strata@local"
+  ]
+}
