@@ -342,3 +342,9 @@ model_registry 的 api_key 现支持 api_key_file 间接引用：models.json(tra
 test_models_ctx_window.mjs 的 P1/P2/P3 已收窄到「kind=custom 且 base_url 含 47831」的本地前置实例池(锁 131072)；异源真实云端 custom(如 deepseek api.deepseek.com)由 P4 守(声明 context_window 即可)，可填真实值(如 1024000)不被硬锁
 model_registry.merge() 对 api_key_file 须与 api_key 同构处理（incoming 缺该字段时保留 existing 存量值）：浏览器 public 视图不回传 api_key_file/api_key，否则任意一次网页保存即静默丢失 gitignored 密钥引用（http_server 调 merge(existing=doc 含 models 列表, entry)，existing 必传 doc 而非单 entry，否则 find() 取不到存量）
 models_ctx_window 门禁分工：P1 只锁 kind=custom 且 base_url 含 47831 的本地前置池==131072；P4 守「凡 base_url 非空的 external 条目声明 context_window>0 即可(不锁具体值)」；local 自连(base_url 空)不进 P4 也不被锁值——故他人改 local/异源云端 context_window 不会触发门禁红
+续跑收尾轮：先 `git status --short` + `git rev-list --left-right --count origin/main...HEAD` + 跑 test_ledger_tag_parity（S8 真实仓库自举）复验账本登记范围连续无断层，工作树 clean 且 0 0 且 S8 rc=0 即收尾、绝不重复改码/重复打 tag/重复 bundle
+「账本登记点本身命名作回滚点」补登的 bundle 编排：当拍板同时含「补登记点 tag」+「跑 bundle」时，须先做账本补登（commit→push 令 HEAD 前进到登记 commit）再跑 bundle，让 bundle 固化含登记 commit 的最终权威 HEAD，绝不在补登前先 bundle（否则停在中间 HEAD 白做需重跑）；bundle 后必用 git ls-remote <bundle文件> refs/tags/<tag> 探针坐实新 tag 确在两盘 bundle 内
+README「开始使用」补 POSIX 启动的权威落点=第4步与「前置条件」之间新增 `### 在 Linux / macOS 上启动` 子节，中英对称；命令须读源码核实：`bash 星云白泽.sh`=一键看门狗、`bash Nebula-agent/run_standalone.sh`=前台直跑、`.gw_stop.flag` 软停、env UPSTREAM_URL/MODEL/PORT/API_KEY/AGENT_MODE、venv=.venv/bin/python
+判「现有门禁是否已覆盖新需求」先读门禁源码分清它锁的是 mock fetch 还是真磁盘/真后端：mock-fetch 面板门禁从不真 round-trip 多行同 id 账本，要锁「后端契约×前端」接缝须另写一条 e2e 串联门禁，勿误以为已有 mock 门禁已覆盖。
+本机 tools/run_tests.py 现为纯 CRLF(BARELF=0、无 BOM)；登记新 suite 仍须二进制按 \r\n split/insert/join 保行尾，插后跑 git numstat==--ignore-cr-at-eol 坐实零行尾污染。
+星云 CREMATOR 三层上下文管理的中文名（2026-12-01 拍板）=「惜字炉」：总名惜字炉(焚化而留底可还原)，三层各名 layer1 工具结果字节相同去重=「省墨」、layer2 连续零命中搜索/recall/grep 封口为 0-hits 一行=「哑火折」、layer3 可逆折叠账本(原文进账本按 id tail-wins 还原)=「回春账」。代码标识符与文件名仍用英文 CREMATOR/ledger，中文名仅用于文档/沟通。
