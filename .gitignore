@@ -189,3 +189,7 @@ Nebula-agent/data/tmp_ascii_stage/
 # NOTE: a bare .pytest_cache/ under Nebula-agent/ was showing as `??` until this rule.
 .pytest_cache/
 .gw_opened.flag
+
+# 商业授权填空模板及其每家企业的复制填写版（私有，永不推远端）
+COMMERCIAL-LICENSE-TEMPLATE.md
+COMMERCIAL-LICENSE-*.md
