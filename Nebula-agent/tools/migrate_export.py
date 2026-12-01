@@ -42,6 +42,12 @@ repo root, so unzip -> a folder -> drop it anywhere -> double-click setup.bat/.s
 which re-points mcp/bat/fs-allowlist AND app.js GLOBAL_ROOT/PROJECT_MEMORY to the
 new location (see setup_env.py). Nothing in this script hardcodes the drive.
 
+UX: packing prints a live byte-driven progress bar (the 60 MB semantic.db is the
+bulk, so bytes give honest motion a file-count bar would not) and, when run by a
+human (a tty on stdin+stdout), pops a native completion dialog. Both degrade to
+quiet plain-line logging when piped (agent shell / CI) so a headless run never
+blocks on a modal nobody is there to click.
+
 Run directly:  python Nebula-agent/tools/migrate_export.py [output-dir]
 With no argument the zip lands in the project root (repo ROOT, next to setup.bat).
 """
@@ -189,19 +195,119 @@ def collect():
                 yield item
 
 
+def _fmt_mb(b):
+    return "%.1f MB" % (b / 1048576.0)
+
+
+def _draw_bar(done, total_bytes, n, total, cur, interactive):
+    """One-line progress bar refreshed in place. Driven by BYTES, not file count, so
+    the 60 MB semantic.db -- the single bulk item -- produces visible, honest forward
+    motion instead of the 99%-for-ages-then-done jump a file-count bar would show.
+    In an interactive console it repaints a live bar via \\r; when output is piped
+    (agent shell / CI / tee) it degrades to a periodic line so it never writes stray
+    \\r bytes into a captured log."""
+    pct = (done * 100 // total_bytes) if total_bytes else 100
+    filled = int(pct / 100.0 * 28)
+    bar = "#" * filled + "." * (28 - filled)
+    line = "[%s] %3d%%  %s / %s  (%d/%d) %s" % (
+        bar, pct, _fmt_mb(done), _fmt_mb(total_bytes), n, total, cur[:34])
+    if interactive:
+        sys.stdout.write("\r" + line.ljust(72)[:72])
+        sys.stdout.flush()
+    elif n % 400 == 0 or n == total:
+        log(line)
+
+
+def _interactive():
+    """True only when a HUMAN can actually see/click a popup: a tty on BOTH stdin and
+    stdout, plus NEBULA_MIGRATE_NO_GUI unset. The double-click launchers run in a real
+    terminal (tty) so the popup fires; an agent shell / pipe / CI -> False, so a native
+    modal MessageBox would never BLOCK the run waiting for an absent clicker. This gate
+    is load-bearing: drop it and any piped invocation hangs on the dialog."""
+    if os.environ.get("NEBULA_MIGRATE_NO_GUI"):
+        return False
+    try:
+        return bool(sys.stdin and sys.stdin.isatty() and sys.stdout and sys.stdout.isatty())
+    except (ValueError, OSError):
+        return False
+
+
+def _osascript(body, title):
+    """Escape for an AppleScript display-dialog string and emit one literal. AppleScript
+    string literals cannot hold a raw newline, so body is split on newlines and re-joined
+    with ` & linefeed & ` between quoted runs (each run backslash/double-quote escaped)."""
+    def esc(s):
+        return s.replace("\\", "\\\\").replace(chr(34), '\\"')
+    runs = ["\"" + esc(seg) + "\"" for seg in body.split("\n")]
+    text = " & linefeed & ".join(runs)
+    t = esc(title)
+    return 'display dialog "%s" with title "%s" buttons {"OK"} default button 1 with icon note' % (text, t)
+
+
+def _notify_done(zpath, size, n):
+    """A native completion popup, best-effort per platform. Silent unless _interactive()
+    is True (piped/headless). Never raises -- a missing zenity or odd osascript quoting
+    must not turn a SUCCESSFUL zip into a failed run."""
+    if not _interactive():
+        return
+    body = ("迁移包已生成：\n%s\n\n共 %d 个文件，%s\n\n"
+            "拷到新机 -> 解压到任意路径(勿写死盘) -> 双击 setup.bat / setup.sh 自动装好新路径。"
+            % (zpath, n, _fmt_mb(size)))
+    title = "星云白泽 一键迁移"
+    plat = sys.platform
+    try:
+        if plat == "win32":
+            import ctypes
+            MB_ICONINFORMATION = 0x40
+            MB_OK = 0x0
+            ctypes.windll.user32.MessageBoxW(0, body, title, MB_ICONINFORMATION | MB_OK)
+        elif plat == "darwin":
+            subprocess.run(["osascript", "-e", _osascript(body, title)],
+                           capture_output=True, timeout=120)
+        else:
+            for tool in ("zenity", "kdialog"):
+                flag = ["--info", "--text"] if tool == "zenity" else ["--msgbox"]
+                try:
+                    subprocess.run([tool] + flag + [body], capture_output=True, timeout=120)
+                    break
+                except (OSError, subprocess.SubprocessError):
+                    continue
+    except Exception as e:
+        log("[migrate] popup skipped (%s)" % e)
+
+
 def build_zip(out_dir):
     if not os.path.isdir(out_dir):
         os.makedirs(out_dir, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
     zpath = os.path.join(out_dir, "%s-migrate-%s.zip" % (NAME, stamp))
+    items = list(collect())
+    total = len(items)
+    total_bytes = 0
+    for ap, _arc in items:
+        try:
+            total_bytes += os.path.getsize(ap)
+        except OSError:
+            pass
+    interactive = _interactive()
     n = 0
+    done = 0
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for ap, arc in collect():
+        for ap, arc in items:
+            try:
+                sz = os.path.getsize(ap)
+            except OSError:
+                sz = 0
             try:
                 zf.write(ap, arc.replace("\\", "/"))
                 n += 1
+                done += sz
+                _draw_bar(done, total_bytes, n, total, os.path.basename(arc), interactive)
             except OSError as e:
-                log("[migrate] SKIP %s (%s)" % (arc, e))
+                log("\n[migrate] SKIP %s (%s)" % (arc, e))
+    if interactive:
+        sys.stdout.write("\n")
+        sys.stdout.flush()
     return zpath, n
 
 
@@ -214,6 +320,7 @@ def main():
     log("")
     log("迁移包已生成: " + zpath)
     log("拷到新机 -> 解压到任意路径(勿写死盘) -> 双击 setup.bat / setup.sh 自动装好新路径。")
+    _notify_done(zpath, size, n)   # native popup when run by a human (double-click); headless-safe
     return 0
 
 
