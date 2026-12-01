@@ -1,20 +1,22 @@
 // tests/test_default_hint_parity.mjs
 // Static three-way parity gate for factory defaults whose number is ALSO hard-coded inside
-// human-facing说明文案. WHY: an owner-facing setting has its default stored in THREE places that
-// must agree — app.js DEFAULTS[key] (the real runtime value), the i18n drawer.<x>.hint text that
-// literally spells out "默认 N / default N" (zh AND en), and index.html's no-JS fallback text +
-// input value= attribute. A factory-default change that updates DEFAULTS but forgets a说明 copy
-// silently shows the WRONG number to the owner (the real 2026-12-01 incident: dedupeBar 512->384
-// and sparkFreeze/sparkMax 10/24->30 left stale numbers in the hints / html fallback).
+// human-facing 说明文案. WHY: an owner-facing setting has its default spelled out in up to FOUR
+// places that must agree — app.js DEFAULTS[key] (the real runtime value), the i18n text that
+// literally writes "默认 N / default N" (zh AND en, in whichever of hint / tip / range the copy
+// uses), and index.html's no-JS fallback text + the input's value= attribute. A factory-default
+// change that updates DEFAULTS but forgets one 说明 copy silently shows the WRONG number to the
+// owner (the real 2026-12-01 incident: dedupeBar 512->384 and sparkFreeze/sparkMax 10/24->30 left
+// stale numbers in the hints / html fallback).
 //
-// Scope is DELIBERATELY narrow: only fields where the hint number is unambiguously THIS field's
-// factory default are registered in SPECS below (verified three-way consistent on 2026-12-01).
-// Fields whose hint number means something else (e.g. autoresume.hint "default 24" = the resume
-// HARD-STOP counter, NOT autoresumeMax's own default — though those happen to coincide; we keep
-// only unambiguous members) are intentionally NOT in the table. Adding a field = add one row.
+// Scope is DELIBERATELY narrow and per-field. Because different fields spell the number in
+// different places, each row declares EXACTLY which edges to check (i18n hint/tip/range keys,
+// the index fallback key, the input id) — only edges that verifiably exist are listed. A field
+// with no number in its zh hint (e.g. memreserve — the "默认25%" lives only in en hint + input)
+// simply omits that edge rather than being wrongly skipped whole. Adding a field = add one row
+// listing its real edges.
 //
-// Deterministic static read (same pattern as test_mem_field_specs_parity.mjs): parse the three
-// sources from disk, never boot jsdom. A DECOY tampers one fallback and proves the guard bites.
+// Deterministic static read (same pattern as test_mem_field_specs_parity.mjs): parse the sources
+// from disk, never boot jsdom. A DECOY tampers one fallback and proves the guard bites.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -27,23 +29,38 @@ const idx = readFileSync(resolve(here, "..", "serve", "web", "index.html"), "utf
 let pass = 0, fail = 0;
 function ok(name, cond, extra) { if (cond) { pass++; console.log("OK   " + name); } else { fail++; console.log("FAIL " + name + (extra ? "  [" + extra + "]" : "")); } }
 
-// ---- the managed field table (the ONLY source of "which fields are guarded") ----
+// ---- the managed field table (the ONLY source of "which fields + which edges are guarded") ----
+// i18: [{k, lang:'zh'|'en'}]   fb: index no-JS fallback data-i18n key (only if it carries a number)
+// inp: input id (only if it carries a value=)
 const SPECS = [
-  { dkey: "dedupeBar",       ikey: "drawer.dedupebar.hint",   inputId: "s-dedupebar"   },
-  { dkey: "sparkFreezeN",    ikey: "drawer.sparkfreeze.hint", inputId: "s-sparkfreeze" },
-  { dkey: "sparkMaxBars",    ikey: "drawer.sparkmax.hint",    inputId: "s-sparkmax"    },
-  { dkey: "precondenseMax",  ikey: "drawer.precondmax.hint",  inputId: "s-precondmax"  },
-  { dkey: "personaTokenWarn",ikey: "drawer.pwarn.hint",       inputId: "s-pwarn"       },
+  // 原始5字段 — number lives in the .hint of all four edges.
+  { dkey: "dedupeBar",        i18: [{ k: "drawer.dedupebar.hint", lang: "zh" }, { k: "drawer.dedupebar.hint", lang: "en" }], fb: "drawer.dedupebar.hint", inp: "s-dedupebar" },
+  { dkey: "sparkFreezeN",     i18: [{ k: "drawer.sparkfreeze.hint", lang: "zh" }, { k: "drawer.sparkfreeze.hint", lang: "en" }], fb: "drawer.sparkfreeze.hint", inp: "s-sparkfreeze" },
+  { dkey: "sparkMaxBars",     i18: [{ k: "drawer.sparkmax.hint", lang: "zh" }, { k: "drawer.sparkmax.hint", lang: "en" }], fb: "drawer.sparkmax.hint", inp: "s-sparkmax" },
+  { dkey: "precondenseMax",   i18: [{ k: "drawer.precondmax.hint", lang: "zh" }, { k: "drawer.precondmax.hint", lang: "en" }], fb: "drawer.precondmax.hint", inp: "s-precondmax" },
+  { dkey: "personaTokenWarn", i18: [{ k: "drawer.pwarn.hint", lang: "zh" }, { k: "drawer.pwarn.hint", lang: "en" }], fb: "drawer.pwarn.hint", inp: "s-pwarn" },
+
+  // 扩展字段 — number lives where each row declares (verified present + consistent on 2026-12-01).
+  { dkey: "memCompactReservePct", i18: [{ k: "drawer.memreserve.hint", lang: "en" }, { k: "drawer.memreserve.hint", lang: "zh" }], inp: "s-memreserve" }, // zh hint has no 默认N (25 lives in en + input value + 25% label)
+  { dkey: "ctxRefBudget",         i18: [{ k: "drawer.ctxrefbudget.tip", lang: "zh" }, { k: "drawer.ctxrefbudget.tip", lang: "en" }] },                   // number in the tip; input has placeholder not value=
+  { dkey: "compactSummaryBudget", i18: [{ k: "drawer.csbudget.tip", lang: "zh" }, { k: "drawer.csbudget.tip", lang: "en" }] },
+  { dkey: "autoresumeMax",        i18: [{ k: "drawer.autoresume.max.tip", lang: "zh" }, { k: "drawer.autoresume.max.tip", lang: "en" }] },
+  { dkey: "earlyDoneCap",         i18: [{ k: "drawer.earlydonecap.tip", lang: "zh" }, { k: "drawer.earlydonecap.tip", lang: "en" }] },
+  { dkey: "emptyRoundMax",        i18: [{ k: "drawer.emptyroundmax.tip", lang: "zh" }, { k: "drawer.emptyroundmax.tip", lang: "en" }] },
+  { dkey: "contentionMax",        i18: [{ k: "drawer.contentionmax.tip", lang: "zh" }, { k: "drawer.contentionmax.tip", lang: "en" }] },
 ];
 
-// ---- DEFAULTS numeric map from app.js ----
+// ---- DEFAULTS numeric map from app.js (also reads MEM_FIELD_SPECS .def for the two timing fields) ----
 const defBlk = (app.match(/const DEFAULTS = \{([\s\S]*?)\};/) || [null, ""])[1];
+const specsBlk = (app.match(/const MEM_FIELD_SPECS = \{([\s\S]*?)\r?\n\};/) || [null, ""])[1];
 function defNum(key) {
-  const m = new RegExp("(?:^|[,{\\s])" + key + ":\\s*(-?\\d+(?:\\.\\d+)?)").exec(defBlk);
+  let m = new RegExp("(?:^|[,{\\s])" + key + ":\\s*(-?\\d+(?:\\.\\d+)?)").exec(defBlk);
+  if (m) return Number(m[1]);
+  m = new RegExp(key + ":\\s*\\{[^}]*?def:\\s*(\\d+)").exec(specsBlk);
   return m ? Number(m[1]) : NaN;
 }
 
-// ---- i18n split into zh / en blocks (zh: { ... }, en: { ... }) ----
+// ---- i18n split into zh / en blocks (keys may be raw UTF-8 OR \u-escaped; we match the KEY which is always ASCII, then decode the value) ----
 const zhM = /\n\s*zh:\s*\{/.exec(i18);
 const enM = /\n\s*en:\s*\{/.exec(i18);
 const zhStart = zhM ? zhM.index : -1;
@@ -53,14 +70,16 @@ ok("i18n has an en: { ... } block", enStart > zhStart);
 const ZH = i18.slice(zhStart, enStart);
 const EN = i18.slice(enStart);
 
+function decode(s) { try { return s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))); } catch (e) { return s; } }
 function hintVal(block, key) {
   const m = new RegExp('"' + key.replace(/\./g, "\\.") + '"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"').exec(block);
-  return m ? m[1] : null;
+  return m ? decode(m[1]) : null;
 }
-function zhNum(v) { const m = v && v.match(/默认\s*(\d+)/); return m ? Number(m[1]) : NaN; }
-function enNum(v) { const m = v && v.match(/[Dd]efault\s*(\d+)/); return m ? Number(m[1]) : NaN; }
-
-// ---- index.html: no-JS fallback text (data-i18n="key">TEXT<) + input value ----
+function numFrom(v, lang) {
+  if (v === null) return NaN;
+  const m = lang === "zh" ? v.match(/默认\s*(\d+)/) : v.match(/[Dd]efault\s*(\d+)/);
+  return m ? Number(m[1]) : NaN;
+}
 function idxFallback(key) {
   const m = new RegExp('data-i18n="' + key.replace(/\./g, "\\.") + '">([^<]*)<').exec(idx);
   return m ? m[1] : null;
@@ -70,35 +89,31 @@ function idxInputVal(id) {
   return m ? Number(m[1]) : NaN;
 }
 
-// ---- per-field three-way (actually five-way incl. en + input value) consistency ----
 for (const s of SPECS) {
   const dv = defNum(s.dkey);
-  ok(s.dkey + ": DEFAULTS number parsed", Number.isFinite(dv), "dkey=" + s.dkey + " got " + dv);
-  const zh = hintVal(ZH, s.ikey), en = hintVal(EN, s.ikey);
-  ok(s.dkey + ": i18n zh hint exists", zh !== null, s.ikey);
-  ok(s.dkey + ": i18n en hint exists", en !== null, s.ikey);
-  if (zh === null || en === null) continue;
-  const zn = zhNum(zh), en2 = enNum(en);
-  ok(s.dkey + ": i18n zh " + zn + " === DEFAULTS " + dv, zn === dv, "zh=" + zn + " def=" + dv);
-  ok(s.dkey + ": i18n en " + en2 + " === DEFAULTS " + dv, en2 === dv, "en=" + en2 + " def=" + dv);
-  const fb = idxFallback(s.ikey);
-  ok(s.dkey + ": index.html fallback exists", fb !== null, s.ikey);
-  if (fb !== null) {
-    const fn = zhNum(fb);
-    ok(s.dkey + ": index.html fallback " + fn + " === DEFAULTS " + dv, fn === dv, "fallback=" + fn + " def=" + dv);
+  ok(s.dkey + ": DEFAULTS number parsed", Number.isFinite(dv), "got " + dv);
+  for (const e of s.i18) {
+    const v = hintVal(e.lang === "zh" ? ZH : EN, e.k);
+    const n = numFrom(v, e.lang);
+    ok(s.dkey + ": " + e.k + " (" + e.lang + ") " + n + " === DEFAULTS " + dv, n === dv, "got " + n + " def=" + dv);
   }
-  const iv = idxInputVal(s.inputId);
-  ok(s.dkey + ": index.html #" + s.inputId + " value " + iv + " === DEFAULTS " + dv, iv === dv, "input=" + iv + " def=" + dv);
+  if (s.fb) {
+    const n = numFrom(idxFallback(s.fb), "zh");
+    ok(s.dkey + ": index fallback " + n + " === DEFAULTS " + dv, n === dv, "got " + n + " def=" + dv);
+  }
+  if (s.inp) {
+    const iv = idxInputVal(s.inp);
+    ok(s.dkey + ": index #" + s.inp + " value " + iv + " === DEFAULTS " + dv, iv === dv, "input=" + iv + " def=" + dv);
+  }
 }
 
-// ---- DECOY: tamper one index.html fallback number -> the guard must turn red (load-bearing).
-// Take dedupeBar's fallback, replace its 默认 384 with 默认 999, re-run the same fallback check.
+// ---- DECOY: tamper dedupeBar's index fallback 默认 384 -> 默认 999; the same check must go red ----
 {
   const s = SPECS[0];
-  const fb = idxFallback(s.ikey);
-  const tampered = idx.replace('data-i18n="' + s.ikey + '">' + fb + "<", 'data-i18n="' + s.ikey + '">' + fb.replace(/默认\s*384/, "默认 999") + "<");
-  const tfb = (() => { const m = new RegExp('data-i18n="' + s.ikey + '">([^<]*)<').exec(tampered); return m ? m[1] : null; })();
-  ok("DECOY: tampered fallback is detectable (999 != DEFAULTS)", tfb !== null && zhNum(tfb) === 999 && zhNum(tfb) !== defNum(s.dkey), "fallback=" + tfb);
+  const fb = idxFallback(s.fb);
+  const tampered = idx.replace('data-i18n="' + s.fb + '">' + fb + "<", 'data-i18n="' + s.fb + '">' + fb.replace(/默认\s*384/, "默认 999") + "<");
+  const tfb = (() => { const m = new RegExp('data-i18n="' + s.fb + '">([^<]*)<').exec(tampered); return m ? m[1] : null; })();
+  ok("DECOY: tampered fallback detectable (999 != DEFAULTS 384)", tfb !== null && numFrom(tfb, "zh") === 999 && numFrom(tfb, "zh") !== defNum(s.dkey), "fallback=" + tfb);
 }
 
 console.log("\nDEFAULT-DEFAULT-HINT PARITY: %d passed, %d failed", pass, fail);
