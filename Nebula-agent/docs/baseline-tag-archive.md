@@ -9,7 +9,8 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 
-> 当前最新回滚点 = `v-baseline-2026-12-08-g`（commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` = `d1aad74`，固化本轮「修 paint() RAF 回调读全局 busy 的 null 竞态（自动 bug Cannot read properties of null reading sessionId）：给 paint 的 scrollDown 判定补 busy && 守卫」：含代码+运行实测门禁 test_paint_busy_guard.mjs（grab-closure DECOY 证 load-bearing）+ 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 主人拍板单推已在远端、历史 baseline 仅本地 E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-08-h`（commit `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` = `7d153f1`，固化本轮「GitHub 改名 SKRX1→WSG1988 全量同步（badge/前端链接/门禁锁值/cla_gate 白名单新旧并存/remote），数字 ID 58912948 未变；法律文本署名自然人姓名不随账号名变；全套本地回归 ALL GREEN）：本登记 commit 是 -h 的下一代、按惯例未命名、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-08-g`（commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` = `d1aad74`，固化本轮「修 paint() RAF 回调读全局 busy 的 null 竞态（自动 bug Cannot read properties of null reading sessionId）：给 paint 的 scrollDown 判定补 busy && 守卫」：含代码+运行实测门禁 test_paint_busy_guard.mjs（grab-closure DECOY 证 load-bearing）+ 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 主人拍板单推已在远端、历史 baseline 仅本地 E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-f`（commit `55bf883f26d36cccfb960fb16cdd84f29db78a08` = `55bf883`，固化本轮「memTierWindow 做成设置抽屉可调项（默认 12，范围 6–24）」：本 `-f` 命名功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（已 push、与 origin/main 一致）；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -f 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-e`（commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`，固化本轮「自主沉淀三库软压缩阈值放宽 SOFT_BUDGET （rules 60→100 / knowledge 150→350 / experience 240→350）+ 把依赖旧阈值的回归夹具改锁行为/确定性化」：详见下方独立节；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -e 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-d`（commit `41a07a338e26f035014b446e936bb2b10380f355` = `41a07a3`，固化「继续按钮放宽到末条非流式助手消息(方案A)+门禁」：该 tag 由上一会话打（deref=`41a07a3`、message 对应方案A成果）但当时漏登本账本，本轮据「续做先补齐未落账登记」一并补登（速览行 + 独立节，中英对称）；baseline tag -d 按惯例仅本地不推、E/F 双盘 bundle 兜底）
@@ -2076,4 +2077,23 @@ git tag -a v-baseline-2026-12-08-f 55bf883f26d36cccfb960fb16cdd84f29db78a08 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-08-g d1aad74b0ef6e837694ccfc812cc7ca770591148 -F <msg-file>
+```
+## 2026-12-08 系列（续）：当前最新回滚点升级到 h（GitHub 改名 SKRX1→WSG1988 全量同步，全套绿）
+
+本轮给改名同步的最终权威 HEAD `7d153f1882d814f729782d0bf7e4c1a6b8146dfa`（`7d153f1`，`chore(branding): GitHub 用户名/仓库 SKRX1 -> WSG1988 全量同步`）打命名回滚点 `v-baseline-2026-12-08-h`（仿 12-08-a~g 惯例：把本轮实测坐实的改名同步 HEAD 命名为回滚点）。主人把 GitHub 账号改名为 WSG1988（真名 王所刚 缩写+出生年，网名 时空象容），数字 ID 仍是 58912948 未变。全量同步：README 中英 sponsor badge / 前端 about 卡 License+Source 链接 / 门禁锁值 test_license_card_jsdom(7处) / cla_gate 白名单（新增 58912948+wsg1988，并保留旧的 +skrx1——历史 3 个 commit 作者仍是旧 noreply，同一人同 ID，历史不改写故白名单新旧并存否则门禁判红）/ run_tests / secret_scan / cla-gate.yml / git remote origin 全部 SKRX1 → WSG1988。法律文本（CLA.md/COMMERCIAL-LICENSE.md）署名用自然人姓名「时空象容」不随账号名变，保持不动；CONTRIBUTING.md 实测无 SKRX1 引用。本登记 commit（追加本节 + 中英速览 -h 行、-g 降为上一）自身是 `-h` 的下一代、按惯例未命名，留作下一 baseline 候选。
+
+| 当前回滚点 tag | 指向 commit | 当日语义 |
+| --- | --- | --- |
+| v-baseline-2026-12-08-h | `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` | GitHub 改名 SKRX1→WSG1988 全量同步（badge/前端链接/门禁锁值/cla_gate 白名单新旧并存/remote），数字 ID 58912948 未变；法律文本署名自然人姓名不随账号名变；全套本地回归 ALL GREEN；baseline tag 仅本地不推、E/F 双盘 bundle 兜底 |
+
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-h 实测为空）；由 E/F 双盘 bundle 兜底。
+
+### 本轮实测坐实
+
+`-h` 打在本轮改名同步 HEAD `7d153f1882d814f729782d0bf7e4c1a6b8146dfa`（已 push 的权威 commit、与 origin/main 一致，本地远端 0 0）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-h` deref = `7d153f1882d814f729782d0bf7e4c1a6b8146dfa`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；GitHub raw README badge 行 HTTP 200 含 WSG1988、shields.io License 图 HTTP 200、sponsors/WSG1988 页面 HTTP 200（含「This user hasn't set up」占位，即尚未开通，开通后即可收款）、旧名 sponsors/SKRX1 HTTP 404（已释放）；cla_gate 自举全绿（白名单含新旧两邮箱覆盖历史 3 commit）；全套本地回归 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。补登后 12-08 已登记范围 a..h 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0。
+
+### 重建命令（如需精确恢复命名回滚点 h）
+
+```bash
+git tag -a v-baseline-2026-12-08-h 7d153f1882d814f729782d0bf7e4c1a6b8146dfa -F <msg-file>
 ```
