@@ -1068,6 +1068,7 @@
         <div class="ins-sec__sub muted" id="ins-engine" hidden></div>
         <div class="ins-sec__sub muted" id="ins-ctx-sub" data-i18n="insp.ctx.empty">模型信息未加载</div>
         <div class="ins-sec__sub muted" id="ins-ctx-split" hidden></div>
+        <div class="ins-sec__sub ins-cremator" id="ins-cremator" data-tone="success" hidden></div>
         <button class="st-btn st-btn--secondary st-btn--sm" id="ins-compact" type="button"
                 title="把早期消息压缩为模型生成的摘要，以减少上下文占用" data-i18n="insp.compact">压缩对话</button>
         <div class="ins-sec__note" id="ins-ctx-note"></div>
@@ -1105,6 +1106,10 @@
     <button class="st-btn st-btn--icon" id="drawer-close" aria-label="Close" data-i18n-attr="aria-label:drawer.close">
       <svg class="st-icon"><use href="web/sprite.svg#i-close"/></svg></button></div>
   <div class="st-drawer__body">
+    <div class="toggle-row" id="s-ledgermgr-row"><span data-i18n="drawer.ledger.mgr">折叠账本</span>
+      <button class="st-btn st-btn--ghost st-btn--sm" id="ledger-mgr-refresh" data-i18n-attr="aria-label:drawer.ledger.refresh" data-i18n="drawer.ledger.refresh">刷新</button></div>
+    <div class="muted small" id="ledger-mgr-hint" data-i18n="drawer.ledger.mgr.hint"></div>
+    <div id="ledger-mgr-list" class="mem-kb-list"></div>
     <div class="st-field">
       <label class="st-label" for="s-thinking"><span data-i18n="drawer.thinking">Thinking</span> <output id="o-thinking"></output></label>
       <div class="seg" id="s-thinking" role="radiogroup" aria-label="Thinking" data-i18n-attr="aria-label:drawer.thinking">
@@ -1198,10 +1203,6 @@
       <button class="st-btn st-btn--ghost st-btn--sm" id="archive-mgr-refresh" data-i18n-attr="aria-label:drawer.archive.refresh" data-i18n="drawer.archive.refresh">刷新</button></div>
     <div class="muted small" id="archive-mgr-hint" data-i18n="drawer.archive.mgr.hint"></div>
     <div id="archive-mgr-list" class="mem-kb-list"></div>
-    <div class="toggle-row" id="s-ledgermgr-row"><span data-i18n="drawer.ledger.mgr">折叠账本</span>
-      <button class="st-btn st-btn--ghost st-btn--sm" id="ledger-mgr-refresh" data-i18n-attr="aria-label:drawer.ledger.refresh" data-i18n="drawer.ledger.refresh">刷新</button></div>
-    <div class="muted small" id="ledger-mgr-hint" data-i18n="drawer.ledger.mgr.hint"></div>
-    <div id="ledger-mgr-list" class="mem-kb-list"></div>
     <div class="toggle-row" id="s-targetpct-row"><label class="st-label" for="s-targetpct"><span data-i18n="drawer.compacttarget">压缩保留比例（近期原文）</span> <output id="o-targetpct">25%</output></label>
       <input class="st-slider" type="range" id="s-targetpct" min="5" max="50" step="5" value="5">
       <div class="muted small" data-i18n="drawer.compacttarget.hint">左端=压得更狠，右端=保留更多近期原文</div></div>

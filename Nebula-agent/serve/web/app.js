@@ -590,7 +590,7 @@ async function poll() {
     } else if (++metricsFailures === 3) setPill("error", t("mon.pill.serverdown"));
   }
   if (tab === "monitor" && ++mcpTick % 10 === 0) loadMcp();       // server states change rarely: every 10 s
-  if (++monTick % 5 === 0) pollEngineMonitor();   // engine pool: every 5 s
+  if (++monTick % 5 === 0) { pollEngineMonitor(); refreshCrematorBadge(); }   // engine pool + CREMATOR saved line: every 5 s
   setTimeout(poll, 1000);
 }
 
@@ -3585,6 +3585,7 @@ function maybeAutoResume(m, targetSession = null) {
 // existing stream (usage.prompt_tokens, the `strata_mcp` tool events, and a ```plan block the model emits).
 // inspectorOpen is declared near `let tab` so it is initialized before the first applyInspector() call.
 let maxCtx = 0;                                  // model context window (from the status poll)
+let crematorSavedBytes = 0;                      // [CREMATOR badge 2026-12-02] cumulative net bytes saved, shown in the context panel (0 when nothing folded yet)
 let lastPromptTokens = 0, lastCacheTokens = 0;    // latest request usage (per turn)
 let lastRag = "";                                 // F3: knowledge recalled for the current turn (empty if none)
 let pendingCompact = false;
@@ -3780,6 +3781,18 @@ function renderInspector() {
       const sh = esc(t("insp.ctx.split", { inject: kfmt(inject), hist: kfmt(hist) }));
       if (sp.dataset._h !== sh) { sp.hidden = false; sp.innerHTML = sh; sp.dataset._h = sh; }
     } else if (!sp.hidden) { sp.hidden = true; sp.innerHTML = ""; sp.dataset._h = ""; }
+  }
+  // [CREMATOR badge 2026-12-02 plan A] persistent "how much has CREMATOR saved" line in the
+  // always-visible context panel (not buried in the drawer). Honest 0 when the ledger is empty:
+  // shows the 0 savings rather than hiding, so "saved how much" is always on screen.
+  const cr = $("ins-cremator");
+  if (cr) {
+    const cb = (n) => { n = n || 0; return n < 1024 ? n + " B" : (n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(2) + " MB"); };
+    const cs = crematorSavedBytes || 0;
+    const ch = esc(t("insp.cremator", { b: cb(cs), tok: Math.max(0, Math.round(cs / 3.5)) }));
+    cr.dataset.tone = cs > 0 ? "success" : "muted";
+    if (cr.dataset._h !== ch) { cr.hidden = false; cr.innerHTML = ch; cr.dataset._h = ch; }
+    cr.title = t("insp.cremator.tip");
   }
   const en = $("ins-engine");
   if (en) {
@@ -6017,6 +6030,19 @@ $("archive-mgr-list").addEventListener("click", async (e) => {
 // each row can expand to read the ORIGINAL body (GET ?id= tail-wins) or copy it. Reversibility here
 // means: the live wire copy was folded, but the verbatim bytes still live in the ledger, so "copy"
 // hands the user exactly the pre-fold result to paste back if they want it in context again.
+// [CREMATOR badge 2026-12-02 plan A] lightweight poll of the layer-3 ledger cumulative savings so the
+// always-visible context panel can show it WITHOUT opening the drawer. n=1 keeps the payload tiny
+// (only stats matter for the badge). Honest 0 on an empty/absent ledger. Best-effort: a blip keeps the
+// last value / 0 and never throws. Called once at boot and after each turn (done/error) settles.
+async function refreshCrematorBadge() {
+  try {
+    const r = await fetch("api/ledger?n=1", { headers: headers(true) });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j && j.stats && typeof j.stats === "object") crematorSavedBytes = (+j.stats.saved_bytes) || 0;
+  } catch (e) { /* ledger blip: the fold still happened; the badge keeps its last honest value */ }
+  if (typeof renderInspector === "function") renderInspector();
+}
 async function renderLedgerManager() {
   const box = $("ledger-mgr-list"); if (!box) return;
   let entries = []; let stats = null;
@@ -6025,6 +6051,7 @@ async function renderLedgerManager() {
     const j = await r.json();
     entries = (j && Array.isArray(j.entries)) ? j.entries : [];
     stats = (j && j.stats && typeof j.stats === "object") ? j.stats : null;   // [方案A] cumulative savings
+    crematorSavedBytes = (stats && +stats.saved_bytes) || 0;                  // [CREMATOR badge] keep the panel in sync with this drawer view
   } catch (e) { entries = []; stats = null; }
   // [方案A 2026-12-02] one-line cumulative savings header so "how much does CREMATOR save" is
   // visible at a glance. fmtBytes mirrors the backend net_saved_bytes accounting (placeholder
@@ -11298,6 +11325,7 @@ if ($("img-promptbook")) $("img-promptbook").onclick = async (e) => {
 };
 promptbookBoot();
 uiStateBoot();   // [方案A 2026-11-29] 从后端 data/ui_state.json 回填 UI 状态（fire-and-forget；server wins）
+refreshCrematorBadge();   // [CREMATOR badge 方案A] boot: pull the cumulative fold savings once so the context-panel line shows immediately (5 s poll keeps it fresh)
 
 // ─────────────────────────────────────────────────────────────────────────────────
 // [img gallery 2026-11-15] the image tab's browsable gallery: view stage (current
