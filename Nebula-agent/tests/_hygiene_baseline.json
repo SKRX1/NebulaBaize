@@ -5,6 +5,7 @@
   "swallow": {
     "runtime/audit.py": 2,
     "runtime/config_loader.py": 3,
+    "runtime/cremator.py": 2,
     "runtime/executor.py": 7,
     "runtime/http_server.py": 30,
     "runtime/loop.py": 2,

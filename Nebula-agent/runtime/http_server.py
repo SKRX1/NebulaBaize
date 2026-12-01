@@ -76,6 +76,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 # so the Web/direct path no longer diverges. The model sees the executor-capped output this
 # turn; the stored history entry is head/tail truncated with the full text saved for recall.
 from memory.session import cap_tool_result
+from cremator import fold_view as _cremator_fold_view, net_saved_bytes as _cremator_saved
 
 from registry import RegistryError
 
@@ -3102,7 +3103,31 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 entries.append(json.loads(line))
             except ValueError:
                 continue
-        self._json(200, {"entries": entries, "count": len(entries)})
+        # [CREMATOR stats 2026-12-02 方案A] honest cumulative savings for the panel:
+        # de-dupe the whole (append-only) ledger by id tail-wins, then sum the bytes each
+        # distinct fold actually took off the wire (original body minus its placeholder).
+        _by_id = {}
+        for _ln in lines:
+            _ln = _ln.strip()
+            if not _ln:
+                continue
+            try:
+                _rec = json.loads(_ln)
+            except ValueError:
+                print("  [ledger-warn] malformed fold-ledger line", file=sys.stderr)
+                continue
+            if isinstance(_rec, dict) and _rec.get("id"):
+                _by_id[_rec["id"]] = _rec
+        _uniq = list(_by_id.values())
+        _dedup = [r for r in _uniq if r.get("kind") == "dedup"]
+        _seal = [r for r in _uniq if r.get("kind") == "seal"]
+        stats = {
+            "distinct": len(_uniq),
+            "dedup": len(_dedup),
+            "seal": len(_seal),
+            "saved_bytes": _cremator_saved(_uniq),
+        }
+        self._json(200, {"entries": entries, "count": len(entries), "stats": stats})
 
 
     def _api_interrupt_log(self, method: str):
@@ -4248,6 +4273,21 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 out_cap = compute_output_cap(_asked, _win or self.state.ctx_window(getattr(self, "_model_override", None)), _lp, _ceiling,
                                           reasoning_budget=budget, answer_floor=_answer_floor)
                 view = system_view_with_fallback(messages)
+                # [CREMATOR 2026-12-02 plan B] reversible context subtraction on the wire COPY only:
+                # the authoritative history stays verbatim (cache prefix + layer-3 restore intact); the
+                # fold is deterministic so the sent prefix stays byte-stable. The web UI already folds its
+                # own apiMessages, so re-folding here is idempotent. Best-effort: a ledger blip must never
+                # stall or 500 the chat -- the fold is only a wire optimisation.
+                try:
+                    view, _folds = _cremator_fold_view(view)
+                    for _fr in _folds:
+                        try:
+                            _ledger_append(LEDGER, {"id": _fr["id"], "kind": _fr["kind"],
+                                                  "tool": _fr.get("tool", ""), "body": _fr["body"]})
+                        except OSError as e:
+                            print("[cremator] ledger append skipped:", e, file=sys.stderr)
+                except Exception as e:
+                    print("[cremator] fold skipped:", e, file=sys.stderr)
                 acc = {"content": "", "reasoning": "", "tool_calls": [], "finish": None, "usage": None}
                 shown_content = ""           # how much of the CLEANED content we've SSE'd so far
                 try:

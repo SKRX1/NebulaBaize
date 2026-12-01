@@ -1,4 +1,4 @@
-"""Unit tests for the sixteen pure modules split out of server.py (refactor plan-B, 2026-11-17):
+"""Unit tests for the seventeen pure modules split out of server.py (refactor plan-B, 2026-11-17):
 
   serve/wire_codec    - openai_collect / anthropic_collect stream reassembly
   serve/net_gate      - host / origin / api-key admission gate
@@ -16,6 +16,7 @@
   serve/conv_cache    - engine conversation-cache log reader + the Monitor cache-card view
   serve/engine_diag   - engine exit-status words / crash predicate / draft-head hint / GPU-runtime marks
   serve/exceptions    - the engine / session exception hierarchy (inheritance + status/retry_after)
+  runtime/cremator    - CREMATOR reversible context subtraction (dedup / seal / fold id / saved bytes)
 
 These are PURE functions (no engine / session / I/O state), so each behaviour can be
 locked with a direct call + a load-bearing differential (the branch that MUST be taken).
@@ -977,6 +978,120 @@ def test_exceptions_hierarchy_and_payload():
     assert EX.GpuBusy().retry_after is None            # default (no Retry-After)
     print("EXCEPTIONS hierarchy: EngineSilent<EngineDied, ValueError vs RuntimeError bases, status/retry loads ok")
 
+def _load_cremator():
+    import os, importlib.util
+    rt = os.path.join(ROOT, "runtime")
+    spec = importlib.util.spec_from_file_location("cremator", os.path.join(rt, "cremator.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _assistant(tid, name, args):
+    import json as _j
+    return {"role": "assistant", "content": None,
+            "tool_calls": [{"id": tid, "type": "function",
+                            "function": {"name": name, "arguments": _j.dumps(args)}}]}
+
+
+def test_cremator_fold_ledger_key():
+    CM = _load_cremator()
+    # the fold id MUST equal app.js ledgerKey (verified byte-for-byte against node this cycle):
+    # that is the cross-chain contract -- a body folded by the web UI and one folded by the
+    # backend resolve to the SAME recall id in the shared ledger.
+    assert CM.fold_ledger_key("") == "811c9dc5"
+    assert CM.fold_ledger_key("abc") == "1a47e90b"
+    assert CM.fold_ledger_key("hello world") == "d58b3fa7"
+    assert CM.fold_ledger_key("\u4f60\u597d\u4e16\u754c") == "1cfda414"   # UTF-16 code-unit path
+    print("CREMATOR fold_ledger_key: FNV-1a matches app.js ledgerKey (incl CJK code units)")
+
+
+def test_cremator_dedupe_identical():
+    CM = _load_cremator()
+    big = "x" * 900                      # above the 512-byte bar
+    diff = "y" * 900
+    out = [
+        _assistant("t1", "shell__exec", {"command": "ls"}),
+        {"role": "tool", "tool_call_id": "t1", "content": big},
+        _assistant("t2", "shell__exec", {"command": "ls"}),
+        {"role": "tool", "tool_call_id": "t2", "content": big},      # byte-identical repeat -> folded
+        _assistant("t3", "shell__exec", {"command": "ls"}),
+        {"role": "tool", "tool_call_id": "t3", "content": diff},     # same call, DIFFERENT bytes -> re-anchor
+    ]
+    sink = []
+    CM.dedupe_identical(out, sink)
+    # LOAD-BEARING: structure never changes (every tool message stays -> id pairing intact).
+    assert len(out) == 6
+    assert out[1]["content"] == big                                   # first copy verbatim
+    assert out[3]["content"].startswith("[dedup]")                   # the repeat folded
+    assert "ledger#" in out[3]["content"]
+    assert out[5]["content"] == diff                                  # different bytes kept verbatim
+    assert [f["kind"] for f in sink] == ["dedup"] and sink[0]["tool"] == "shell__exec"
+    # below the byte bar nothing folds:
+    small = "tiny"
+    out2 = [_assistant("t1", "read", {"p": "a"}), {"role": "tool", "tool_call_id": "t1", "content": small},
+            _assistant("t2", "read", {"p": "a"}), {"role": "tool", "tool_call_id": "t2", "content": small}]
+    s2 = []
+    CM.dedupe_identical(out2, s2)
+    assert out2[1]["content"] == small and out2[3]["content"] == small and not s2
+    print("CREMATOR dedupe_identical: byte-identical folds, different-bytes & sub-bar stay, structure intact")
+
+
+def test_cremator_seal_fruitless():
+    CM = _load_cremator()
+    out = [
+        _assistant("a1", "memory__recall", {"q": "x"}),
+        {"role": "tool", "tool_call_id": "a1", "content": "no results"},     # miss 1 (kept: run head)
+        _assistant("a2", "memory__recall", {"q": "y"}),
+        {"role": "tool", "tool_call_id": "a2", "content": "nothing found"},  # miss 2 (interior -> folded)
+        _assistant("a3", "websearch__search", {"q": "z"}),
+        {"role": "tool", "tool_call_id": "a3", "content": "0 results"},      # miss 3 (kept: run tail)
+    ]
+    sink = []
+    CM.seal_fruitless(out, sink)
+    assert len(out) == 6
+    assert out[1]["content"] == "no results"            # head verbatim
+    assert out[3]["content"].startswith("[sealed]")     # interior folded
+    assert "ledger#" in out[3]["content"]
+    assert out[5]["content"] == "0 results"             # tail verbatim
+    assert len(sink) == 1 and sink[0]["kind"] == "seal"
+    # LOAD-BEARING differentials: a single miss is NOT sealed (run < SEAL_MIN_RUN);
+    # a non-search tool miss is NOT sealed; a long body is a real hit (never sealed).
+    one = [_assistant("a", "memory__recall", {"q": "x"}), {"role": "tool", "tool_call_id": "a", "content": "no results"}]
+    assert (lambda s: (CM.seal_fruitless(one, s), s)[1])([]) == []
+    non = [_assistant("a", "shell__exec", {"c": "x"}), {"role": "tool", "tool_call_id": "a", "content": "not found:"},
+           _assistant("b", "shell__exec", {"c": "x"}), {"role": "tool", "tool_call_id": "b", "content": "not found:"}]
+    assert (lambda s: (CM.seal_fruitless(non, s), s)[1])([]) == []
+    print("CREMATOR seal_fruitless: >=2-run interior folds (head/tail kept); single/non-search/long stays")
+
+
+def test_cremator_fold_view_copy_and_idempotent():
+    CM = _load_cremator()
+    big = "z" * 900
+    orig = [_assistant("t1", "grep", {"p": "a"}), {"role": "tool", "tool_call_id": "t1", "content": big},
+            _assistant("t2", "grep", {"p": "a"}), {"role": "tool", "tool_call_id": "t2", "content": big}]
+    import copy
+    snapshot = copy.deepcopy(orig)
+    folded, folds = CM.fold_view(orig)
+    # LOAD-BEARING: the authoritative list is NEVER mutated (cache prefix + layer-3 restore stay whole).
+    assert orig == snapshot, "fold_view must not touch the input list"
+    assert folds and len(folds) == 1
+    assert folded[3]["content"].startswith("[dedup]")
+    # idempotent: re-folding the already-folded copy finds nothing new (a receipt is not a duplicate).
+    folded2, folds2 = CM.fold_view(folded)
+    assert folds2 == [], "re-applying fold_view must not double-save"
+    print("CREMATOR fold_view: returns a copy (input intact) + is idempotent on a re-fold")
+
+
+def test_cremator_net_saved_bytes():
+    CM = _load_cremator()
+    # 1000-byte body minus the 210-byte dedup placeholder = 790 net (matches the panel readout).
+    assert CM.net_saved_bytes([{"kind": "dedup", "body": "x" * 1000}]) == 790
+    # a body shorter than the placeholder saves nothing (never negative).
+    assert CM.net_saved_bytes([{"kind": "dedup", "body": "tiny"}]) == 0
+    assert CM.net_saved_bytes([]) == 0
+    print("CREMATOR net_saved_bytes: original-minus-placeholder, floored at 0")
+
 
 def main():
     test_wire_openai_text_and_reasoning()
@@ -1021,6 +1136,11 @@ def main():
     test_engine_diag_exit_words_and_crash()
     test_engine_diag_log_reads()
     test_exceptions_hierarchy_and_payload()
+    test_cremator_fold_ledger_key()
+    test_cremator_dedupe_identical()
+    test_cremator_seal_fruitless()
+    test_cremator_fold_view_copy_and_idempotent()
+    test_cremator_net_saved_bytes()
     print("PURE-MODULES TEST PASSED")
     return 0
 

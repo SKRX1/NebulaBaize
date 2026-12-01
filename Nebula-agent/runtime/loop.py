@@ -18,7 +18,13 @@ from dataclasses import dataclass, field
 from llm_client import StrataClient
 from planner import Planner
 from executor import Executor
+import os
 from toolcall_parse import hallucinated_tool_call, looks_like_narration, is_thinking_only_round
+# [CREMATOR 2026-12-02 plan B] backend mirror of the web UI fold so every chain subtracts alike.
+from config_loader import project_root as _project_root
+from cremator import fold_view as _fold_view, park_folds as _park_folds
+# layer-3 fold ledger: same file the gateway writes, so recall ids resolve across both chains.
+_CREMATOR_LEDGER = os.environ.get("STRATA_LEDGER", os.path.join(_project_root(__file__), "data", "recall-ledger.jsonl"))
 
 DEFAULT_SYSTEM_PROMPT = (
     "You are Strata Agent, an autonomous agent. Use the available tools to plan, act, "
@@ -265,6 +271,15 @@ class AgentLoop:
             # never stored in history, so compression can't fold it, and it stays byte-stable
             # at the head => maximum cache hit.
             view = ([{"role": "system", "content": self.system_prompt}] if self.system_prompt else []) + messages
+            # [CREMATOR 2026-12-02 plan B] reversible context subtraction on the wire COPY (fold_view
+            # deep-copies), so the authoritative history stays verbatim (cache prefix + layer-3 restore
+            # intact) and the fold is deterministic => byte-stable prefix. The fold already happened to
+            # any body, so re-applying is idempotent. Best-effort: a ledger blip must never stall a turn.
+            try:
+                view, _folds = _fold_view(view)
+                _park_folds(_CREMATOR_LEDGER, _folds)
+            except Exception as e:
+                print("[cremator] fold skipped:", e, file=sys.stderr)
             _t0 = self._clock()
             action = self.planner.plan(view, effort=effort, on_delta=self.on_token)
             if self.audit is not None:

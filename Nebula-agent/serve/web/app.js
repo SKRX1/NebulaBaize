@@ -6019,16 +6019,26 @@ $("archive-mgr-list").addEventListener("click", async (e) => {
 // hands the user exactly the pre-fold result to paste back if they want it in context again.
 async function renderLedgerManager() {
   const box = $("ledger-mgr-list"); if (!box) return;
-  let entries = [];
+  let entries = []; let stats = null;
   try {
     const r = await fetch("api/ledger?n=200", { headers: headers(true) });
     const j = await r.json();
     entries = (j && Array.isArray(j.entries)) ? j.entries : [];
-  } catch (e) { entries = []; }
+    stats = (j && j.stats && typeof j.stats === "object") ? j.stats : null;   // [方案A] cumulative savings
+  } catch (e) { entries = []; stats = null; }
   if (!entries.length) { box.innerHTML = '<div class="muted small">' + esc(t("drawer.ledger.empty")) + '</div>'; return; }
   // newest first -- the ledger is append-only so the tail is the most recent fold
   const newest = entries.slice().reverse();
-  box.innerHTML = newest.map((rec) => {
+  // [方案A 2026-12-02] one-line cumulative savings header so "how much does CREMATOR save" is visible
+  // at a glance. fmtBytes mirrors the backend net_saved_bytes accounting (placeholder already subtracted).
+  let banner = "";
+  if (stats && (stats.distinct || 0) > 0) {
+    const fb = (n) => { n = n || 0; return n < 1024 ? n + " B" : (n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(2) + " MB"); };
+    banner = '<div class="muted small ledger-stats" style="margin:0 0 6px">' +
+      esc(t("drawer.ledger.stats", { dd: stats.dedup || 0, se: stats.seal || 0, n: stats.distinct || 0,
+            b: fb(stats.saved_bytes), tok: Math.max(0, Math.round((stats.saved_bytes || 0) / 3.5)) })) + '</div>';
+  }
+  box.innerHTML = banner + newest.map((rec) => {
     const id = esc(rec.id || "");
     const label = esc((rec.tool || "?") + "  #" + (rec.id || "") + "  [" + (rec.kind || "") + "]");
     return '<div class="mem-kb-item"><div class="kb-source"><span class="kb-source__name" title="' + label + '">' + label +
