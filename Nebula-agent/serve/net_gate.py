@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # -*- coding: utf-8 -*-
 """Host / Origin / API-key security gate (the network-admission layer).
 
@@ -211,3 +214,4 @@ def origins_of(value, key: str, wildcard: bool) -> list[str]:
                              + ("" if wildcard else " (no wildcards here)"))
         out.append(x)
     return out
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-net_gate'  # attribution anchor; not used by any logic

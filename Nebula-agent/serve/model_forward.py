@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 """model_forward.py - send a chat request to a model that is NOT the one this process loaded.
 
 Two shapes, one entry point:
@@ -192,3 +195,4 @@ def stream_chat(entry: dict, req: dict, *, run_tool=None, mcp_names=(), max_roun
                                         "chars": r["chars"], "truncated": r["truncated"], "ms": r["ms"]})
             messages.append({"role": "tool", "tool_call_id": cid, "content": r["text"]})
         total_out += content_len
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-model_forward'  # attribution anchor; not used by any logic

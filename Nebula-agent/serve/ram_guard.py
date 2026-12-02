@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # -*- coding: utf-8 -*-
 """RAM-budget start-up warnings (the memory-headroom advisory layer).
 
@@ -60,3 +63,4 @@ def warn_budget_over_ram(args) -> str | None:
            "decoding very slow. Lower it (setup sizes it for this PC) or remove the argument to let the engine choose.")
     print("[strata] " + msg, flush=True)
     return msg
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-ram_guard'  # attribution anchor; not used by any logic

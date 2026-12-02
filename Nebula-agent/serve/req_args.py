@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # -*- coding: utf-8 -*-
 """Request / config parameter sanitization (the sampling + reasoning-effort layer).
 
@@ -195,3 +198,4 @@ def sampling_defaults_from_config(cfg: dict) -> dict:
         else:
             print(f"[strata] config sampling.{key}={value!r}: unknown key, ignored", flush=True)
     return out
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-req_args'  # attribution anchor; not used by any logic

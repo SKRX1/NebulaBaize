@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # Engine start/exit diagnostics: what the engine's exit status or its start-time log
 # says. Extracted from serve/server.py (back-end modularization step 4): four pure
 # predicates/messengers + the four string/number constants they read. Pure: stdlib
@@ -95,3 +98,4 @@ def start_log_marks(log: str | None, offset: int) -> list:
 
 
 TRANSIENT_START_MARKS = ("hsa_exception", "HSA_STATUS_ERROR", "hsaKmt")
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-engine_diag'  # attribution anchor; not used by any logic

@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # -*- coding: utf-8 -*-
 """Per-card GPU capability scores used to pick a card / split layers (the selection layer).
 
@@ -68,3 +71,4 @@ def hip_speed_scores(indices: list[int], root: str = "/sys/class/kfd/kfd/topolog
             cards.append(float(simd) * float(clk or 1))
     got = dict(enumerate(cards))
     return got if all(i in got for i in indices) else None
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-gpu_score'  # attribution anchor; not used by any logic

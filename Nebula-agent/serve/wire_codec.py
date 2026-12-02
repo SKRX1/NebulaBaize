@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # -*- coding: utf-8 -*-
 """OpenAI / Anthropic stream-collection helpers (the protocol codec layer).
 
@@ -88,3 +91,4 @@ def anthropic_collect(events) -> dict:
             msg["usage"].update(e["usage"])
     msg["content"] = blocks
     return msg
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-wire_codec'  # attribution anchor; not used by any logic

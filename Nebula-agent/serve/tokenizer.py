@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # Incremental decode + stop-string parsing/matching for the OpenAI/Anthropic chat path.
 # Extracted from serve/server.py (byte tokenizer stand-in, Detokenizer, stop_strings +
 # OPENAI_MAX_STOP, StopMatcher). Pure: stdlib codecs only, no server globals.
@@ -120,3 +123,4 @@ class StopMatcher:
     def flush(self) -> str:
         held, self.held = self.held, ""
         return held
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-tokenizer'  # attribution anchor; not used by any logic

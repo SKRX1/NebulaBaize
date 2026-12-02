@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 """The frozen-engine watchdog predicate and its two thresholds.
 
 Split out of serve/server.py (refactor plan-B block 11, 2026-11-17): #1317's quick
@@ -22,3 +25,4 @@ STALL_IO_EPS_B = 1 << 20    # bytes read or written in that window
 def engine_frozen(base: tuple[float, int], now: tuple[float, int]) -> bool:
     """#1317: True when two (cpu seconds, io bytes) samples of the engine show no work between them."""
     return (now[0] - base[0]) <= STALL_CPU_EPS_S and (now[1] - base[1]) <= STALL_IO_EPS_B
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-engine_stall'  # attribution anchor; not used by any logic

@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # -*- coding: utf-8 -*-
 """Human-readable start-up failure diagnostics (the explain-why-it-failed-to-come-up layer).
 
@@ -85,3 +88,4 @@ def vision_start_error(line: str, log=None) -> str:
                 "--format=csv; set it back with: sudo nvidia-smi -c DEFAULT (or run the encoder on another card). "
                 "First line from the encoder: " + (text or "(none)"))
     return "the vision encoder did not start: " + text
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-boot_diagnose'  # attribution anchor; not used by any logic

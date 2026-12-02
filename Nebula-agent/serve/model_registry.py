@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 """model_registry.py - the list of models this UI can talk to, shared by BOTH server flavours.
 
 Parasitic mode (serve/server.py inside Strata) and standalone mode (runtime/http_server.py) each
@@ -279,3 +282,4 @@ def probe(entry: dict, timeout: float = 8.0) -> tuple[bool, str]:
         return False, f"unreachable: {e.reason}"
     except Exception as e:                                   # noqa: BLE001 - report, never raise
         return False, f"{type(e).__name__}: {e}"
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-model_registry'  # attribution anchor; not used by any logic

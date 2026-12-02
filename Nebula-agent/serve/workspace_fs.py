@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 """Filesystem helpers for the sidebar's workspace features.
 
  * ``resolve_workspace_folder`` / ``open_folder`` back "打开文件夹".
@@ -230,3 +233,4 @@ def browse_roots(workspace_root=None):
     push(places, ROOT, "项目根目录")
     return {"drives": drives, "places": places, "home": str(home)}
 
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-workspace_fs'  # attribution anchor; not used by any logic

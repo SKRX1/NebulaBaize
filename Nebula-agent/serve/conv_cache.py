@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # Conversation-cache log reader + the Monitor's cache-card view (the engine's
 # opt-in --conversation-cache-mib). Extracted from serve/server.py: ConvCacheLog
 # parses the engine's "conversation cache: parked/restored ..." stderr lines, and
@@ -77,3 +80,4 @@ def conversation_cache_view(info: dict, hist: list, totals: dict, parked: dict) 
             "reused_tokens": totals.get("reused", 0), "prompt_tokens": totals.get("prompt_tokens", 0),
             "last_reused": last.get("reused") if last else None,
             "last_prompt": last.get("prompt_tokens") if last else None}
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-conv_cache'  # attribution anchor; not used by any logic

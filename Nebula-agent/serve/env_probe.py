@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 """Runtime-environment probes: is a directory writable, and is this a Linux desktop session.
 
 Split out of serve/server.py (refactor plan-B block 10, 2026-11-17): two independent pure
@@ -30,3 +33,4 @@ def linux_desktop(env=None) -> bool:
     """A graphical session on Linux (Wayland or X): its compositor, browser and apps take VRAM after the model has."""
     env = os.environ if env is None else env
     return os.name != "nt" and sys.platform != "darwin" and bool(env.get("WAYLAND_DISPLAY") or env.get("DISPLAY"))
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-env_probe'  # attribution anchor; not used by any logic

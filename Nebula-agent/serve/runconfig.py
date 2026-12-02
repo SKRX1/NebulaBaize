@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 """serve/runconfig.py - #564: the web page's Settings view of the run config (strata-<model>.json).
 
 A short list of documented keys can be read and changed from Strata's own page (GET / POST /config).  Everything
@@ -186,3 +189,4 @@ def load(path: str | Path) -> dict:
     if not isinstance(cfg, dict):
         raise ValueError(f"{Path(path).name} is not a JSON object")
     return cfg
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-runconfig'  # attribution anchor; not used by any logic

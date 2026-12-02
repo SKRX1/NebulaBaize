@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # -*- coding: utf-8 -*-
 """Per-request token / timing accounting (the metrics layer).
 
@@ -89,3 +92,4 @@ def request_stats(segments: list[dict]) -> dict:
         if any(segment.get(key) is not None for segment in segments):
             result[key] = sum(segment.get(key) or 0 for segment in segments)
     return result
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-req_stats'  # attribution anchor; not used by any logic

@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 """Which GPUs the config names, and whether naming several of them is a layer split.
 
 Split out of serve/server.py (refactor plan-B block 9, 2026-11-17): two functions that share
@@ -27,3 +30,4 @@ def layer_split_of(cfg: dict) -> bool:
     """Several GPUs in the config are a layer split, unless the args put the later card(s) to another use: with
     --peer-device the second card is an expert-cache tier, and the engine refuses that beside --layer-split (#665)."""
     return len(gpu_list(cfg)) > 1 and "--peer-device" not in cfg["args"]
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-gpu_config'  # attribution anchor; not used by any logic

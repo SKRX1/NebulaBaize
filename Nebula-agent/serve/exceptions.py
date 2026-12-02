@@ -1,3 +1,6 @@
+# 星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+# SPDX-License-Identifier: AGPL-3.0-only
+# AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # The engine / session exception hierarchy. Extracted from serve/server.py (back-end
 # modularization step 5): nine exception classes raised across the engine, request and
 # session paths. They inherit only builtins (RuntimeError / Exception / ValueError) or
@@ -68,3 +71,4 @@ class GpuBusy(RuntimeError):
     def __init__(self, message="", retry_after=None):
         super().__init__(message)
         self.retry_after = retry_after
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-exceptions'  # attribution anchor; not used by any logic
