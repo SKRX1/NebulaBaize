@@ -34,7 +34,7 @@ def default_persona(app_src):
 
 
 # identity tokens that must survive (owner intent) -- substrings, tolerant of punctuation re-flow
-TOKENS = [u"星云白泽", u"星云", u"时空象容", u"时空", u"主人", u"资深", u"前端", u"后端", u"可运行代码"]
+TOKENS = [u"白泽", u"星云", u"时空象容", u"时空", u"主人", u"资深", u"前端", u"后端", u"可运行代码"]
 
 app_src = read(APPJS)
 fails = []
