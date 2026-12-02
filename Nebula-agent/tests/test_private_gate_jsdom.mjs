@@ -51,7 +51,7 @@ const APP = sloppy(fs.readFileSync(path.join(WEB, "app.js"), "utf8"));
 win.eval(
   "try{\n" + I18N + "\n" + APP_UTIL + "\n" + APP + "\n"
   + ";window.__api = { workspaceSystem, privateGateClosed, unlockPrivate, setPrivateGate,"
-  + " setPrivateMemory, lockPrivate, privateShaReady, _memTier, getSettings: () => settings };\n"
+  + " setPrivateMemory, lockPrivate, privateShaReady, _memTier, getSettings: () => settings, getEl: (id) => $(id), renderPrivateCard, setUnlocked: (v) => { privateUnlocked = !!v } };\n"
   + "}catch(e){window.__boot_err=String((e&&e.stack)||e);}\n"
 );
 const api = win.__api || (console.log("BOOT_ERR: " + win.__boot_err), process.exit(2));
@@ -106,6 +106,22 @@ const prompt = () => api.workspaceSystem("/tmp");
   check("F1 non-forced injects plaintext (forceSummary load-bearing)", plain.includes(SECRET));
   const forced = api._memTier("私密记忆（仅主人可见）", "- [sensitive] " + SECRET, {}, 3000, 12, true);
   check("F2 forced does NOT inject plaintext", !forced.includes(SECRET));
+
+  // G: clear-gate button visibility guard (item 1). The clear button stays HIDDEN
+  //    while a passphrase is set, and only appears once unlocked -- so a passer-by
+  //    cannot wipe the passphrase. Three quadrants lock BOTH halves of the
+  //    `gateOn && privateUnlocked` guard, each half load-bearing.
+  const clearEl = api.getEl("mem-private-clear");
+  check("G0 clear button exists in DOM", !!clearEl);
+  api.setPrivateGate(await sha("letmein")); api.setUnlocked(false);
+  await api.renderPrivateCard();
+  check("G1 gate set + locked: clear HIDDEN", clearEl.hidden === true);
+  api.setUnlocked(true);
+  await api.renderPrivateCard();
+  check("G2 gate set + unlocked: clear VISIBLE", clearEl.hidden === false);
+  api.setPrivateGate(""); api.setUnlocked(true);
+  await api.renderPrivateCard();
+  check("G3 gate OFF: clear HIDDEN", clearEl.hidden === true);
 
   console.log(FAILURES.length ? ("RED count=" + FAILURES.length) : "ALL GREEN");
   process.exit(FAILURES.length ? 1 : 0);

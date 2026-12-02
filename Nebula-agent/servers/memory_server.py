@@ -24,6 +24,37 @@ DATA = os.environ.get("AGENT_DATA", os.path.join(os.path.dirname(os.path.dirname
 # source of that signal. Best-effort: a write failure must never block a recall, so
 # every write is wrapped and logged to stderr (no silent swallow).
 USAGE_PATH = os.path.join(DATA, "mem_usage.json")
+RECOVERY_PATH = os.path.join(DATA, "private_recovery.json")
+
+
+def _sha64(text):
+    """Full 64-hex SHA-256 for recovery answers/codes (stored, never plaintext)."""
+    import hashlib
+    return hashlib.sha256((text or "").strip().lower().encode("utf-8")).hexdigest()
+
+
+def _load_recovery():
+    """Read data/private_recovery.json (gitignored). Missing -> empty skeleton."""
+    try:
+        with io.open(RECOVERY_PATH, "r", encoding="utf-8") as f:
+            d = json.load(f)
+            return d if isinstance(d, dict) else {}
+    except FileNotFoundError:
+        return {}
+    except Exception as exc:  # corrupt -> start fresh, keep old as .bad (mirror _load_usage)
+        try:
+            os.replace(RECOVERY_PATH, RECOVERY_PATH + ".bad")
+        except OSError as keep:
+            sys.stderr.write("[privrec] could not keep .bad copy: %s\n" % keep)
+        sys.stderr.write("[privrec] load failed, reset: %s\n" % exc)
+        return {}
+
+
+def _save_recovery(d):
+    tmp = RECOVERY_PATH + ".tmp"
+    with io.open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, RECOVERY_PATH)   # atomic
 
 
 def _ehash(text):
@@ -106,6 +137,12 @@ class MemoryServer(McpServerBase):
          "inputSchema": {"type": "object", "properties": {}}},
         {"name": "read_source", "description": "返回在某个来源 id 下存储的全部分块，便于用户查看已学习文档的内容",
          "inputSchema": {"type": "object", "properties": {"source": {"type": "string"}}, "required": ["source"]}},
+        {"name": "privaterecovery_set", "description": "设置私密记忆找回（仅走对话）。action=add_qa 加一道问答(question明文,answer只存SHA-256哈希不落盘明文);action=set_code 设恢复码(code明文只存哈希,明文用户自存手机/纸);action=clear 清空全部找回(需 confirm=true)。",
+         "inputSchema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["add_qa", "set_code", "clear"]}, "question": {"type": "string"}, "answer": {"type": "string"}, "code": {"type": "string"}, "confirm": {"type": "boolean"}}}},
+        {"name": "privaterecovery_check", "description": "找回核对(仅走对话):answer 答一道已设问答的答案,或 code 输恢复码;各自对哈希,任一命中即确认。核对通过只授权后端侧找回通道,不改浏览器主口令锁。",
+         "inputSchema": {"type": "object", "properties": {"answer": {"type": "string"}, "code": {"type": "string"}}}},
+        {"name": "privaterecovery_list", "description": "列出现有找回设置:恢复码是否已设、各问答的题目(明文)。绝不回显答案明文(本机只存哈希)。",
+         "inputSchema": {"type": "object", "properties": {}}},
     ]
 
     def __init__(self):
@@ -153,7 +190,71 @@ class MemoryServer(McpServerBase):
             if not items:
                 return f"no chunks for {src}"
             return "\n\n".join(f"[chunk {i + 1}]\n{t['text']}" for i, t in enumerate(items))
+        if name == "privaterecovery_set":
+            return self._privrec_set(args)
+        if name == "privaterecovery_check":
+            return self._privrec_check(args)
+        if name == "privaterecovery_list":
+            return self._privrec_list(args)
         raise Exception(f"unknown tool: {name}")
+
+    # --- private recovery (dialog-only; three independent locks) ---
+    def _privrec_set(self, args):
+        action = args.get("action")
+        d = _load_recovery()
+        if action == "add_qa":
+            q = (args.get("question") or "").strip()
+            a = (args.get("answer") or "").strip()
+            if not q or not a:
+                return "add_qa 需要 question 和 answer"
+            d.setdefault("qa", []).append({"q": q, "a_sha": _sha64(a)})
+            _save_recovery(d)
+            return "已加问答 #%d（答案只存 SHA-256 哈希，明文未落盘）" % len(d["qa"])
+        if action == "set_code":
+            code = (args.get("code") or "").strip()
+            if not code:
+                return "set_code 需要 code"
+            d["recovery_code_sha"] = _sha64(code)
+            _save_recovery(d)
+            return "已设恢复码（只存哈希；明文请自存手机/纸，勿落本机）"
+        if action == "clear":
+            if not args.get("confirm"):
+                return "clear 需 confirm=true 确认"
+            _save_recovery({})
+            return "已清空全部找回设置"
+        return "未知 action"
+
+    def _privrec_check(self, args):
+        d = _load_recovery()
+        # answer branch: any stored QA whose answer hash matches
+        ans = args.get("answer")
+        if ans is not None and str(ans).strip() != "":
+            want = _sha64(ans)
+            for i, row in enumerate(d.get("qa", []) or []):
+                if row.get("a_sha") == want:
+                    return "答对：命中问答 #%d「%s」→ 后端找回通道已确认" % (i + 1, row.get("q", ""))
+            return "答错：答案哈希无匹配（不解锁）"
+        # code branch
+        code = args.get("code")
+        if code is not None and str(code).strip() != "":
+            want = _sha64(code)
+            if d.get("recovery_code_sha") and want == d["recovery_code_sha"]:
+                return "恢复码正确 → 后端找回通道已确认"
+            return "恢复码不符（不解锁）"
+        return "请提供 answer 或 code"
+
+    def _privrec_list(self, args):
+        d = _load_recovery()
+        lines = []
+        lines.append("恢复码：%s" % ("已设（仅存哈希）" if d.get("recovery_code_sha") else "未设"))
+        qa = d.get("qa", []) or []
+        if qa:
+            lines.append("问答 %d 道：" % len(qa))
+            for i, row in enumerate(qa):
+                lines.append("  #%d 题：%s（答案只存哈希）" % (i + 1, row.get("q", "")))
+        else:
+            lines.append("问答：无")
+        return "\n".join(lines)
 
 
 def main() -> int:

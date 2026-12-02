@@ -1,0 +1,66 @@
+"""Private recovery backend gate (pure stdlib).
+
+Locks the three dialog-only recovery tools on memory_server:
+  privaterecovery_set / privaterecovery_check / privaterecovery_list
+Scenarios:
+  T1/T2  set_code + check round-trip (match confirms, mismatch rejects)
+  T3/T4  add_qa + check (answer-hash match confirms, mismatch rejects)
+  T5-T7  NO-PLAINTEXT-ON-DISK invariant: only SHA-256 hashes persist, never plaintext
+  T8/T9  clear requires confirm=true; confirm wipes all
+  T10/T11 list surfaces question (plaintext, like security Qs) but NEVER answer plaintext
+Uses AGENT_DATA env to isolate data/ so it never touches the real store (STRATA_* style).
+"""
+import json, os, sys, tempfile, hashlib
+
+_tmp = tempfile.mkdtemp(prefix="privrec_test_")
+os.environ["AGENT_DATA"] = _tmp
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "servers"))
+import memory_server  # noqa: E402
+
+FAILURES = []
+
+
+def check(label, cond):
+    print("  " + ("OK   " if cond else "FAIL ") + label)
+    if not cond:
+        FAILURES.append(label)
+
+
+def sha64(s):
+    return hashlib.sha256((s or "").strip().lower().encode("utf-8")).hexdigest()
+
+
+srv = memory_server.MemoryServer()
+
+# T1/T2: set_code round-trip
+srv.call_tool("privaterecovery_set", {"action": "set_code", "code": "MySuperCode123"})
+check("T1 code match confirms", "确认" in srv.call_tool("privaterecovery_check", {"code": "MySuperCode123"}))
+check("T2 code mismatch rejects", "不符" in srv.call_tool("privaterecovery_check", {"code": "wrong-code"}))
+
+# T3/T4: add_qa round-trip
+srv.call_tool("privaterecovery_set", {"action": "add_qa", "question": "What is my pet's name?", "answer": "Moonlight"})
+check("T3 answer match confirms", "确认" in srv.call_tool("privaterecovery_check", {"answer": "Moonlight"}))
+check("T4 answer mismatch rejects", "无匹配" in srv.call_tool("privaterecovery_check", {"answer": "Sunshine"}))
+
+# T5-T7: no-plaintext-on-disk invariant
+d = memory_server._load_recovery()
+check("T5 answer plaintext NOT on disk", "Moonlight" not in json.dumps(d))
+check("T6 answer hash on disk", d.get("qa", [{}])[0].get("a_sha") == sha64("Moonlight"))
+check("T7 code hash on disk", d.get("recovery_code_sha") == sha64("MySuperCode123"))
+
+# T8/T9: clear confirm guard
+check("T8 clear without confirm refuses", "confirm" in srv.call_tool("privaterecovery_set", {"action": "clear"}))
+srv.call_tool("privaterecovery_set", {"action": "clear", "confirm": True})
+check("T9 clear wipes all", memory_server._load_recovery() == {})
+
+# T10/T11: list shows question but NOT answer plaintext
+srv.call_tool("privaterecovery_set", {"action": "add_qa", "question": "Birth street?", "answer": "Elm"})
+r = srv.call_tool("privaterecovery_list", {})
+check("T10 list shows question", "Birth street?" in r)
+check("T11 list does NOT leak answer", "Elm" not in r)
+
+import shutil
+shutil.rmtree(_tmp, ignore_errors=True)
+
+print("\n" + (("RED count=%d" % len(FAILURES)) if FAILURES else "ALL GREEN"))
+sys.exit(1 if FAILURES else 0)

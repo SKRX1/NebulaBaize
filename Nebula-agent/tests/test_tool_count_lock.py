@@ -2,7 +2,7 @@
 """tool-surface regression lock.
 
 The README "Architecture trade-off" section quotes the advertised tool surface
-("~40 local tools") and points at tools/tool_count_probe.py as its data source.
+("~43 local tools") and points at tools/tool_count_probe.py as its data source.
 That probe is a pure report (always rc=0), so on its own the number can silently
 drift while the README still claims 40. This wrapper is the regression net: it
 invokes the probe with the locked expectations (--expect-total / --expect-mcp)
@@ -22,11 +22,11 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # Nebula-agent
 
-# Locked expectations (measured 2026-12-01): 39 MCP tools + the synthetic
-# recall_tool_log = 40 advertised. The synthetic tool is injected only while the
+# Locked expectations (measured 2026-12-09): 42 MCP tools + the synthetic
+# recall_tool_log = 43 advertised. The synthetic tool is injected only while the
 # tool-result side-log is on, which is the production default the probe mirrors.
-TOTAL = 40
-MCP = 39
+TOTAL = 43
+MCP = 42
 
 
 def main() -> int:

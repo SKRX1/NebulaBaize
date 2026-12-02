@@ -412,6 +412,7 @@ SUITES = [
 
     "tests/test_model_switcher.mjs",
     "tests/test_private_gate_jsdom.mjs",   # 2026-12 Plan A owner-gate runtime lock: closed->zero leak, open->forced-summary-NEVER-plaintext, wrong-pass fails closed, re-lock re-closes, reverse differential proves forceSummary load-bearing
+    "tests/test_private_recovery.py",   # 2026-12 dialog-recovery backend gate: sha round-trip, answer/code match differential, clear-confirm guard, NO-PLAINTEXT-ON-DISK invariant
     "tests/test_private_card_render_jsdom.mjs",   # 2026-12 private-card DOM render gate: locked hides plaintext + hides edit-btn, unlock reveals body, re-lock re-hides, clear-gate reveals, privateGateSave/Load round-trip (load-bearing: moving privateGateLoad out of render proves it is not decorative)
     "tests/test_app_utils_jsdom.mjs",   # 2026-11-28 pure-leaf extraction gate: timeStr/fmtBytesSel/parsePlanItems moved from app.js into serve/web/app_utils.js (classic script loaded before app.js). Runtime jsdom boot proves each is a callable function producing correct output for minimal inputs; static locks prove app.js no longer DEFINES them but still CALLS them, and index.html loads app_utils before app.js exactly once; full boot chain (i18n+app_utils+app) keeps them callable; decoy strips fmtBytesSel -> its check flips red (load-bearing).
 

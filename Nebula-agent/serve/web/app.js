@@ -6255,6 +6255,7 @@ async function renderPrivateCard() {
   const editBtn = $("mem-private-edit-btn");
   const saveBtn = $("mem-private-save");
   const cancelBtn = $("mem-private-cancel");
+  const clearBtn = $("mem-private-clear");
   const path = `${GLOBAL_ROOT}/private.md`;
   const txt = await fsRead(path);
   const gateOn = !!String(settings.privateGateSha || "");
@@ -6273,6 +6274,7 @@ async function renderPrivateCard() {
   if (editBtn) editBtn.hidden = !!closed;
   if (saveBtn) saveBtn.hidden = !(card.dataset.editing === "1" && !closed);
   if (cancelBtn) cancelBtn.hidden = !(card.dataset.editing === "1" && !closed);
+  if (clearBtn) clearBtn.hidden = !(gateOn && privateUnlocked);  // clear gate only visible once unlocked (protects the passphrase)
   if (ta && card.dataset.editing === "1") ta.value = txt || "";
   return;
 }

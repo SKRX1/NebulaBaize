@@ -48,7 +48,7 @@
 
 一句话：**纯 CLI 省的那点上下文，抵不过失去热重载、生态发现与审计可还原的代价。** 星云已经在最优的混合点上。
 
-> **数据来源**：上表数字由可复跑的探针脚本 [`Nebula-agent/tools/tool_count_probe.py`](Nebula-agent/tools/tool_count_probe.py) 现场实测——它按网关同款 `Executor` 拉起全部 MCP server 再计数（40 = 39 个 MCP 工具 + 1 个合成工具 `recall_tool_log`），token 为混合编码估算值。**工具数会随注册表增减而浮动**，跑一次该脚本即可重取最新快照。
+> **数据来源**：上表数字由可复跑的探针脚本 [`Nebula-agent/tools/tool_count_probe.py`](Nebula-agent/tools/tool_count_probe.py) 现场实测——它按网关同款 `Executor` 拉起全部 MCP server 再计数（43 = 42 个 MCP 工具 + 1 个合成工具 `recall_tool_log`），token 为混合编码估算值。**工具数会随注册表增减而浮动**，跑一次该脚本即可重取最新快照。
 
 ---
 
