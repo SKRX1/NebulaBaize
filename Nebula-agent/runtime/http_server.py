@@ -2209,6 +2209,10 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path.rstrip("/") == "/api/mem-usage":
             self._api_mem_usage(method)   # [C hot/cold step-2 2026-12] read the recall hit ledger for frontend line scoring
             return True
+
+        if path.rstrip("/") == "/api/private-recovery/verify-code":
+            self._api_private_recovery(method)   # [前后端恢复码通用 2026-12] verify the frontend passphrase box against the shared recovery code
+            return True
         if path.rstrip("/") == "/api/store":
             self._api_store(method)   # [方案A 2026-11-29] UI 状态 KV 落 data/ui_state.json
             return True
@@ -3399,6 +3403,38 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if not isinstance(data, dict):
             data = {}
         self._json(200, {"ok": True, "usage": data})
+
+    def _api_private_recovery(self, method: str):
+        """前后端恢复码通用：POST {code} 校验前端私密记忆页口令框输入的明文。
+
+        与 memory._sha64 完全同口径（strip+lower 再 SHA-256）比对 data/private_recovery.json
+        里的 recovery_code_sha。命中 -> {ok:true}，前端据此本地解锁。后端 recovery_code_sha
+        为空时按前端「无门=开」姿态回 {ok:true, no_gate:true}。这是浏览器主口令锁与后端找回
+        通道之间的受控桥接（方案A 2026-12 主人拍板）。
+        """
+        if method != "POST":
+            self._json(405, {"error": {"type": "method_not_allowed", "message": f"{method} not allowed"}})
+            return
+        import hashlib
+        body = self._read_json()
+        code = body.get("code")
+        code = "" if code is None else str(code)
+        path = os.path.join(ROOT, "data", "private_recovery.json")
+        try:
+            with io.open(path, encoding="utf-8") as fh:
+                d = json.load(fh)
+        except (OSError, ValueError) as e:
+            print("[privrec-verify] read failed: %s" % e, file=sys.stderr)
+            d = {}
+        if not isinstance(d, dict):
+            d = {}
+        want = str(d.get("recovery_code_sha") or "").strip().lower()
+        if not want:
+            # no backend recovery code configured -> mirror the frontend "no gate => open" posture
+            self._json(200, {"ok": True, "no_gate": True})
+            return
+        got = hashlib.sha256((code or "").strip().lower().encode("utf-8")).hexdigest()
+        self._json(200, {"ok": got == want})
 
     def _api_models(self, method: str, path: str):
         """GET/POST /api/models, POST /api/models/test - the composer's model switcher."""

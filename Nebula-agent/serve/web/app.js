@@ -4918,6 +4918,19 @@ async function unlockPrivate(pass) {
   if (!want) { privateUnlocked = true; return true; }
   const h = await _sha256Hex(String(pass == null ? "" : pass));
   privateUnlocked = (h !== "" && h === want);
+  if (privateUnlocked) return true;
+  // [前后端恢复码通用 方案A 2026-12] 本地比不中 -> 问后端 verify-code：主人粘贴的明文若与后端
+  // 恢复码同口径(strip+lower SHA)即解锁。前端本地存的是无预处理 SHA，故混合大小写/空格的码本地
+  // 比不中，正好靠后端这条桥接认回。fetch 失败保持 fail-closed（不影响本地判定）。
+  try {
+    const r = await fetch("/api/private-recovery/verify-code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: String(pass == null ? "" : pass) }),
+    });
+    const j = await r.json();
+    if (j && j.ok) { privateUnlocked = true; }
+  } catch (e) { console.warn("private-recovery fallback verify failed:", e); }
   return privateUnlocked;
 }
 
