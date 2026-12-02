@@ -59,6 +59,26 @@ r = srv.call_tool("privaterecovery_list", {})
 check("T10 list shows question", "Birth street?" in r)
 check("T11 list does NOT leak answer", "Elm" not in r)
 
+# T12-T15: agent tool-path HARD GATE (single source of truth = private_recovery.json
+# "unlocked" flag). Re-establish a recovery gate (T9 cleared it) so the gate is meaningful,
+# seed one private-flagged + one normal semantic row sharing a search word, then assert the
+# LOCKED state hides only the private plaintext while the normal one still surfaces, and that
+# a correct check flips ONLY the unlock state and lets the private plaintext through.
+PWORD = "caldera9"
+PRIVTEXT = "[sensitive] private entry " + PWORD
+NORMTEXT = "normal entry " + PWORD
+srv.call_tool("privaterecovery_set", {"action": "set_code", "code": "GateCode99"})
+srv.call_tool("privaterecovery_set", {"action": "add_qa", "question": "Pet?", "answer": "Luna"})
+srv.semantic.add(PRIVTEXT, meta={"private": True, "source": "privgate"})
+srv.semantic.add(NORMTEXT, meta={"source": "privgate"})
+r_locked = srv.call_tool("recall", {"query": PWORD})
+check("T12 locked: private plaintext HIDDEN from recall", PRIVTEXT not in r_locked)
+check("T13 locked: normal plaintext still surfaces", NORMTEXT in r_locked)
+srv.call_tool("privaterecovery_check", {"answer": "Luna"})  # correct -> persists unlocked
+r_open = srv.call_tool("recall", {"query": PWORD})
+check("T14 unlocked: private plaintext now surfaces", PRIVTEXT in r_open)
+check("T15 unlock is load-bearing (only unlock changed)", (PRIVTEXT in r_open) and (PRIVTEXT not in r_locked))
+
 import shutil
 shutil.rmtree(_tmp, ignore_errors=True)
 

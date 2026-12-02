@@ -57,6 +57,34 @@ def _save_recovery(d):
     os.replace(tmp, RECOVERY_PATH)   # atomic
 
 
+def _priv_unlocked():
+    """Single source of truth for the private-memory unlock state.
+
+    The dialog-only recovery flow (`privaterecovery_check`) sets `unlocked` in
+    data/private_recovery.json on a correct answer/code; `clear` drops it back to
+    locked. It persists across restarts (the file is gitignored, on-disk). While
+    locked, the agent tool path (recall / read_source) MUST NOT surface entries
+    flagged private (meta.private truthy, or a leading "[sensitive]" marker) -- that
+    is the hard gate this adds. Returns True when unlocked (or no gate is configured
+    yet, mirroring the frontend "no gate => open" posture).
+    """
+    d = _load_recovery()
+    if not (d.get("recovery_code_sha") or d.get("qa")):
+        return True  # no recovery gate configured yet => open (matches frontend)
+    return bool(d.get("unlocked"))
+
+
+def _lock_skips(meta, text):
+    """True when this entry is private AND the gate is locked -> surface path skips it.
+
+    Private is flagged by meta.private truthy or a leading "[sensitive]" marker (the
+    shape the private store uses). Non-private entries are never skipped, so the gate
+    is purely additive: it only hides entries explicitly marked private.
+    """
+    priv = bool((meta or {}).get("private")) or str(text).lstrip().startswith("[sensitive]")
+    return priv and not _priv_unlocked()
+
+
 def _ehash(text):
     """Stable short id for an episodic event, matching the dedup hash the stores use."""
     import hashlib
@@ -157,15 +185,21 @@ class MemoryServer(McpServerBase):
             sem = self.semantic.search(q, top_k=5)
             out = []
             for e in epi[:5]:
+                if _lock_skips(e.get("meta", {}), e.get("event", "")):
+                    continue
                 out.append(f"[episodic] {e.get('event','')} {e.get('meta','')}")
             for s in sem[:5]:
+                if _lock_skips(s.get("meta", {}), s.get("text", "")):
+                    continue
                 out.append(f"[semantic] {s.get('text','')}")
             # C hot/cold step 1: log which entries this query actually hit. semantic
             # entries carry a stable int id; episodic are keyed by their event hash.
             hit_keys = [("sem:%s" % s.get("id"), s.get("text", ""))
-                        for s in sem[:5] if s.get("id") is not None]
+                        for s in sem[:5]
+                        if s.get("id") is not None and not _lock_skips(s.get("meta", {}), s.get("text", ""))]
             hit_keys += [("epi:%s" % _ehash(e.get("event", "")), e.get("event", ""))
-                         for e in epi[:5] if e.get("event")]
+                         for e in epi[:5]
+                         if e.get("event") and not _lock_skips(e.get("meta", {}), e.get("event", ""))]
             _bump_usage(hit_keys, q)
             return "\n".join(out) if out else "nothing found"
         if name == "ingest":
@@ -187,6 +221,7 @@ class MemoryServer(McpServerBase):
         if name == "read_source":
             src = args.get("source", "")
             items = self.semantic.get_by_source(src)
+            items = [t for t in items if not _lock_skips(t.get("meta", {}), t.get("text", ""))]
             if not items:
                 return f"no chunks for {src}"
             return "\n\n".join(f"[chunk {i + 1}]\n{t['text']}" for i, t in enumerate(items))
@@ -232,14 +267,16 @@ class MemoryServer(McpServerBase):
             want = _sha64(ans)
             for i, row in enumerate(d.get("qa", []) or []):
                 if row.get("a_sha") == want:
-                    return "答对：命中问答 #%d「%s」→ 后端找回通道已确认" % (i + 1, row.get("q", ""))
+                    d["unlocked"] = True; _save_recovery(d)
+                    return "答对：命中问答 #%d「%s」→ 后端找回通道已确认（已解锁私密读写）" % (i + 1, row.get("q", ""))
             return "答错：答案哈希无匹配（不解锁）"
         # code branch
         code = args.get("code")
         if code is not None and str(code).strip() != "":
             want = _sha64(code)
             if d.get("recovery_code_sha") and want == d["recovery_code_sha"]:
-                return "恢复码正确 → 后端找回通道已确认"
+                d["unlocked"] = True; _save_recovery(d)
+                return "恢复码正确 → 后端找回通道已确认（已解锁私密读写）"
             return "恢复码不符（不解锁）"
         return "请提供 answer 或 code"
 
