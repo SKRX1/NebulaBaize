@@ -8,8 +8,8 @@
 按下方命令即可重建。旧 bundle（E/F 盘各保留最新 14 份）亦含这些 tag，clone 旧 bundle 同样可恢复。
 
 ## 当前回滚点（速览 · 以本节为准）
-> 当前最新回滚点 = `v-baseline-2026-12-08-k`（commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`，固化「商业法务全闭环」：全局中英+门禁+README入口、CLA双语、speedview门禁落账、商业意图 gitignore 回退改本机专属 info/exclude 守护）
-
+> 当前最新回滚点 = `v-baseline-2026-12-08-l`（commit `e6c1333afa85191017ec30d2adff4208aee3bc4e` = `e6c1333`，固化本轮「私密找回后端工具路径硬闸 + 持久解锁（单一真源）」：memory_server 新增单一真源解锁态（答对即持久写 data/private_recovery.json unlocked、重启不丢，clear 收回）；锁定态下 recall/read_source 过滤显式标私密的条目（meta.private 或 [sensitive] 前缀），普通条目照常返回纯增量不扰旧；前端浏览器口令锁保持独立（三条独立锁纵深防御）；实测：test_private_recovery 15 项全绿（含新增 T12-T15 行为门禁，解锁为唯一承重变量单变量差分）；全套回归 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -l 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-08-k`（commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`，固化「商业法务全闭环」：全局中英+门禁+README入口、CLA双语、speedview门禁落账、商业意图 gitignore 回退改本机专属 info/exclude 守护）
 > 当前最新回滚点 = `v-baseline-2026-12-08-i`（commit `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` = `d86c5ed`，固化本轮「远端只见法律、本地含商业意图」：CLA 填空签署条+CLA.en 纯英文版上远端、商业意图 gitignore 留本地，CLA=贡献者签给维护者，CLA.en CJK=0，全套 ALL GREEN）：本登记 commit 是 -i 的下一代、按主人指示仅本地不推、bundle 已兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-h`（commit `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` = `7d153f1`，固化本轮「GitHub 改名 SKRX1→WSG1988 全量同步（badge/前端链接/门禁锁值/cla_gate 白名单新旧并存/remote），数字 ID 58912948 未变；法律文本署名自然人姓名不随账号名变；全套本地回归 ALL GREEN）：本登记 commit 是 -h 的下一代、按惯例未命名、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-g`（commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` = `d1aad74`，固化本轮「修 paint() RAF 回调读全局 busy 的 null 竞态（自动 bug Cannot read properties of null reading sessionId）：给 paint 的 scrollDown 判定补 busy && 守卫」：含代码+运行实测门禁 test_paint_busy_guard.mjs（grab-closure DECOY 证 load-bearing）+ 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 主人拍板单推已在远端、历史 baseline 仅本地 E/F 双盘 bundle 兜底）
@@ -2141,7 +2141,7 @@ git tag -a v-baseline-2026-12-08-j f4c33804105830eb4881cc9bfee873213220a5d1 -F <
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| | v-baseline-2026-12-08-k | `6aa869e382444fa22e1014fcdb86b9194e147cfb` | 版权头/举证指纹全量覆盖：首轮5核心(server/gateway/memory/pathlocate/app.js)+本轮 serve/ 19纯叶子(仅依赖 stdlib 无第一方依赖)，共24文件顶部 SPDX 头+EOF 指纹常量；运行时零开销 |
+| v-baseline-2026-12-08-k | `6aa869e382444fa22e1014fcdb86b9194e147cfb` | 版权头/举证指纹全量覆盖：首轮5核心(server/gateway/memory/pathlocate/app.js)+本轮 serve/ 19纯叶子(仅依赖 stdlib 无第一方依赖)，共24文件顶部 SPDX 头+EOF 指纹常量；运行时零开销 |
 
 **是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-k 实测为空）；由 E/F 双盘 bundle 兜底。
 
@@ -2153,4 +2153,25 @@ git tag -a v-baseline-2026-12-08-j f4c33804105830eb4881cc9bfee873213220a5d1 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-08-k 6aa869e382444fa22e1014fcdb86b9194e147cfb -F <msg-file>
+```
+
+
+## 2026-12-08 系列（续）：当前最新回滚点升级到 l（私密找回后端硬闸 + 持久解锁，全套绿）
+
+本轮给最终权威 HEAD `e6c1333afa85191017ec30d2adff4208aee3bc4e`（`e6c1333`）打命名回滚点 `v-baseline-2026-12-08-l`（仿 12-08-a~k 惯例：把本轮实测坐实的「私密找回后端工具路径硬闸 + 持久解锁（单一真源）」命名作回滚点）。memory_server 新增单一真源解锁态（答对即持久写 data/private_recovery.json unlocked、重启不丢，clear 收回）；锁定态下 recall/read_source 过滤显式标私密的条目（meta.private 真值或 [sensitive] 前缀），普通条目照常返回（纯增量不扰旧）；前端浏览器口令锁保持独立（三条独立锁纵深防御，刻意不合并）。
+
+|当前回滚点 tag | 指向 commit | 当日语义 |
+|--|--|--|
+| v-baseline-2026-12-08-l | `e6c1333afa85191017ec30d2adff4208aee3bc4e` | 私密找回后端硬闸 + 持久解锁：单一真源 private_recovery.json unlocked 字段（答对持久解锁、clear 收回），锁定态 recall/read_source 过滤私密条目；前端浏览器口令锁保持独立 |
+
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-l 实测为空）；由 E/F 双盘 bundle 兜底。
+
+### 本轮实测坐实
+
+`-l` 打在最终权威 HEAD `e6c1333afa85191017ec30d2adff4208aee3bc4e`（`e6c1333`）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-l` deref = `e6c1333`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；`git ls-remote origin refs/tags/v-baseline-2026-12-08-l` 返回空（仅本地未推）；`test_private_recovery.py` 15 项全绿（含新增 T12-T15 行为门禁，解锁为唯一承重变量单变量差分）；全套 `tools\run_tests.py` ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。
+
+### 重建命令（精确还原当前回滚点 l）
+
+```bash
+git tag -a v-baseline-2026-12-08-l e6c1333afa85191017ec30d2adff4208aee3bc4e -F <msg-file>
 ```

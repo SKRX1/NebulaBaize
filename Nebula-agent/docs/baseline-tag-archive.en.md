@@ -11,8 +11,8 @@ below. The old bundles (keeping the newest 14 each on the E/F drives) also conta
 cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
-> Current latest rollback point = `v-baseline-2026-12-08-k` (commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`, locking the full commercial-legal loop: bilingual disclaimer + gate + README entry, bilingual CLA, speedview gate landed, commercial-intent gitignore rollback moved to a machine-local info/exclude guard)
-
+> Current latest rollback point = `v-baseline-2026-12-08-l` (commit `e6c1333afa85191017ec30d2adff4208aee3bc4e` = `e6c1333`, locking this round's "private-recovery backend tool-path HARD GATE + persistent unlock (single source of truth)": memory_server adds a single-source unlock state (a correct answer/code persists `unlocked` into data/private_recovery.json, survives restarts, clear drops it); while locked, recall/read_source skip explicitly private-flagged entries (meta.private truthy or a leading [sensitive] marker), normal entries surface unchanged (purely additive); the frontend browser passphrase lock stays independent (three independent locks, deliberately not merged). Verified: test_private_recovery 15 checks GREEN (incl. the new T12-T15 behavioural lock, unlock proven load-bearing by a single-variable differential); full suite ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -l kept local-only per convention, E/F dual-disk bundle as backstop)
+> Current latest rollback point (previous) = `v-baseline-2026-12-08-k` (commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`, locking the full commercial-legal loop: bilingual disclaimer + gate + README entry, bilingual CLA, speedview gate landed, commercial-intent gitignore rollback moved to a machine-local info/exclude guard)
 > Current latest rollback point = `v-baseline-2026-12-08-i` (commit `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` = `d86c5ed`, locking this round's "remote shows only the legal files, local holds the commercial intent": CLA fill-in sign-off + CLA.en English edition on remote, commercial-intent gitignore kept local, CLA = contributors sign to the maintainer, CLA.en CJK=0, full suite ALL GREEN): this registration commit is the next generation after -i, kept local-only per the owner's instruction with bundles as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-h` (commit `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` = `7d153f1`, locking this round's "GitHub rename SKRX1 -> WSG1988 full sync (badge/frontend-links/gate-lock/cla_gate-whitelist-holds-both/remote), numeric ID 58912948 unchanged; legal texts sign with the natural-person name which does not track the account rename; full local regression ALL GREEN"): this registration commit is the next generation after -h, un-named per convention, E/F dual-disk bundles as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-g` (commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` = `d1aad74`, locking this round's "fix the paint() RAF-callback null-busy race (auto-bug Cannot read properties of null reading sessionId): add a busy && guard to paint's scrollDown check"; includes code + runtime gate test_paint_busy_guard.mjs (grab-closure DECOY proves load-bearing) + updated test_switch_busy static lock; full --full suite ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending pollution; baseline tag -g single-pushed to the remote by the owner, historical baselines stay local with E/F dual-disk bundles as backstop)
@@ -1941,7 +1941,7 @@ This round names rollback point `v-baseline-2026-12-08-k` on the final authorita
 
 | Current rollback point tag | points to commit | the day's meaning |
 | |--|--|--|
-| | v-baseline-2026-12-08-k | `6aa869e382444fa22e1014fcdb86b9194e147cfb` | full copyright-header/fingerprint coverage: first-round 5 core (server/gateway/memory/pathlocate/app.js) + this round's 19 serve/ pure leaves (stdlib-only, no first-party deps), 24 files total, each a top SPDX header + EOF fingerprint constant; zero runtime overhead |
+| v-baseline-2026-12-08-k | `6aa869e382444fa22e1014fcdb86b9194e147cfb` | full copyright-header/fingerprint coverage: first-round 5 core (server/gateway/memory/pathlocate/app.js) + this round's 19 serve/ pure leaves (stdlib-only, no first-party deps), 24 files total, each a top SPDX header + EOF fingerprint constant; zero runtime overhead |
 
 **Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-k confirmed empty); backstopped by the E/F dual-drive bundle.
 
@@ -1953,4 +1953,25 @@ This round names rollback point `v-baseline-2026-12-08-k` on the final authorita
 
 ```bash
 git tag -a v-baseline-2026-12-08-k 6aa869e382444fa22e1014fcdb86b9194e147cfb -F <msg-file>
+```
+
+
+## 2026-12-08 series (cont.): current latest rollback point upgraded to l (private-recovery backend hard gate + persistent unlock, all green)
+
+This round names rollback point `v-baseline-2026-12-08-l` on the final authoritative HEAD `e6c1333afa85191017ec30d2adff4208aee3bc4e` (`e6c1333`), mirroring the 12-08-a~k convention (name this round's measured, confirmed "private-recovery backend tool-path HARD GATE + persistent unlock (single source of truth)" as a rollback point). memory_server adds a single-source unlock state (a correct answer/code persists `unlocked` into data/private_recovery.json, survives restarts; clear drops it); while locked, recall/read_source skip explicitly private-flagged entries (meta.private truthy or a leading [sensitive] marker), normal entries surface unchanged; the frontend browser passphrase lock stays independent (three independent locks by design, deliberately not merged).
+
+| Current rollback point tag | points to commit | the day's meaning |
+|--|--|--|
+| v-baseline-2026-12-08-l | `e6c1333afa85191017ec30d2adff4208aee3bc4e` | private-recovery backend hard gate + persistent unlock: single-source `unlocked` field in private_recovery.json (correct answer persists unlock, clear revokes it); while locked recall/read_source filter private-flagged entries; the frontend browser passphrase lock stays independent |
+
+**Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-l confirmed empty); backstopped by the E/F dual-drive bundle.
+
+### This-round verification (registration)
+
+`-l` is named on the final authoritative HEAD `e6c1333afa85191017ec30d2adff4208aee3bc4e` (`e6c1333`). Evidence: `git rev-list -n1 v-baseline-2026-12-08-l` deref = `e6c1333`; `git cat-file -t` = tag (annotated, matching existing baselines); `git ls-remote origin refs/tags/v-baseline-2026-12-08-l` returns empty (local-only, not pushed); `test_private_recovery.py` 15 checks GREEN (incl. the new T12-T15 behavioural lock, unlock proven load-bearing by a single-variable differential); the full `tools\run_tests.py` suite printed ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending pollution.
+
+### Rebuild command (to precisely restore the current rollback point l)
+
+```bash
+git tag -a v-baseline-2026-12-08-l e6c1333afa85191017ec30d2adff4208aee3bc4e -F <msg-file>
 ```
