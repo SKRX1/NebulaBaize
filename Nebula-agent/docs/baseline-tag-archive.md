@@ -8,7 +8,7 @@
 按下方命令即可重建。旧 bundle（E/F 盘各保留最新 14 份）亦含这些 tag，clone 旧 bundle 同样可恢复。
 
 ## 当前回滚点（速览 · 以本节为准）
-> 当前最新回滚点 = `v-baseline-2026-12-08-j`（commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`，固化「商业法务全闭环」：全局中英+门禁+README入口、CLA双语、speedview门禁落账、商业意图 gitignore 回退改本机专属 info/exclude 守护）
+> 当前最新回滚点 = `v-baseline-2026-12-08-k`（commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`，固化「商业法务全闭环」：全局中英+门禁+README入口、CLA双语、speedview门禁落账、商业意图 gitignore 回退改本机专属 info/exclude 守护）
 
 > 当前最新回滚点 = `v-baseline-2026-12-08-i`（commit `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` = `d86c5ed`，固化本轮「远端只见法律、本地含商业意图」：CLA 填空签署条+CLA.en 纯英文版上远端、商业意图 gitignore 留本地，CLA=贡献者签给维护者，CLA.en CJK=0，全套 ALL GREEN）：本登记 commit 是 -i 的下一代、按主人指示仅本地不推、bundle 已兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-h`（commit `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` = `7d153f1`，固化本轮「GitHub 改名 SKRX1→WSG1988 全量同步（badge/前端链接/门禁锁值/cla_gate 白名单新旧并存/remote），数字 ID 58912948 未变；法律文本署名自然人姓名不随账号名变；全套本地回归 ALL GREEN）：本登记 commit 是 -h 的下一代、按惯例未命名、E/F 双盘 bundle 兜底）
@@ -2134,3 +2134,23 @@ git tag -a v-baseline-2026-12-08-i d86c5edc1b8edf99d2ba7054f16f4d42991531cc -F <
 ### 重建命令（如需精确恢复当前回滚点 j）
 
 git tag -a v-baseline-2026-12-08-j f4c33804105830eb4881cc9bfee873213220a5d1 -F <msg-file>
+
+## 2026-12-08 系列（续）：当前最新回滚点升级到 k（版权头/举证指纹全量覆盖，全套绿）
+
+本轮给最终权威 HEAD `6aa869e382444fa22e1014fcdb86b9194e147cfb`（`6aa869e`）打命名回滚点 `v-baseline-2026-12-08-k`（仿 12-08-a~j 惯例：把本轮实测坐实的「版权头/举证指纹全量覆盖」命名作回滚点）。含首轮5核心模块 + 本轮 serve/ 19纯叶子模块共24文件，统一顶部 SPDX AGPL-3.0 版权头 + 一个不参与任何逻辑、置 EOF 的举证指纹常量（py 置 EOF 不挤占 from __future__ 顺序、JS 置顶部 const）。
+
+|当前回滚点 tag | 指向 commit | 当日语义 |
+|--|--|--|
+| | v-baseline-2026-12-08-k | `6aa869e382444fa22e1014fcdb86b9194e147cfb` | 版权头/举证指纹全量覆盖：首轮5核心(server/gateway/memory/pathlocate/app.js)+本轮 serve/ 19纯叶子(仅依赖 stdlib 无第一方依赖)，共24文件顶部 SPDX 头+EOF 指纹常量；运行时零开销 |
+
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-k 实测为空）；由 E/F 双盘 bundle 兜底。
+
+### 本轮实测坐实
+
+`-k` 打在最终权威 HEAD `6aa869e382444fa22e1014fcdb86b9194e147cfb`。实测证据：`git rev-list -n1 v-baseline-2026-12-08-k` deref = `6aa869e`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；`git ls-remote origin refs/tags/v-baseline-2026-12-08-k` 返回空（仅本地未推）；24文件 AST 全过 + from __future__ 首语句完好；secret_scan 绿；node --check app.js 过；`tools\run_tests.py` 全套 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染（index=LF，插入按 LF）。
+
+### 重建命令（精确还原当前回滚点 k）
+
+```bash
+git tag -a v-baseline-2026-12-08-k 6aa869e382444fa22e1014fcdb86b9194e147cfb -F <msg-file>
+```

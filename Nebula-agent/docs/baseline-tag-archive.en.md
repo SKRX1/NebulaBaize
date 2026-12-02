@@ -11,7 +11,7 @@ below. The old bundles (keeping the newest 14 each on the E/F drives) also conta
 cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
-> Current latest rollback point = `v-baseline-2026-12-08-j` (commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`, locking the full commercial-legal loop: bilingual disclaimer + gate + README entry, bilingual CLA, speedview gate landed, commercial-intent gitignore rollback moved to a machine-local info/exclude guard)
+> Current latest rollback point = `v-baseline-2026-12-08-k` (commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`, locking the full commercial-legal loop: bilingual disclaimer + gate + README entry, bilingual CLA, speedview gate landed, commercial-intent gitignore rollback moved to a machine-local info/exclude guard)
 
 > Current latest rollback point = `v-baseline-2026-12-08-i` (commit `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` = `d86c5ed`, locking this round's "remote shows only the legal files, local holds the commercial intent": CLA fill-in sign-off + CLA.en English edition on remote, commercial-intent gitignore kept local, CLA = contributors sign to the maintainer, CLA.en CJK=0, full suite ALL GREEN): this registration commit is the next generation after -i, kept local-only per the owner's instruction with bundles as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-h` (commit `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` = `7d153f1`, locking this round's "GitHub rename SKRX1 -> WSG1988 full sync (badge/frontend-links/gate-lock/cla_gate-whitelist-holds-both/remote), numeric ID 58912948 unchanged; legal texts sign with the natural-person name which does not track the account rename; full local regression ALL GREEN"): this registration commit is the next generation after -h, un-named per convention, E/F dual-disk bundles as backstop)
@@ -1934,3 +1934,23 @@ This round names rollback point `v-baseline-2026-12-08-j` on the final authorita
 ### Rebuild command (to precisely restore the current rollback point j)
 
 git tag -a v-baseline-2026-12-08-j f4c33804105830eb4881cc9bfee873213220a5d1 -F <msg-file>
+
+## 2026-12-08 series (cont.): current latest rollback point upgraded to k (full copyright-header/fingerprint coverage, all green)
+
+This round names rollback point `v-baseline-2026-12-08-k` on the final authoritative HEAD `6aa869e382444fa22e1014fcdb86b9194e147cfb` (`6aa869e`), mirroring the 12-08-a~j convention (name this round's measured, confirmed full copyright-header/fingerprint coverage as a rollback point). It covers the first-round 5 core modules + this round's 19 serve/ pure-leaf modules (24 files total), each with a top SPDX AGPL-3.0 copyright header + one non-logic fingerprint constant placed at EOF for py (so it never precedes from __future__) / a top const for JS.
+
+| Current rollback point tag | points to commit | the day's meaning |
+| |--|--|--|
+| | v-baseline-2026-12-08-k | `6aa869e382444fa22e1014fcdb86b9194e147cfb` | full copyright-header/fingerprint coverage: first-round 5 core (server/gateway/memory/pathlocate/app.js) + this round's 19 serve/ pure leaves (stdlib-only, no first-party deps), 24 files total, each a top SPDX header + EOF fingerprint constant; zero runtime overhead |
+
+**Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-k confirmed empty); backstopped by the E/F dual-drive bundle.
+
+### This-round verification (registration)
+
+`-k` is named on the final authoritative HEAD `6aa869e382444fa22e1014fcdb86b9194e147cfb`. Evidence: `git rev-list -n1 v-baseline-2026-12-08-k` deref = `6aa869e`; `git cat-file -t` = tag (annotated, matching existing baselines); `git ls-remote origin refs/tags/v-baseline-2026-12-08-k` returns empty (local-only, not pushed); all 24 files parse via AST with from __future__ as the first statement; secret_scan green; node --check app.js passes; the full `tools\run_tests.py` suite printed ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending pollution (index=LF, insertions written as LF).
+
+### Rebuild command (to precisely restore the current rollback point k)
+
+```bash
+git tag -a v-baseline-2026-12-08-k 6aa869e382444fa22e1014fcdb86b9194e147cfb -F <msg-file>
+```
