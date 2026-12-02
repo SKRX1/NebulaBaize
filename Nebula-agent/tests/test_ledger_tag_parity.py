@@ -24,24 +24,19 @@ import ledger_tag_parity as G  # noqa: E402
 
 FAILURES = []
 
-
 def check(label, cond, extra=""):
     print("  " + ("OK   " if cond else "FAIL ") + label + (" " + extra if extra else ""))
     if not cond:
         FAILURES.append(label)
 
-
 BASE = "2026-12-01"
-
 
 def tagname(date, letter):
     return "v-baseline-%s-%s" % (date, letter)
 
-
 def sha40(seed):
     # 40 位 hex，由 seed 派生，账本声明与 deref_map 都用它以保证「匹配」基线
     return ("%040x" % seed)[:40]
-
 
 def build(git_letters, zh_reg, en_reg=None, deref_override=None):
     """构造 run_checks 的四份输入。
@@ -69,7 +64,6 @@ def build(git_letters, zh_reg, en_reg=None, deref_override=None):
         return out
 
     return rows(zh_reg), rows(en_reg), deref, letters_by_date
-
 
 print("=== S1/S2: 已登记日内缺字母 = 账本内断层（单变量差分：补 e 即红翻绿）===")
 # git 有 a..f，账本登记 a,b,c,d,f（缺 e）-> 区间 [a..f] 内 e 存在却未登记 -> 红
@@ -128,5 +122,44 @@ print("=== S8: 真实仓库自举 = ALL GREEN ===")
 rc = G.main([])
 check("S8 对当前磁盘账本+git tag 自举返回 0（全绿）", rc == 0, "rc=%s" % rc)
 
+print("=== S9: 行首双竖线破 ROW_RE（单变量差分：唯一变量=行首竖线数）===")
+# 本轮实测坐实的坑：ROW_RE 只认行首【单】竖线。某行误写成双竖线 `| |`（多一个空格+竖线，
+# 即 Markdown 表里多出一个空前导单元格）时，第一个 `|` 后是第二个 `|`，正则要求 `\s*` 紧跟
+# tag 名，匹配失败 -> 该行被 parse_rows 静默漏掉 -> 该字母从登记集合消失 -> check_gaps 判为
+# [a..f] 区间内断层。把此坑固化成 load-bearing 锁：双竖线(CONTROL)必红、改回单竖线(FIX)必绿。
+# 中英两本用【相同】行首格式，使 parity/deref 都不报噪音，唯一定位到 check_gaps 这一通路。
+S9_LETTERS = "abcdef"
+S9_BROKEN = "c"   # 被写成双竖线、应被静默漏解析的那个字母
+
+def s9_rows(first_for_broken):
+    """构造中英一致的账本行。first_for_broken=问题行(字母c)的行首竖线形态；其余行用单竖线。"""
+    out = ["# 假账本", ""]
+    for L in S9_LETTERS:
+        head = first_for_broken if L == S9_BROKEN else "|"
+        out.append("%s %s | `%s` | 性质 |" % (head, tagname(BASE, L), sha40(ord(L))))
+    return out
+
+# deref 全符（每个字母都填匹配 sha），deref 通道不报；letters_by_date 给该日 git 真实的 a..f，
+# 使 check_gaps 的覆盖窗 = [a..f]，被漏解析的 c 落进窗口即判断层。
+deref9 = {tagname(BASE, L): sha40(ord(L)) for L in S9_LETTERS}
+lbd9 = {BASE: set(S9_LETTERS)}
+
+# CONTROL：c 行首写成双竖线 -> parse_rows 漏掉它 -> zh_by_date 缺 c -> check_gaps 报「缺 c」必红
+zh_c9 = s9_rows("| |")
+en_c9 = list(zh_c9)   # 中英一致（双竖线），parity 不报，锁死只走 check_gaps
+f_c9 = G.run_checks(zh_c9, en_c9, deref9, lbd9)
+check("S9-CONTROL 双竖线 -> 该字母被静默漏解析判断层（必红）",
+      any(("缺 %s" % S9_BROKEN) in w for _t, w in f_c9),
+      "findings=%s" % (f_c9,))
+
+# FIX：c 行首改回单竖线 -> 六字母登记齐全 -> 无断层 -> 必绿
+zh_f9 = s9_rows("|")
+en_f9 = list(zh_f9)
+f_f9 = G.run_checks(zh_f9, en_f9, deref9, lbd9)
+check("S9-FIX 单竖线 -> 登记齐全无断层（必绿）", f_f9 == [], "findings=%s" % (f_f9,))
+
+check("S9 CONTROL-vs-FIX 差分 load-bearing（唯一变量=c 行首竖线数）",
+      bool(f_c9) and not f_f9,
+      "control=%s fix=%s" % (f_c9, f_f9))
 print("\n%s" % ("LEDGER-TAG-TEST: ALL GREEN" if not FAILURES else "FAILURES: %s" % FAILURES))
 sys.exit(1 if FAILURES else 0)
