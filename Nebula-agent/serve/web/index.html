@@ -818,7 +818,7 @@
 <!-- ============================ Memory (knowledge / rules / notes) ============================ -->
   <section class="view view--memory view--scroll" id="view-memory" role="tabpanel" aria-labelledby="tab-btn-memory" hidden>
     <div class="about">
-      <div class="mem-subtabs" role="tablist" aria-label="Memory sections">         <button class="mem-subtab" role="tab" data-mem="kb" aria-selected="true" data-i18n="mem.kb.title">Knowledge base</button>         <button class="mem-subtab" role="tab" data-mem="rules" aria-selected="false" data-i18n="mem.rules.title">Workspace rules</button>         <button class="mem-subtab" role="tab" data-mem="notes" aria-selected="false" data-i18n="mem.notes.title">Experience notes</button>         <button class="mem-subtab" role="tab" data-mem="auto" aria-selected="false" data-i18n="mem.auto.title">自主沉淀</button>         <button class="mem-subtab" role="tab" data-mem="global" aria-selected="false" data-i18n="mem.global.title">Global memory</button>       </div>
+      <div class="mem-subtabs" role="tablist" aria-label="Memory sections">         <button class="mem-subtab" role="tab" data-mem="kb" aria-selected="true" data-i18n="mem.kb.title">Knowledge base</button>         <button class="mem-subtab" role="tab" data-mem="rules" aria-selected="false" data-i18n="mem.rules.title">Workspace rules</button>         <button class="mem-subtab" role="tab" data-mem="notes" aria-selected="false" data-i18n="mem.notes.title">Experience notes</button>         <button class="mem-subtab" role="tab" data-mem="auto" aria-selected="false" data-i18n="mem.auto.title">自主沉淀</button>         <button class="mem-subtab" role="tab" data-mem="global" aria-selected="false" data-i18n="mem.global.title">Global memory</button>         <button class="mem-subtab" role="tab" data-mem="private" aria-selected="false" data-i18n="mem.private.title"></button>       </div>
       <div class="st-card mem-tabpanel" data-mem="kb">
         <div class="req-head"><span class="card-title" data-i18n="mem.kb.title">Knowledge base</span>
           <span class="muted small" id="mem-kb-sum"></span></div>
@@ -891,6 +891,27 @@
           <span class="muted small" id="mem-group-sum"></span><button class="st-btn st-btn--ghost st-btn--sm" data-group-edit data-i18n="drawer.archive.edit">Unlock to edit</button></div>
         <pre class="mem-src-body" id="mem-group-body"></pre>
         <p class="muted small" data-i18n="mem.group.note"></p>
+      </div>
+      <div class="st-card mem-tabpanel" data-mem="private">
+        <div class="req-head"><span class="card-title" data-i18n="mem.private.title">Private memory (owner only)</span>
+          <span class="muted small" id="mem-private-gate"></span></div>
+        <p class="muted small" id="mem-private-empty" hidden data-i18n="mem.private.empty"></p>
+        <p class="muted small" id="mem-private-locked" hidden data-i18n="mem.private.locked"></p>
+        <pre class="mem-src-body" id="mem-private-body"></pre>
+        <textarea class="st-input st-textarea" id="mem-private-edit" rows="6" hidden></textarea>
+        <div class="mem-actions" id="mem-private-actions">
+          <button class="st-btn st-btn--secondary st-btn--sm" id="mem-private-edit-btn" data-i18n="mem.private.edit">Edit this store</button>
+          <button class="st-btn st-btn--primary st-btn--sm" id="mem-private-save" data-i18n="mem.rules.save" hidden>Save</button>
+          <button class="st-btn st-btn--ghost st-btn--sm" id="mem-private-cancel" data-i18n="drawer.archive.cancel" hidden>Cancel</button>
+        </div>
+        <div class="mem-actions" id="mem-private-pass-row">
+          <input class="st-input" id="mem-private-pass" type="password" style="flex:1" data-i18n-attr="placeholder:mem.private.pass_ph">
+          <button class="st-btn st-btn--secondary st-btn--sm" id="mem-private-pass-set" data-i18n="mem.private.pass_set">Set passphrase</button>
+          <button class="st-btn st-btn--secondary st-btn--sm" id="mem-private-unlock" data-i18n="mem.private.unlock">Unlock</button>
+          <button class="st-btn st-btn--ghost st-btn--sm" id="mem-private-lock" data-i18n="mem.private.lock">Re-lock</button>
+          <button class="st-btn st-btn--ghost st-btn--sm" id="mem-private-clear" data-i18n="mem.private.clear">Clear gate</button>
+        </div>
+        <p class="muted small" data-i18n="mem.private.note"></p>
       </div>
     </div>
   </section>

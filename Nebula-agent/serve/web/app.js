@@ -5379,6 +5379,7 @@ async function loadMemoryState(ws) {
     groupRules = ""; groupKnowledge = ""; groupExperience = "";
   }
   privateMemory = await fsRead(`${GLOBAL_ROOT}/private.md`);
+  privateGateLoad();   // hydrate gate sha from its own localStorage key (boot / ws switch)
   renderRulesBanner();
 }
 // Append `picked` lines to a store file, dedupe (order-preserving). Returns {merged, added} so callers
@@ -6228,7 +6229,99 @@ $("ledger-mgr-list").addEventListener("click", async (e) => {
   pre.textContent = body; pre.dataset.loaded = "1"; pre.hidden = false;
 });
 
-async function renderMemory() { renderKbCard(); renderRulesCard(); renderNotesCard(); renderAutoMemoryCard(); renderGlobalCard(); renderGroupCard(); }
+// Private (owner-only) memory card. Whole store is sensitive; default policy is to keep the
+// plaintext OUT of the auto-injected prompt (injector forces summary-only). This card lets the
+// owner view/edit the local private.md and set a client-side passphrase gate (SHA-256 only; the
+// passphrase itself never persists). Gate set + locked => the card shows no plaintext. Gate
+// cleared => plaintext shows directly. The gate sha is stored in its own localStorage key
+// (strata.privateGate), NOT inside the sampling object, so the drawer "Apply" rebuild cannot wipe it.
+const PRIVATE_GATE_KEY = "privateGate";
+function privateGateLoad() {
+  // hydrate the in-memory gate sha from its own persisted key (boot / memory refresh).
+  const v = store.get(PRIVATE_GATE_KEY, "");
+  settings.privateGateSha = typeof v === "string" ? v : "";
+}
+function privateGateSave() {
+  store.set(PRIVATE_GATE_KEY, String(settings.privateGateSha || ""));
+}
+async function renderPrivateCard() {
+  const card = document.querySelector('.mem-tabpanel[data-mem="private"]'); if (!card) return;
+  card.hidden = false;
+  const gate = $("mem-private-gate");
+  const empty = $("mem-private-empty");
+  const locked = $("mem-private-locked");
+  const body = $("mem-private-body");
+  const ta = $("mem-private-edit");
+  const editBtn = $("mem-private-edit-btn");
+  const saveBtn = $("mem-private-save");
+  const cancelBtn = $("mem-private-cancel");
+  const path = `${GLOBAL_ROOT}/private.md`;
+  const txt = await fsRead(path);
+  const gateOn = !!String(settings.privateGateSha || "");
+  // gate status line
+  if (gate) gate.textContent = gateOn
+    ? t("mem.private.gate_on") + (privateUnlocked ? " \u00b7 " + t("mem.private.gate_unlocked") : "")
+    : t("mem.private.gate_off");
+  const closed = privateGateClosed();
+  const editing = ta && document.activeElement === ta;
+  // body visibility: show plaintext only when NOT locked; locked => placeholder only
+  if (locked) locked.hidden = !closed;
+  if (body) { body.hidden = closed; body.textContent = txt || t("mem.private.empty"); }
+  if (empty) empty.hidden = !(txt || "").trim();
+  // edit textarea: only when open AND not locked (a locked store cannot be edited blind)
+  if (ta) ta.hidden = !(editing || (card.dataset.editing === "1" && !closed));
+  if (editBtn) editBtn.hidden = !!closed;
+  if (saveBtn) saveBtn.hidden = !(card.dataset.editing === "1" && !closed);
+  if (cancelBtn) cancelBtn.hidden = !(card.dataset.editing === "1" && !closed);
+  if (ta && card.dataset.editing === "1") ta.value = txt || "";
+  return;
+}
+if (!window.__memPrivateWired) {
+  window.__memPrivateWired = 1;
+  const _pv = (id) => $(id);
+  if (_pv("mem-private-edit-btn")) _pv("mem-private-edit-btn").onclick = () => {
+    const c = document.querySelector('.mem-tabpanel[data-mem="private"]');
+    if (c) { c.dataset.editing = "1"; renderPrivateCard(); const t2 = _pv("mem-private-edit"); if (t2) t2.focus(); }
+  };
+  if (_pv("mem-private-cancel")) _pv("mem-private-cancel").onclick = () => {
+    const c = document.querySelector('.mem-tabpanel[data-mem="private"]');
+    if (c) { delete c.dataset.editing; renderPrivateCard(); }
+  };
+  if (_pv("mem-private-save")) _pv("mem-private-save").onclick = async () => {
+    const c = document.querySelector('.mem-tabpanel[data-mem="private"]');
+    const ta = _pv("mem-private-edit"); if (!ta) return;
+    await fsWrite(`${GLOBAL_ROOT}/private.md`, ta.value);
+    if (c) delete c.dataset.editing;
+    setPrivateMemory(ta.value);
+    toast("ok", t("mem.private.title"), t("mem.private.saved"));
+    renderPrivateCard();
+  };
+  if (_pv("mem-private-pass-set")) _pv("mem-private-pass-set").onclick = async () => {
+    const ta = _pv("mem-private-pass"); if (!ta) return;
+    const pass = String(ta.value || "");
+    if (!privateShaReady()) { toast("error", t("mem.private.pass_set"), "WebCrypto unavailable"); return; }
+    if (!pass) { toast("error", t("mem.private.pass_set"), t("mem.private.badpass")); return; }
+    const h = await _sha256Hex(pass);
+    setPrivateGate(h); privateGateSave(); privateUnlocked = true; ta.value = "";
+    toast("ok", t("mem.private.pass_set"), t("mem.private.saved"));
+    renderPrivateCard();
+  };
+  if (_pv("mem-private-unlock")) _pv("mem-private-unlock").onclick = async () => {
+    const ta = _pv("mem-private-pass"); if (!ta) return;
+    const ok = await unlockPrivate(String(ta.value || ""));
+    ta.value = "";
+    if (!ok) { toast("error", t("mem.private.unlock"), t("mem.private.badpass")); renderPrivateCard(); return; }
+    renderPrivateCard();
+  };
+  if (_pv("mem-private-lock")) _pv("mem-private-lock").onclick = () => { lockPrivate(); renderPrivateCard(); };
+  if (_pv("mem-private-clear")) _pv("mem-private-clear").onclick = async () => {
+    const okc = await askConfirm(t("mem.private.confirm_clear")); if (!okc) return;
+    setPrivateGate(""); privateGateSave(); lockPrivate();
+    renderPrivateCard();
+  };
+}
+
+async function renderMemory() { renderKbCard(); renderRulesCard(); renderNotesCard(); renderPrivateCard(); renderAutoMemoryCard(); renderGlobalCard(); renderGroupCard(); }
 // Item-level expand persistence (2026-10-30): which kb/note rows the user left open.
 const memExpanded = { kb: expandSetLoad("strata.memExpand.kb"), notes: expandSetLoad("strata.memExpand.notes") };
 // After a render, re-open the rows the user had left open. Loaded bodies show directly;
