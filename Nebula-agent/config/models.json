@@ -129,24 +129,6 @@
       "context_window": 1024000
     },
     {
-      "id": "qwen3.8-flash-next-iq3_s",
-      "name": "qwen3.8-flash-next-iq3_s",
-      "kind": "local",
-      "base_url": "",
-      "model": "qwen3.8-flash-next-iq3_s",
-      "tools": true,
-      "vision": true,
-      "think_modes": [
-        "off",
-        "low",
-        "medium",
-        "high"
-      ],
-      "think_default": "auto",
-      "ctx_in": 262144,
-      "context_window": 262144
-    },
-    {
       "id": "iq3-s",
       "name": "swift-1.5-iq3_s",
       "kind": "local",
@@ -161,8 +143,26 @@
         "high"
       ],
       "think_default": "low",
-      "ctx_in": 262144,
-      "context_window": 262144
+      "ctx_in": 163840,
+      "context_window": 163840
+    },
+    {
+      "id": "qwen3.8-flash-next-iq3_s",
+      "name": "qwen3.8-flash-next-iq3_s",
+      "kind": "local",
+      "base_url": "",
+      "model": "qwen3.8-flash-next-iq3_s",
+      "tools": true,
+      "vision": true,
+      "think_modes": [
+        "off",
+        "low",
+        "medium",
+        "high"
+      ],
+      "think_default": "auto",
+      "ctx_in": 163840,
+      "context_window": 163840
     }
   ]
 }
