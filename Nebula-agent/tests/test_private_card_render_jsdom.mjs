@@ -117,6 +117,23 @@ const $ = (id) => win.document.getElementById(id);
   await setBtn.onclick();
   check("R9 mismatch is REJECTED, gate unchanged (load-bearing)", api.getSettings().privateGateSha === "");
 
+  // R10 (load-bearing bug-fix lock): setting a passphrase must LOCK the store
+  // IMMEDIATELY (auto-unlock was the bug: it left the body editable after setting).
+  // A user who was mid-edit must be dropped out of edit mode and shown the locked
+  // placeholder, not an editable textarea. If privateUnlocked is flipped back to true,
+  // the body/edit-btn visibility here flips to visible and this block goes RED.
+  api.setPrivateGate(""); api.lockPrivate();
+  const pcard = win.document.querySelector('.mem-tabpanel[data-mem="private"]');
+  pcard.dataset.editing = "1";                 // simulate the user mid-edit
+  passInput.value = "lockme"; pass2.value = "lockme";
+  await setBtn.onclick();                       // sets gate, then must auto-LOCK
+  await api.renderPrivateCard();
+  check("R10 gate was set by the button", api.getSettings().privateGateSha === await sha("lockme"));
+  check("R10 auto-locked: body HIDDEN", $("mem-private-body").hidden === true);
+  check("R10 auto-locked: locked placeholder VISIBLE", $("mem-private-locked").hidden === false);
+  check("R10 auto-locked: edit-btn HIDDEN (not editable)", $("mem-private-edit-btn").hidden === true);
+  check("R10 mid-edit mode dropped out (editing cleared)", pcard.dataset.editing !== "1");
+
   console.log("");
   if (FAILURES.length) {
     console.log("PRIVATE-CARD-RENDER: " + FAILURES.length + " FAILED");

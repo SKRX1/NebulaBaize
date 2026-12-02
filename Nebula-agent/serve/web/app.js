@@ -6320,7 +6320,7 @@ if (!window.__memPrivateWired) {
     if (!pass) { toast("error", t("mem.private.pass_set"), t("mem.private.badpass")); return; }
     if (pass2 !== pass) { toast("error", t("mem.private.pass_set"), t("mem.private.pass_mismatch")); return; }
     const h = await _sha256Hex(pass);
-    setPrivateGate(h); privateGateSave(); privateUnlocked = true; ta.value = ""; if (ta2) ta2.value = "";
+    setPrivateGate(h); privateGateSave(); privateUnlocked = false; const _pc = document.querySelector('.mem-tabpanel[data-mem="private"]'); if (_pc) delete _pc.dataset.editing; ta.value = ""; if (ta2) ta2.value = "";
     toast("ok", t("mem.private.pass_set"), t("mem.private.saved"));
     renderPrivateCard();
   };
