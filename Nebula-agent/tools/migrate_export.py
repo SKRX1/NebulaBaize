@@ -70,7 +70,7 @@ NAME = os.path.basename(ROOT.rstrip("\\/")) or "NebulaBaize"
 DATA_KEEP = {
     "semantic.db", "episodic.jsonl", "recall-ledger.jsonl", "session_outbox.jsonl",
     "schedule_state.json", "ui_state.json", "mem_usage.json",
-    "sampling_defaults.json", "sampling_snapshot.json", "checkpoint.json", "audit.jsonl",
+    "sampling_defaults.json", "sampling_snapshot.json", "checkpoint.json", "audit.jsonl", "private_recovery.json",
 }
 # whole top-level dirs under the repo we never ship (venv/CI/build/runtime bulk).
 SKIP_DIRS = {".venv", "node_modules", "native", "bin", "parts", "dist",
