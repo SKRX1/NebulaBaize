@@ -79,6 +79,31 @@ r_open = srv.call_tool("recall", {"query": PWORD})
 check("T14 unlocked: private plaintext now surfaces", PRIVTEXT in r_open)
 check("T15 unlock is load-bearing (only unlock changed)", (PRIVTEXT in r_open) and (PRIVTEXT not in r_locked))
 
+# T16-T20: full-AND combo gate (role-bearing qas need >=1 anchor + ALL names,
+# cumulative in-session). Fresh gate after clear so the combo set starts empty.
+srv.call_tool("privaterecovery_set", {"action": "clear", "confirm": True})
+srv.call_tool("privaterecovery_set", {"action": "set_code", "code": "ComboCode"})
+srv.call_tool("privaterecovery_set", {"action": "add_qa", "question": "Birth time?", "answer": "AnchAns", "role": "anchor"})
+srv.call_tool("privaterecovery_set", {"action": "add_qa", "question": "Father?", "answer": "NameOne", "role": "name"})
+srv.call_tool("privaterecovery_set", {"action": "add_qa", "question": "Grandpa?", "answer": "NameTwo", "role": "name"})
+# T16: a single name answer alone does NOT unlock (need anchor + ALL names)
+check("T16 single name alone does not unlock", "累计" in srv.call_tool("privaterecovery_check", {"answer": "NameOne"}))
+check("T16b not unlocked yet", not memory_server._priv_unlocked())
+# T17: second name, still missing the anchor -> not unlocked
+check("T17 still missing anchor", "累计" in srv.call_tool("privaterecovery_check", {"answer": "NameTwo"}))
+check("T17b still not unlocked", not memory_server._priv_unlocked())
+# T18: answering the anchor completes anchor + both names -> unlock
+check("T18 anchor completes the AND set", "凑齐" in srv.call_tool("privaterecovery_check", {"answer": "AnchAns"}))
+check("T18b now unlocked", memory_server._priv_unlocked())
+# T19 decoy: a wrong combo answer stays no-match
+check("T19 wrong combo answer rejected", "无匹配" in srv.call_tool("privaterecovery_check", {"answer": "Bogus"}))
+# T20: recovery code stays an INDEPENDENT OR escape even when combo not assembled
+srv.call_tool("privaterecovery_set", {"action": "clear", "confirm": True})
+srv.call_tool("privaterecovery_set", {"action": "set_code", "code": "EscapeCode"})
+srv.call_tool("privaterecovery_set", {"action": "add_qa", "question": "Birth2?", "answer": "Aa2", "role": "anchor"})
+srv.call_tool("privaterecovery_set", {"action": "add_qa", "question": "F2?", "answer": "Nn2", "role": "name"})
+check("T20 code OR-escape unlocks without assembling combo", "确认" in srv.call_tool("privaterecovery_check", {"code": "EscapeCode"}))
+
 import shutil
 shutil.rmtree(_tmp, ignore_errors=True)
 

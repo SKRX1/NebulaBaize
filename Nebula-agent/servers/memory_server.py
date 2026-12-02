@@ -166,8 +166,8 @@ class MemoryServer(McpServerBase):
         {"name": "read_source", "description": "返回在某个来源 id 下存储的全部分块，便于用户查看已学习文档的内容",
          "inputSchema": {"type": "object", "properties": {"source": {"type": "string"}}, "required": ["source"]}},
         {"name": "privaterecovery_set", "description": "设置私密记忆找回（仅走对话）。action=add_qa 加一道问答(question明文,answer只存SHA-256哈希不落盘明文);action=set_code 设恢复码(code明文只存哈希,明文用户自存手机/纸);action=clear 清空全部找回(需 confirm=true)。",
-         "inputSchema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["add_qa", "set_code", "clear"]}, "question": {"type": "string"}, "answer": {"type": "string"}, "code": {"type": "string"}, "confirm": {"type": "boolean"}}}},
-        {"name": "privaterecovery_check", "description": "找回核对(仅走对话):answer 答一道已设问答的答案,或 code 输恢复码;各自对哈希,任一命中即确认。核对通过只授权后端侧找回通道,不改浏览器主口令锁。",
+         "inputSchema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["add_qa", "set_code", "clear"]}, "question": {"type": "string"}, "answer": {"type": "string"}, "code": {"type": "string"}, "confirm": {"type": "boolean"}, "role": {"type": "string", "enum": ["anchor", "name"], "description": "add_qa 用；组合闸角色：anchor=组合锚点(出生时间)，name=配对项(姓名)；留空则该问答不参与全 AND 累计(单独 OR)"}}} },
+        {"name": "privaterecovery_check", "description": "找回核对(仅走对话):answer 逐条答已设问答;带 role 的问答走全 AND 累计(anchor+all name 全中才解锁,会话内凑齐),无 role 的单条命中即 OR;code 输恢复码=独立 OR 逃生通道。核对通过只授权后端侧找回通道,不改浏览器主口令锁。",
          "inputSchema": {"type": "object", "properties": {"answer": {"type": "string"}, "code": {"type": "string"}}}},
         {"name": "privaterecovery_list", "description": "列出现有找回设置:恢复码是否已设、各问答的题目(明文)。绝不回显答案明文(本机只存哈希)。",
          "inputSchema": {"type": "object", "properties": {}}},
@@ -177,6 +177,10 @@ class MemoryServer(McpServerBase):
         super().__init__()
         self.episodic = EpisodicMemory(os.path.join(DATA, "episodic.jsonl"))
         self.semantic = SemanticMemory(os.path.join(DATA, "semantic.db"), store_embedding=False)
+        # full-AND combo: in-session cumulative answers (memory-only, lost on restart).
+        # holds the answer-hashes satisfied so far this session; once the full role set
+        # (>=1 anchor + all names) is covered, check() persists unlocked=True.
+        self._combo_solved = set()
 
     def call_tool(self, name, args):
         if name == "recall":
@@ -242,7 +246,11 @@ class MemoryServer(McpServerBase):
             a = (args.get("answer") or "").strip()
             if not q or not a:
                 return "add_qa 需要 question 和 answer"
-            d.setdefault("qa", []).append({"q": q, "a_sha": _sha64(a)})
+            row = {"q": q, "a_sha": _sha64(a)}
+            role = (args.get("role") or "").strip().lower()
+            if role:
+                row["role"] = role  # "anchor" (combo anchor) or "name" (pairing)
+            d.setdefault("qa", []).append(row)
             _save_recovery(d)
             return "已加问答 #%d（答案只存 SHA-256 哈希，明文未落盘）" % len(d["qa"])
         if action == "set_code":
@@ -255,22 +263,41 @@ class MemoryServer(McpServerBase):
         if action == "clear":
             if not args.get("confirm"):
                 return "clear 需 confirm=true 确认"
+            self._combo_solved.clear()
             _save_recovery({})
             return "已清空全部找回设置"
         return "未知 action"
 
     def _privrec_check(self, args):
         d = _load_recovery()
-        # answer branch: any stored QA whose answer hash matches
+        # answer branch
         ans = args.get("answer")
         if ans is not None and str(ans).strip() != "":
             want = _sha64(ans)
-            for i, row in enumerate(d.get("qa", []) or []):
-                if row.get("a_sha") == want:
-                    d["unlocked"] = True; _save_recovery(d)
-                    return "答对：命中问答 #%d「%s」→ 后端找回通道已确认（已解锁私密读写）" % (i + 1, row.get("q", ""))
-            return "答错：答案哈希无匹配（不解锁）"
-        # code branch
+            matched = [row for row in (d.get("qa", []) or []) if row.get("a_sha") == want]
+            if not matched:
+                return "答错：答案哈希无匹配（不解锁）"
+            row = matched[0]
+            # role-less qa keeps the original single-hit OR semantics
+            if not row.get("role"):
+                d["unlocked"] = True; _save_recovery(d)
+                return "答对：命中问答「%s」→ 后端找回通道已确认（已解锁私密读写）" % row.get("q", "")
+            # role-bearing qa -> full-AND cumulative (in-session, memory-only)
+            got = self._combo_solved
+            if want not in got:
+                got.add(want)
+            need_anchor = [r for r in (d.get("qa", []) or []) if r.get("role") == "anchor"]
+            need_name = [r for r in (d.get("qa", []) or []) if r.get("role") == "name"]
+            need_all = need_anchor + need_name
+            done_anchor = sum(1 for r in need_anchor if r.get("a_sha") in got)
+            done_name = sum(1 for r in need_name if r.get("a_sha") in got)
+            if done_anchor >= 1 and done_name >= len(need_name):
+                d["unlocked"] = True; _save_recovery(d)
+                return "答对且凑齐：锚点 %d/%d + 姓名 %d/%d 全中 → 后端找回通道已确认（已解锁私密读写）" % (
+                    done_anchor, len(need_anchor), done_name, len(need_name))
+            return "答对一道（累计中，本会话内）：锚点 %d/%d、姓名 %d/%d；还需凑齐全部才解锁（恢复码可 OR 逃生）" % (
+                done_anchor, len(need_anchor), done_name, len(need_name))
+        # code branch: independent OR escape channel
         code = args.get("code")
         if code is not None and str(code).strip() != "":
             want = _sha64(code)
@@ -288,7 +315,9 @@ class MemoryServer(McpServerBase):
         if qa:
             lines.append("问答 %d 道：" % len(qa))
             for i, row in enumerate(qa):
-                lines.append("  #%d 题：%s（答案只存哈希）" % (i + 1, row.get("q", "")))
+                role = row.get("role")
+                tag = ("（角色 %s，参与全 AND 累计）" % role) if role else "（单独 OR）"
+                lines.append("  #%d 题：%s%s" % (i + 1, row.get("q", ""), tag))
         else:
             lines.append("问答：无")
         return "\n".join(lines)
