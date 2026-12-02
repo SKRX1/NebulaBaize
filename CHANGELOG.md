@@ -9,6 +9,12 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Added / 新增
+
+- **fingerprint‑scan 举证门禁三件套：GitHub Actions 工作流 + NB‑APPLAYER 编号台账 + docs README 反向链接**（2026-12-08，纯文档＋CI，低风险）：给「应用层原创模块须 SPDX 头 ↔ NB‑APPLAYER‑2026‑ 举证指纹成对」这道原创代码来源举证加 GitHub Actions 工作流 `.github/workflows/fingerprint-scan.yml`（仿 secret-scan.yml / cla-gate.yml 同族，on: push main + pull_request + workflow_dispatch，push 时跑判据差分测试 `test_fingerprint_scan.py`）；新建 `docs/attribution-fingerprints.md`(+`.en.md`) 编号→源文件对照台账（24 模块＋测试锚 FS01，便于按号索源）；并在 docs README 中英各加一条反向链接统一检索入口。防自扫铁律：扫描器扫被 git 跟踪文件，凡正文出现连续精确标记串会误判不成对——台账/RULES/注释里的编号一律「前缀＋后缀」两列拆分＋连字符用非断行 ‑(U+2011) 断开。GitHub 端实测 run#1/#2 均 conclusion=success；门禁本体 rc=0（含SPDX/含指纹/成对一致，孤儿0、不成对0）；全套 ALL GREEN。
+  *fingerprint-scan attribution gate (three-piece set): GitHub Actions workflow + NB‑APPLAYER code ledger + docs README backlink* (2026-12-08, pure docs + CI, low risk): adds a GitHub Actions workflow (`.github/workflows/fingerprint-scan.yml`, same family as secret-scan.yml / cla-gate.yml; on push main + pull_request + workflow_dispatch; runs the differential lock `test_fingerprint_scan.py`) to guard the "application-layer modules must pair an SPDX header with their NB‑APPLAYER‑2026‑ attribution-fingerprint constant" originality attestation; creates the `docs/attribution-fingerprints.md`(+`.en.md`) code→file ledger (24 modules + the test anchor FS01, for source-lookup by code); and adds a backlink to it in the docs README (both languages) to unify the search entry. Anti-self-scan rule: the scanner scans git-tracked files, so any contiguous exact marker string in a body is misjudged as unpaired — codes in the ledger/RULES/comments are split into prefix+suffix columns with non-breaking hyphens (‑, U+2011). Measured on GitHub: run#1/#2 both conclusion=success; the gate itself rc=0 (SPDX/fingerprint/paired counts agree, 0 orphans, 0 unpaired); the full suite is ALL GREEN.*
+
+
 ### Changed / 变更
 
 - **自主沉淀三库软压缩阈值放宽 SOFT_BUDGET：rules 60→100 / knowledge 150→350 / experience 240→350**（2026-12-08，前端，低风险）：与已上调的硬墙（rules=150 / knowledge=500 / experience=500）保持约 0.67~0.7 缓冲，留足「软触发压缩 → 硬墙前仍可继续写」的余量；`test_memory_compact` 第3/5/7节的 seed 与断言改为动态引用 `api.SOFT_BUDGET.knowledge`（锁「跨阈值触发去重」这一行为，而非锁死旧的 102/201 行数字），未来再调软阈值不再破锁；配套把 `test_mem_tier_readout` 改用确定性合成 fixture（每行内嵌唯一 base 字母 token→滑窗 12-gram 跨行互斥→hot=11 cold=29 lines=40 稳定，探针实测），替代读 gitignored 的 `knowledge.md`，根治 hot 随本机运行态数据漂移的既存红。全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。baseline tag `-e` 固化本轮权威 HEAD。
