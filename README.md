@@ -228,6 +228,18 @@ git -C restore_dir rev-parse HEAD   :: 应得 48c7338935399a3bd4d7eef13a2524706d
   `knowledge.md` / `experience.md` 与 `episodic.jsonl`，新机 setup 装好后**对我说一句「重建语义索引」**，
   我会据此在几秒内重建语义检索（近似恢复，非逐字）。
 
+### 换机器后：手动补回本机 git 忽略规则
+
+`.git/info/exclude` 不进 git、也不进 bundle 备份，是**本机专属**配置。跨机器 clone（或用迁移包重建）后它会回到 git 出厂默认（只剩注释），本仓库靠它保护的私有文件会**裸奔进 `git status`**。到新机器后，请在 `.git/info/exclude` 末尾手动补回以下商业授权保护规则：
+
+```
+# 商业授权填空模板（本地专属，永不远端）
+COMMERCIAL-LICENSE-TEMPLATE.md
+COMMERCIAL-LICENSE-*.md
+```
+
+> 这些规则**绝不能**固化进跟踪的 `.gitignore`——那会把「本项目维护商业双轨授权」的意图暴露到远端。保持 info/exclude 本机专属，换机器时手动补。
+
 ## Strata 引擎升级后的性能调优保留
 
 本仓库不自带 Strata 引擎。若你给 Strata 配了**会话缓存调优**（如 `--conversation-cache-slots 20 --conversation-cache-mib 32768`），升级 Strata（解压一个类似 `Strata-0.2.15` 的新版文件夹）时，这些 flag 会被新版 setup 生成的出厂 config 丢掉。把它们写进引擎 config 的 `user_args` 字段即可跨升级保留（该字段不在 setup 的重写键内、每次启动都被权威合并）；在 `args` 里也补一份，可让新版引擎下次启动立即生效。

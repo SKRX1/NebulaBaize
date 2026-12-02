@@ -257,6 +257,18 @@ rebuilds the venv and re-points every absolute path to the new location.
   box **just tell Nebula "rebuild the semantic index"** and it rebuilds semantic recall in seconds
   (approximate recovery, not a verbatim copy).
 
+### After a machine switch: restore machine-local git ignore rules
+
+`.git/info/exclude` is not in git and not in bundle backups; it is a **machine-local** config. After a cross-machine clone (or a restore from the migration pack) it reverts to the git factory default (comments only), and the private files this repo protects with it **leak into `git status`**. On the new machine, manually add these commercial-license protection rules back at the end of `.git/info/exclude`:
+
+```
+# 商业授权填空模板（本地专属，永不远端）
+COMMERCIAL-LICENSE-TEMPLATE.md
+COMMERCIAL-LICENSE-*.md
+```
+
+> These rules must **never** be hardcoded into the tracked `.gitignore` - that would expose the intent that "this project maintains a commercial dual-track licensing" to the remote. Keep info/exclude machine-local and re-add them manually when switching machines.
+
 ## Preserving Strata performance tuning across engine upgrades
 
 This repo does not bundle the Strata engine. If you configure **conversation-cache tuning** for Strata (e.g. `--conversation-cache-slots 20 --conversation-cache-mib 32768`), those flags get dropped by the fresh out-of-box config that a new version's setup writes on upgrade (unzipping a folder like `Strata-0.2.15`). Put them in the engine config's `user_args` field and they survive upgrades (that field is outside setup's rewrite keys and is authoritatively merged on every launch); mirror them into `args` too so the new engine picks them up on its next start.
