@@ -6298,11 +6298,14 @@ if (!window.__memPrivateWired) {
   };
   if (_pv("mem-private-pass-set")) _pv("mem-private-pass-set").onclick = async () => {
     const ta = _pv("mem-private-pass"); if (!ta) return;
+    const ta2 = _pv("mem-private-pass2");
     const pass = String(ta.value || "");
+    const pass2 = String((ta2 && ta2.value) || "");
     if (!privateShaReady()) { toast("error", t("mem.private.pass_set"), "WebCrypto unavailable"); return; }
     if (!pass) { toast("error", t("mem.private.pass_set"), t("mem.private.badpass")); return; }
+    if (pass2 !== pass) { toast("error", t("mem.private.pass_set"), t("mem.private.pass_mismatch")); return; }
     const h = await _sha256Hex(pass);
-    setPrivateGate(h); privateGateSave(); privateUnlocked = true; ta.value = "";
+    setPrivateGate(h); privateGateSave(); privateUnlocked = true; ta.value = ""; if (ta2) ta2.value = "";
     toast("ok", t("mem.private.pass_set"), t("mem.private.saved"));
     renderPrivateCard();
   };

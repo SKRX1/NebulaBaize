@@ -102,6 +102,21 @@ const $ = (id) => win.document.getElementById(id);
   api.privateGateLoad();   // hydrate from localStorage
   check("R7 privateGateSave/Load round-trip", api.getSettings().privateGateSha === shaVal);
 
+  // R8: setting a passphrase requires BOTH rows to match (confirm-password gate).
+  const passInput = $("mem-private-pass"), pass2 = $("mem-private-pass2");
+  const setBtn = $("mem-private-pass-set");
+  check("R8 inputs exist", !!passInput && !!pass2 && !!setBtn && typeof setBtn.onclick === "function");
+  api.setPrivateGate(""); api.lockPrivate();   // reset to no-gate
+  passInput.value = "mysecretpw"; pass2.value = "mysecretpw";
+  await setBtn.onclick();
+  check("R8 two matching rows SET the gate", api.getSettings().privateGateSha === await sha("mysecretpw"));
+
+  // R9 (reverse differential, load-bearing): a MISMATCH must be rejected, gate stays as-is.
+  api.setPrivateGate(""); api.lockPrivate();   // reset
+  passInput.value = "aaa"; pass2.value = "bbb";
+  await setBtn.onclick();
+  check("R9 mismatch is REJECTED, gate unchanged (load-bearing)", api.getSettings().privateGateSha === "");
+
   console.log("");
   if (FAILURES.length) {
     console.log("PRIVATE-CARD-RENDER: " + FAILURES.length + " FAILED");
