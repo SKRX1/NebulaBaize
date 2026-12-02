@@ -8,6 +8,7 @@
 按下方命令即可重建。旧 bundle（E/F 盘各保留最新 14 份）亦含这些 tag，clone 旧 bundle 同样可恢复。
 
 ## 当前回滚点（速览 · 以本节为准）
+> 当前最新回滚点 = `v-baseline-2026-12-08-j`（commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`，固化「商业法务全闭环」：全局中英+门禁+README入口、CLA双语、speedview门禁落账、商业意图 gitignore 回退改本机专属 info/exclude 守护）
 
 > 当前最新回滚点 = `v-baseline-2026-12-08-i`（commit `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` = `d86c5ed`，固化本轮「远端只见法律、本地含商业意图」：CLA 填空签署条+CLA.en 纯英文版上远端、商业意图 gitignore 留本地，CLA=贡献者签给维护者，CLA.en CJK=0，全套 ALL GREEN）：本登记 commit 是 -i 的下一代、按主人指示仅本地不推、bundle 已兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-h`（commit `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` = `7d153f1`，固化本轮「GitHub 改名 SKRX1→WSG1988 全量同步（badge/前端链接/门禁锁值/cla_gate 白名单新旧并存/remote），数字 ID 58912948 未变；法律文本署名自然人姓名不随账号名变；全套本地回归 ALL GREEN）：本登记 commit 是 -h 的下一代、按惯例未命名、E/F 双盘 bundle 兜底）
@@ -2117,3 +2118,19 @@ git tag -a v-baseline-2026-12-08-h 7d153f1882d814f729782d0bf7e4c1a6b8146dfa -F <
 ```bash
 git tag -a v-baseline-2026-12-08-i d86c5edc1b8edf99d2ba7054f16f4d42991531cc -F <msg-file>
 ```
+
+## 2026-12-08 系列（续）：当前最新回滚点升级到 j（商业法务全闭环，全套绿）
+
+本轮给最终权威 HEAD `f4c33804105830eb4881cc9bfee873213220a5d1`（`f4c3380`）打命名回滚点 `v-baseline-2026-12-08-j`（仿 12-08-a~i 惯例：把本轮实测坐实的「商业法务全闭环」命名作回滚点）。
+
+|当前回滚点 tag | 指向 commit | 当日语义 |
+|--|--|--|
+| v-baseline-2026-12-08-j | `f4c33804105830eb4881cc9bfee873213220a5d1` | 商业法务全闭环：中英 DISCLAIMER + README 入口 + disclaimer_parity 门禁、CLA 双语、speedview 门禁落账、商业意图 gitignore 回退（改本机专属 info/exclude 守护） |
+
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-j 实测为空）；由 E/F 双盘 bundle 兜底。
+
+`-j` 打在最终权威 HEAD `f4c33804105830eb4881cc9bfee873213220a5d1`。实测证据：`git rev-list -n1 v-baseline-2026-12-08-j` deref = `f4c3380`；全套 `tools\run_tests.py --full` 收 `REGRESSION (incl. post-green): ALL GREEN`；中英账本 `test_ledger_tag_parity` S8 自举全绿。
+
+### 重建命令（如需精确恢复当前回滚点 j）
+
+git tag -a v-baseline-2026-12-08-j f4c33804105830eb4881cc9bfee873213220a5d1 -F <msg-file>

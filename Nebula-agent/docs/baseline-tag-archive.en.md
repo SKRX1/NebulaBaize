@@ -11,6 +11,7 @@ below. The old bundles (keeping the newest 14 each on the E/F drives) also conta
 cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
+> Current latest rollback point = `v-baseline-2026-12-08-j` (commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`, locking the full commercial-legal loop: bilingual disclaimer + gate + README entry, bilingual CLA, speedview gate landed, commercial-intent gitignore rollback moved to a machine-local info/exclude guard)
 
 > Current latest rollback point = `v-baseline-2026-12-08-i` (commit `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` = `d86c5ed`, locking this round's "remote shows only the legal files, local holds the commercial intent": CLA fill-in sign-off + CLA.en English edition on remote, commercial-intent gitignore kept local, CLA = contributors sign to the maintainer, CLA.en CJK=0, full suite ALL GREEN): this registration commit is the next generation after -i, kept local-only per the owner's instruction with bundles as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-h` (commit `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` = `7d153f1`, locking this round's "GitHub rename SKRX1 -> WSG1988 full sync (badge/frontend-links/gate-lock/cla_gate-whitelist-holds-both/remote), numeric ID 58912948 unchanged; legal texts sign with the natural-person name which does not track the account rename; full local regression ALL GREEN"): this registration commit is the next generation after -h, un-named per convention, E/F dual-disk bundles as backstop)
@@ -1917,3 +1918,19 @@ This round names rollback point `v-baseline-2026-12-08-i` on the final authorita
 ```bash
 git tag -a v-baseline-2026-12-08-i d86c5edc1b8edf99d2ba7054f16f4d42991531cc -F <msg-file>
 ```
+
+## 2026-12-08 series (cont.): current latest rollback point upgraded to j (full commercial-legal loop, all green)
+
+This round names rollback point `v-baseline-2026-12-08-j` on the final authoritative HEAD `f4c33804105830eb4881cc9bfee873213220a5d1` (`f4c3380`), mirroring the 12-08-a~i convention (name this round's measured, confirmed full commercial-legal loop as a rollback point).
+
+| Current rollback point tag | points to commit | the day's meaning |
+|--|--|--|
+| v-baseline-2026-12-08-j | `f4c33804105830eb4881cc9bfee873213220a5d1` | full commercial-legal loop: bilingual DISCLAIMER + README entry + disclaimer_parity gate, bilingual CLA, speedview gate landed, commercial-intent gitignore rollback (moved to a machine-local info/exclude guard) |
+
+**Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-j confirmed empty); backstopped by the E/F dual-drive bundle.
+
+`-j` is named on the final authoritative HEAD `f4c33804105830eb4881cc9bfee873213220a5d1`. Evidence: `git rev-list -n1 v-baseline-2026-12-08-j` deref = `f4c3380`; the full `tools\run_tests.py --full` printed `REGRESSION (incl. post-green): ALL GREEN`; both ledgers' `test_ledger_tag_parity` S8 bootstrap green.
+
+### Rebuild command (to precisely restore the current rollback point j)
+
+git tag -a v-baseline-2026-12-08-j f4c33804105830eb4881cc9bfee873213220a5d1 -F <msg-file>
