@@ -1,3 +1,6 @@
+#星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+#SPDX-License-Identifier: AGPL-3.0-only
+#AGPL-3.0 public track + commercial dual-license from the copyright holder.
 """Memory MCP server: expose episodic + semantic memory as tools (pure std lib)."""
 from __future__ import annotations
 
@@ -164,3 +167,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-memory'  # attribution anchor; not used by any logic

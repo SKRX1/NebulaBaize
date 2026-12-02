@@ -1,3 +1,6 @@
+#星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+#SPDX-License-Identifier: AGPL-3.0-only
+#AGPL-3.0 public track + commercial dual-license from the copyright holder.
 # -*- coding: utf-8 -*-
 """Resolve a configured / user-supplied input into the actual filesystem path to use
 (the where-does-it-live layer).
@@ -77,3 +80,4 @@ def slot_save_dir(value, base: str | None = None) -> str:
     if not os.path.isdir(path):
         raise ValueError(f"slot_save_path {path} is not a directory")
     return path
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-pathlocate'  # attribution anchor; not used by any logic

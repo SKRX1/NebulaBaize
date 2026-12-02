@@ -1,3 +1,7 @@
+//星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+//SPDX-License-Identifier: AGPL-3.0-only
+//AGPL-3.0 public track + commercial dual-license from the copyright holder.
+const NB_FINGERPRINT = 'NB-APPLAYER-2026-webapp'; // attribution anchor; not used by any logic
 // serve/web/app.js - the Strata web app: Chat, Monitor, About. No framework, no network beyond this server.
 // The Monitor tab rebuilds PR #22's dashboard idea (code-martin) on the server's own /metrics.
 "use strict";

@@ -1,3 +1,6 @@
+#星云白泽 (Nebula Baize) — original application layer. (c) 2026 时空象容 (Shikong Xiangrong)
+#SPDX-License-Identifier: AGPL-3.0-only
+#AGPL-3.0 public track + commercial dual-license from the copyright holder.
 """Gateway HTTP server: standalone mode — serves static frontend + full proxy to upstream.
 
 Pure standard library (http.server + urllib). When the gateway runs with --serve, it starts
@@ -5372,3 +5375,4 @@ def run_server(state: GatewayState, host: str = "127.0.0.1", port: int = 8099):
     except KeyboardInterrupt:
         print("\n[gateway-http] shutting down")
         server.shutdown()
+_NB_FINGERPRINT = 'NB-APPLAYER-2026-gateway'  # attribution anchor; not used by any logic
