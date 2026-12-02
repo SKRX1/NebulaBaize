@@ -30,6 +30,10 @@
   CREMATOR 风格上下文减法三层设计（去重 / 失败搜索封存 / 可逆账本）：判据、不变式（纯函数 wire 层、tool 消息永不删、
   prompt-cache 前缀不动、一开关全失效、向后兼容）、配置面与门禁矩阵。含与 CREMATOR（TS 库 vs 前端纯函数）的取舍。
 
+## 法律 / 许可
+
+- [`attribution-fingerprints.md`](attribution-fingerprints.md) / [English](attribution-fingerprints.en.md) — NB‑APPLAYER 举证指纹编号台账（原创代码来源按号索源）：编号→源文件对照、SPDX↔指纹成对。
+
 ## 历史 / 归档
 
 - [`baseline-tag-archive.md`](baseline-tag-archive.md) / [English](baseline-tag-archive.en.md) —

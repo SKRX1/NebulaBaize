@@ -38,6 +38,10 @@ document, register a one-line entry here (grouped by topic).
   prompt-cache prefix stays untouched, one switch disables all, backward compatible), the config surface and
   the gate matrix. Includes the trade-offs vs CREMATOR (a TS library vs frontend pure functions).
 
+## Legal / licensing
+
+- [`attribution-fingerprints.md`](attribution-fingerprints.md) / [简体中文](attribution-fingerprints.md) — the NB‑APPLAYER attribution-fingerprint ledger (source-lookup by code): code→file mapping, SPDX↔fingerprint pairing.
+
 ## History / archive
 
 - [`baseline-tag-archive.md`](baseline-tag-archive.md) / [简体中文](baseline-tag-archive.md) —
