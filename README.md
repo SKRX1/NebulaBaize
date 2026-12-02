@@ -180,6 +180,7 @@
 
 - 本仓库的原创应用层代码以 **[AGPL-3.0 许可](LICENSE)** 发布，并配套**商业双轨授权**（详见
   `COMMERCIAL-LICENSE.md`），版权所有 2026 **时空象容**。
+- 本软件另附一份「使用行为」免责声明（使用者用途/行为后果自负），详见 **[免责声明](DISCLAIMER.md)**。
 - 随包的第三方运行时依赖及其宽松许可列于 **[THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES)**。
 - **Strata** 引擎**不随包发布**，也**不**在本仓库许可覆盖范围内。它是作为运行依赖的独立许可项目；
   "Strata" 名称归其作者所有——本项目 *powered by* Strata，并非 Strata 官方产品。

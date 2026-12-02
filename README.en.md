@@ -204,6 +204,7 @@ For the full mechanism, the three-library lifecycle, and how to curate it, see t
 
 - The original application-layer code in this repository is released under the
   **[AGPL-3.0 License](LICENSE)** + commercial dual-licensing (see `COMMERCIAL-LICENSE.md`), Copyright (c) 2026 **时空象容**.
+- A separate use-conduct **Disclaimer** also applies (you are responsible for how you use it); see **[Disclaimer](DISCLAIMER.en.md)**.
 - Bundled third-party runtime dependencies and their permissive licenses are listed in
   **[THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES)**.
 - The **Strata** engine is **not bundled** and is **not** covered by this repository's license.
