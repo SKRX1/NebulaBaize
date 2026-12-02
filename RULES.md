@@ -362,3 +362,5 @@ bundle 之后若又产生新 commit（如沉淀类 chore），按容灾铁律须
 门禁夹具锁的是「行为」而非「数字」时，把随默认变化的夹具改成动态引用真源（如 rules-oversized 夹具用 api.MEMORY_STORES.rules.maxLines+1 替代写死的 81），日后调出厂默认不再破锁。
 给"单一真源表 MEM_FIELD_SPECS"新增字段时，默认值三处同步：app.js MEM_FIELD_SPECS.def（真源）+ index.html 兜底 value + i18n drawer.<field>.range 文案；并由 tests/test_mem_field_specs_parity.mjs 显式 parseSpec+parity+def pin+decoy 锁定（该门禁只硬编码测它点名的字段、不自动遍历全表，新增字段须手动加进去否则不进回归）。
 把 app_utils.js 纯函数的硬编码常量改可调时，算法固有的结构常量（如短行守卫阈值、head-equality 长度）与"用户调的窗口/阈值"要分清：前者保持不动，后者加可选末参且域外回退默认值，保证既有 4 参调用行为逐字节不变。
+新增含 SPDX 头（AGPL-3.0-only）的原创应用层模块时，须同步加一个不参与逻辑的 NB‑APPLAYER‑2026‑<XX> 指纹常量，保持「SPDX↔指纹成对」——fingerprint_scan 门禁据此举证原创代码来源。
+凡含 SPDX/举证指纹扫描类门禁（fingerprint_scan），其规则正文、注释、文档、台账里凡出现连续精确标记串（SPDX 标识符本体 或 NB‑APPLAYER‑2026‑ 编号）须用非断行连字符（U+2011 ‑）断开或拆成前后缀两列，防被门禁自扫误判不成对（同 secret_scan 测试夹具「真实形态用拼接构造防自扫」铁律同源；本仓已实际踩中两次）。
