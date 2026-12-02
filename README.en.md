@@ -256,6 +256,7 @@ rebuilds the venv and re-points every absolute path to the new location.
   pack still carries `knowledge.md` / `experience.md` and `episodic.jsonl`, so after `setup` on the new
   box **just tell Nebula "rebuild the semantic index"** and it rebuilds semantic recall in seconds
   (approximate recovery, not a verbatim copy).
+- **Security note**: the migration pack contains the **plaintext** of the private library `private.md` (the recovery code / QA answers are stored only as hashes, but the library body itself is plaintext) — carrying this zip elsewhere or onto a new machine is equivalent to carrying private data in the clear, so treat the landed machine as a **sensitive medium**.
 
 ### After a machine switch: restore machine-local git ignore rules
 

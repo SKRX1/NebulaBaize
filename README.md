@@ -227,6 +227,7 @@ git -C restore_dir rev-parse HEAD   :: 应得 48c7338935399a3bd4d7eef13a2524706d
   `data/semantic.db`（约 62MB，是 zip 体积大头）。它只是从文本派生的可重建索引——包内仍带
   `knowledge.md` / `experience.md` 与 `episodic.jsonl`，新机 setup 装好后**对我说一句「重建语义索引」**，
   我会据此在几秒内重建语义检索（近似恢复，非逐字）。
+- **安全提醒**：迁移包内含私密库 `private.md` 的**明文**（恢复码/问答只存哈希，但库正文本身是明文）——这个 zip 拷到别处或落到新机时等同携带隐私明文，落地机器请当作**敏感介质**保管。
 
 ### 换机器后：手动补回本机 git 忽略规则
 
