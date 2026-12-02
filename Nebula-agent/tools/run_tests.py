@@ -90,6 +90,7 @@ SUITES = [
     "tests/test_mem_usage_endpoint.py",   # 2026-12 C hot/cold step-2 backend: GET /api/mem-usage reads data/mem_usage.json (fake-self direct _api_mem_usage); locks GET ledger round-trip, no-file/corrupt-json/non-dict -> {}, POST->405 (browser read-only), env-isolated via STRATA_MEM_USAGE
     "tests/test_mem_tier.mjs",   # 2026-12 C hot/cold step-2 frontend: boots app_utils.js in node vm; locks _memTier T1 empty-ledger==old fold (zero regression), T2 fresh-hit line kept verbatim, T3 unmatched line folded, T4 time-decay folds a stale huge-hit line (PRIMARY factor); REVERSE-DIFF decay->const 1 flips T4 hot (load-bearing)
     "tests/test_mem_shingle_window.mjs",   # 2026-12 memtierWindow drawer setting: booted app_utils.js via sloppy-eval; locks W monotonicity (hot(6)>hot(12)>hot(24)) so the window is load-bearing (data-driven fixture runA25/B19/C7), default(no-win)==explicit12, out-of-range clamps to 12
+    "tests/test_private_memory_gate.mjs",   # 2026-12 Plan A private store: forceSummary on _memTier/_memTierStats MUST fold a short sensitive store to one-line summary (S1 default-full vs S2/S3 forced-fold single-variable differential proves it load-bearing)
 
     "tests/test_paint_busy_guard.mjs",   # 2026-12-01 paint() null-busy guard: grab-closure rebuilds real paint body + flips busy null-vs-live (DECOY drops guard -> red). locks the fix for the auto-bug "reading sessionId of null"
 
@@ -410,6 +411,7 @@ SUITES = [
     "tests/test_model_forward.py",
 
     "tests/test_model_switcher.mjs",
+    "tests/test_private_gate_jsdom.mjs",   # 2026-12 Plan A owner-gate runtime lock: closed->zero leak, open->forced-summary-NEVER-plaintext, wrong-pass fails closed, re-lock re-closes, reverse differential proves forceSummary load-bearing
     "tests/test_app_utils_jsdom.mjs",   # 2026-11-28 pure-leaf extraction gate: timeStr/fmtBytesSel/parsePlanItems moved from app.js into serve/web/app_utils.js (classic script loaded before app.js). Runtime jsdom boot proves each is a callable function producing correct output for minimal inputs; static locks prove app.js no longer DEFINES them but still CALLS them, and index.html loads app_utils before app.js exactly once; full boot chain (i18n+app_utils+app) keeps them callable; decoy strips fmtBytesSel -> its check flips red (load-bearing).
 
     "tests/test_app_utils_contract.mjs",   # 2026-11-28 extraction-chain static lock: index.html MUST load web/app_utils.js BEFORE web/app.js (boot ReferenceError guard), app_utils.js MUST define the full shared-helper export set (timeStr/fmtBytesSel/parsePlanItems/extractNextSteps/extractProposalsFromText/detectLang/firstPath/nextScopeUp/nextScopeDown/clone) AND app.js MUST NOT re-define any (single source of truth). Pure static read, decoy strips the app_utils tag / re-adds clone() in app.js to prove both locks are load-bearing.

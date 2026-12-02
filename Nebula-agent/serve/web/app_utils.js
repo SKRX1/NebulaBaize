@@ -537,11 +537,14 @@ function _memRecScore(rec, nowMs) {
 // Compose the injected block for one store. Under budget -> full (unchanged). Over
 // budget -> per-line score; hot lines kept verbatim, cold lines folded into a counted
 // hint. No/empty ledger -> no line scores -> the EXACT old summary-only fold.
-function _memTier(label, content, usage, threshold, win) {
+function _memTier(label, content, usage, threshold, win, forceSummary) {
   if (!content || !content.trim()) return "";
   var trimmed = content.trim();
   var budget = (typeof threshold === "number" && threshold > 0) ? threshold : 3000;
-  if (trimmed.length <= budget) return "\n\n\u3010" + label + "\u3011\n" + trimmed;
+  if (!forceSummary && trimmed.length <= budget) return "\n\n\u3010" + label + "\u3011\n" + trimmed;
+  // sensitive/private stores pass forceSummary=true: NEVER inject full text even when
+  // under budget, so on-disk private entries are kept as a one-line summary only and
+  // surface solely via explicit memory__recall hits (Plan A, 2026-12).
 
   var recs = _memLedgerRecs(usage);
   var nowMs = Date.now();
@@ -584,12 +587,12 @@ function estimateTokens(s) {
 // Mirror of _memTier's keep/fold decision WITHOUT building the string, so the panel can
 // show the SAME hot/cold counts + the exact chars the injector spares. Decision logic must
 // stay byte-identical to _memTier: same helpers, same thresholds, same summary fold branch.
-function _memTierStats(label, content, usage, threshold, win) {
+function _memTierStats(label, content, usage, threshold, win, forceSummary) {
   var empty = { underBudget: true, hot: 0, cold: 0, lines: 0, savedChars: 0, savedTokens: 0, tokens: 0 };
   if (!content || !content.trim()) return empty;
   var trimmed = content.trim();
   var budget = (typeof threshold === "number" && threshold > 0) ? threshold : 3000;
-  if (trimmed.length <= budget) { empty.tokens = estimateTokens(trimmed); return empty; }
+  if (!forceSummary && trimmed.length <= budget) { empty.tokens = estimateTokens(trimmed); return empty; }
 
   var recs = _memLedgerRecs(usage);
   var nowMs = Date.now();

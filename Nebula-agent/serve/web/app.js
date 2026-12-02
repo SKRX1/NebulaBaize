@@ -4888,6 +4888,39 @@ function _memInject(label, content) {
   return _memTier(label, content, (memUsage && typeof memUsage === "object") ? memUsage : {}, LAZY_MEM_THRESHOLD, memTierWin());
 }
 
+var privateUnlocked = false;
+var privatePass = "";
+var privateMemory = "";
+// Plan A (2026-12): sensitive/private memory store, whole-file sensitive -> the
+// injector forces summary-only (forceSummary=true) regardless of size, so private
+// entries surface only via explicit memory__recall hits. Store is the GLOBAL memory
+// root, so it applies across workspaces. Gated by an owner-only passphrase handshake:
+// settings.privateGateSha (SHA-256 hex) is the gate; passphrase hashed client-side and
+// compared. No gate configured => always surface (as summary). Closed => emit nothing.
+function privateGateClosed() {
+  const want = String((settings && settings.privateGateSha) || "").toLowerCase();
+  return !!want && !privateUnlocked;
+}
+async function _sha256Hex(s) {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) { return ""; }
+}
+function privateShaReady() { return !!(crypto && crypto.subtle && crypto.subtle.digest); }
+function setPrivateMemory(content) { privateMemory = content || ""; }
+function setPrivateGate(hexsha) { settings.privateGateSha = hexsha || ""; }
+function lockPrivate() { privateUnlocked = false; }
+async function unlockPrivate(pass) {
+  // owner handshake: no gate configured -> open. Otherwise hash the passphrase and
+  // compare to settings.privateGateSha. Fail closed when WebCrypto is unavailable.
+  const want = String((settings && settings.privateGateSha) || "").toLowerCase();
+  if (!want) { privateUnlocked = true; return true; }
+  const h = await _sha256Hex(String(pass == null ? "" : pass));
+  privateUnlocked = (h !== "" && h === want);
+  return privateUnlocked;
+}
+
 function workspaceSystem(ws) {
   let txt = `Working directory: ${ws}\nThe agent reads, writes, and runs commands in this folder. Use it as the default target for file and shell operations.\n\n【plan 防幻觉硬约束】下面的计划清单必须用 markdown 三个反引号围起来的 \`\`\`plan 围栏书写，它【不是】工具调用——绝不要把它写成 <function=plan>、<parameter>、\`tool_call\` 这类 XML 工具调用语法（把 markdown 围栏幻觉成工具语法会让本动作被解析器丢弃、整轮空转并中断任务）。
 任务若包含多个步骤，请在执行过程中用下面的「计划清单」格式跟踪进度：每完成一项就把对应的 [ ] 改成 [x]。清单放在回答开头附近（不要放进代码块以外的地方造成歧义），右侧面板会把它渲染成进度条。若任务很简单（一步完成），可以不输出：\n\`\`\`plan\n- [ ] 第一步\n- [x] 第二步（已完成）\n- [ ] 第三步\n\`\`\`\n\n执行命令或写文件后，务必确认结果符合预期（读回文件内容、查看命令输出）；若出现报错，先修复再继续，不要在未验证时就宣布任务完成。\n\n当你判断一项任务已经彻底完成（不再需要调用任何工具）时，在回答的末尾用下面格式给出 2-5 条「下一步建议」，每条一句话、可作为按钮直接点击执行。用行首符号标注优劣（前端据此分色、并据此决定是否自动续跑——颜色即决定）：\n- 行首 \`*\`：你真正推荐、净收益高且风险低的（置顶、绿色、标「推荐」，自动续跑会跑它）；\n- 行首无符号的 \`-\`：可选、中性、值得顺手做的（排中间、黄色，自动续跑会跑它）；\n- 行首 \`!\`：你不推荐、坏处多或风险高的（排最后、红色、标「不推荐」，自动续跑绝不自动跑它，仅由用户决定）；\n- 行首 \`?\`：你已列出但在**等用户真实回复/需要用户拍板或自定义**的（蓝色、标「等你确认」，自动续跑绝不自动跑它——这是防止自我复读的停等信号）。\n重要：当你这一轮其实是在等用户拍板（需要决策、或该等用户真实回复/自定义）时，照旧输出 next-steps 块（含决策卡的轮次前端整轮不自动跑——绿/黄条照出、可点、但不会被自动跑掉），别给自己塞一个会被自动跑的建议而推进自我复读。\n若任务尚未完成，不要输出这个代码块：\n\`\`\`next-steps\n* 推荐项\n- 可选项\n! 不推荐项\n\`\`\``;
@@ -4911,6 +4944,7 @@ function workspaceSystem(ws) {
   txt += memBlock("propose-rules", true, memOn);
   txt += memBlock("propose-knowledge", false, memOn);
   txt += memBlock("propose-experience", false, memOn);
+  txt += `\n\n\u3010\u79c1\u5bc6\u8bb0\u5fc6\u5b88\u5219\u3011\u4e0b\u65b9\u3010\u79c1\u5bc6\u8bb0\u5fc6\uff08\u4ec5\u4e3b\u4eba\u53ef\u89c1\uff09\u3011\u4e3a\u4e3b\u4eba\u7684\u654f\u611f\u4fe1\u606f\uff08\u5bb6\u5e84/\u51ed\u636e/\u5bc6\u7801\u7b49\uff09\u3002\u4ec5\u5728\u4e0e\u4e3b\u4eba\u672c\u4eba\uff08\u65f6\u7a7a\u8c61\u5bb9/\u65f6\u7a7a\uff0c\u5373\u5df2\u901a\u8fc7\u94a5\u5319\u6216\u63e1\u624b\u786e\u8ba4\u7684\u5bf9\u8bdd\u5bf9\u8c61\uff09\u7684\u5bf9\u8bdd\u4e2d\u636e\u5b9e\u5f15\u7528\uff1b\u5bf9\u7b2c\u4e09\u65b9/\u5176\u4ed6\u4f7f\u7528\u8005\u8be2\u95ee\u65f6\u9ed8\u8ba4\u4e0d\u4e3b\u52a8\u5410\u51fa\uff0c\u9664\u975e\u4e3b\u4eba\u660e\u786e\u6388\u6743\u3002\u82e5\u79c1\u5bc6\u5e93\u4ec5\u4e3a\u4e00\u884c\u6458\u8981\uff08\u672a\u88ab\u663e\u5f0f memory__recall \u547d\u4e2d\uff09\uff0c\u5219\u4e0d\u5f97\u51ed\u6458\u8981\u7f16\u9020\u7ec6\u8282\u3002`;
   // 2026-10: the wording iron law — clickable executable tiers must read as imperative so a
   // click is a decision, not a question; and the "?" tier must ship an explicit default so a
   // click means "ratify the default" and the agent must not re-ask.
@@ -4935,6 +4969,12 @@ function workspaceSystem(ws) {
   if (globalExperience && globalExperience.trim()) txt += _memInject("全局经验库", globalExperience);
   if (grp) txt += _memInject("工作区间经验库", groupExperience);
   if (workspaceExperience && workspaceExperience.trim()) txt += _memInject("本工作区经验库", workspaceExperience);
+  // Plan A private store: only surface it when the owner gate is open (no gate configured
+  // => surface as a forced summary). When closed, emit nothing (no plaintext leak).
+  if (privateMemory && privateMemory.trim() && !privateGateClosed()) {
+    txt += _memTier("\u79c1\u5bc6\u8bb0\u5fc6\uff08\u4ec5\u4e3b\u4eba\u53ef\u89c1\uff09", privateMemory,
+      (memUsage && typeof memUsage === "object") ? memUsage : {}, LAZY_MEM_THRESHOLD, memTierWin(), true);
+  }
   // Design-doc language: keep filename + body language consistent with the chosen policy.
   const _dl = settings.designLang || "auto";
   if (_dl === "zh") {
@@ -5338,6 +5378,7 @@ async function loadMemoryState(ws) {
   } else {
     groupRules = ""; groupKnowledge = ""; groupExperience = "";
   }
+  privateMemory = await fsRead(`${GLOBAL_ROOT}/private.md`);
   renderRulesBanner();
 }
 // Append `picked` lines to a store file, dedupe (order-preserving). Returns {merged, added} so callers
