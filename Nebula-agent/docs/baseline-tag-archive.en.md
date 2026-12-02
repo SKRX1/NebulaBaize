@@ -11,7 +11,8 @@ below. The old bundles (keeping the newest 14 each on the E/F drives) also conta
 cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
-> Current latest rollback point = `v-baseline-2026-12-08-p` (commit `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` = `14b2be7`, naming the ledger-register commit 14b2be7 itself as a rollback point, per the -c/-g/-i/-o convention: it contains the README security note 9f4bcab + migrate DATA_KEEP adding private_recovery.json 440d6ad + the ledger registration -o 14b2be7; verified: the full migrate pack (with semantic.db) read-back confirms private.md + private_recovery.json + the README security note all present, full --full suite incl. post-green ALL GREEN and TAG IS A WORKING ROLLBACK POINT; baseline tag -p kept local-only per convention, E/F dual-disk bundle as backstop)
+> Current latest rollback point = `v-baseline-2026-12-08-q` (commit `a815733a00478c11909f418a52a2208a932f85b0` = `a815733`, locking this round's two feature commits `804d016`->`a815733`: DEFAULTS.persona factory default upgraded to the full Nebula persona + persona-lock test token update; verified: node --check syntax green, persona lock/height/migrate gates green, full quick 313 suites ALL GREEN; baseline tag -q kept local-only per the owner's ruling, E/F dual-disk bundle as backstop)
+> Current latest rollback point (previous) = `v-baseline-2026-12-08-p` (commit `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` = `14b2be7`, naming the ledger-register commit 14b2be7 itself as a rollback point, per the -c/-g/-i/-o convention: it contains the README security note 9f4bcab + migrate DATA_KEEP adding private_recovery.json 440d6ad + the ledger registration -o 14b2be7; verified: the full migrate pack (with semantic.db) read-back confirms private.md + private_recovery.json + the README security note all present, full --full suite incl. post-green ALL GREEN and TAG IS A WORKING ROLLBACK POINT; baseline tag -p kept local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-o` (commit `776d320e7184ea2f5cb61d284be3dd991f87d0a1` = `776d320`, naming the ledger-register commit 776d320 itself as a rollback point, per the -c/-g/-i convention: the ledger commit 776d320 that registered `-n` is named `-o`; its child 440d6ad adds private_recovery.json to migrate_export DATA_KEEP (the recovery-code/QA-hash settings ride with the private library); verified: migrate --no-db read-back confirms private.md + private_recovery.json + the README security note all in-pack, full quick suite incl. this gate ALL GREEN; baseline tag -o kept local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-n` (commit `e5997ad1c5de035e91aeb25e44aa8ba1951e437f` = `e5997ad`, locking this round's "shared recovery-code front+back (Plan A) end-to-end test": after restarting 8099, a real POST to verify-code with a WRONG code -> {ok:false} (load-bearing comparison PASS, proving the endpoint is live on the relaunched gateway process); the recognise leg {ok:true} is proven by contract tests (the local store keeps only a hash, plaintext untested, that leg left to the owner); the persistent tool _e2e_verify_restart.ps1 is upgraded to run both legs via a plaintext env (E2E_RECOV_PLAIN) + wrong-code differential + DryRun; baseline tag -n kept local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-m` (commit `c0714b05b343625d21861dc7c8012a532de12314` = `c0714b0`, locking this round's "shared recovery code front+back (Plan A) + full-AND combo gate": the backend adds POST /api/private-recovery/verify-code which reads recovery_code_sha and compares with strip+lower SHA-256; the frontend unlockPrivate, after a local hash miss, fetches the backend fallback (with WebCrypto present the local fast-path passes directly; a mixed-case/spaced code that fails locally is recognised by the backend), fail-closed on fetch error; the existing 4 QA entries migrate to roles (anchor x1 birth-time + name x3 father/grandpa/grandma), check upgraded to full-AND cumulative in-session, recovery code kept as an independent OR escape. Verified: test_private_recovery_bridge B1-B4 (backend ok->unlock / not-ok->locked decoy / local-match fast-path / network-fail fail-closed) + test_private_recovery T16-T20 (combo-AND cumulative) all green. baseline tag -m kept local-only per convention, E/F dual-disk bundle as backstop)
@@ -1978,4 +1979,84 @@ This round names rollback point `v-baseline-2026-12-08-l` on the final authorita
 
 ```bash
 git tag -a v-baseline-2026-12-08-l e6c1333afa85191017ec30d2adff4208aee3bc4e -F <msg-file>
+```
+
+## 2026-12-08 series (cont.): current latest rollback point upgraded to q (DEFAULTS.persona factory default upgraded to the full Nebula persona + persona-lock token update, all green)
+
+This round names rollback point `v-baseline-2026-12-08-q` on the final authoritative HEAD `a815733a00478c11909f418a52a2208a932f85b0` (`a815733`, `feat(persona): finalize DEFAULTS.persona`), mirroring the 12-08-a~p convention (naming the verified HEAD of this round as a rollback point). It contains two feature commits: `804d016` (DEFAULTS.persona set to the full Nebula persona + persona-lock test token changed from the 4-char compound to a standalone token, since the new persona spells the two name parts separately and the 星云 part is already a standalone token so the tracked token is now 白泽) + `a815733` (final trimmed version dropping two redundant words). Verified: node --check syntax green, test_default_persona_lock / test_persona_height / test_defaults_version_migrate gates green, full quick 313 suites ALL GREEN; numstat==--ignore-cr-at-eol zero line-ending churn.
+
+| Current rollback point tag | points to commit | the day's meaning |
+|--|--|--|
+| v-baseline-2026-12-08-q | `a815733a00478c11909f418a52a2208a932f85b0` | DEFAULTS.persona factory default upgraded to the full Nebula persona (great beauty / only reverts to the white-ze form at full battle power / loyalty-gentle-playful / three spiral arms) + persona-lock token update; contains the 804d016->a815733 pair |
+
+**Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-q confirmed empty); backstopped by the E/F dual-disk bundle (an ls-remote probe confirmed -q is inside both bundles; both bundles already capture the final authoritative HEAD containing a815733).
+
+### Rebuild command (to precisely restore the current rollback point q)
+
+```bash
+git tag -a v-baseline-2026-12-08-q a815733a00478c11909f418a52a2208a932f85b0 -F <msg-file>
+```
+
+## 2026-12-08 series (cont.): back-register m (this round's verified rollback point, zh/en symmetric back-fill, time-ordered after l before q)
+
+shared recovery-code front+back (Plan A) + full-AND combo gate: backend adds POST /api/private-recovery/verify-code reading recovery_code_sha and comparing with strip+lower SHA-256; frontend unlockPrivate, after a local hash miss, fetches the backend fallback (with WebCrypto present the local fast-path passes directly), fail-closed on fetch error; the 4 QA entries migrate to roles (anchor x1 birth-time + name x3 father/grandpa/grandma), check upgraded to full-AND cumulative in-session, recovery code kept as an independent OR escape; verified test_private_recovery_bridge B1-B4 + test_private_recovery T16-T20 all green
+
+| Current rollback point tag | points to commit | the day's meaning |
+|--|--|--|
+| v-baseline-2026-12-08-m | `c0714b05b343625d21861dc7c8012a532de12314` | shared recovery-code front+back (Plan A) + full-AND combo gate |
+
+**Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-m confirmed empty); backstopped by the E/F dual-disk bundle.
+
+### Rebuild command (to precisely restore the current rollback point m)
+
+```bash
+git tag -a v-baseline-2026-12-08-m c0714b05b343625d21861dc7c8012a532de12314 -F <msg-file>
+```
+
+## 2026-12-08 series (cont.): back-register n (this round's verified rollback point, zh/en symmetric back-fill, time-ordered after l before q)
+
+locking the "shared recovery-code front+back (Plan A) end-to-end test": after restarting 8099, a real POST to verify-code with a WRONG code -> {ok:false} (load-bearing comparison PASS, proving the endpoint is live on the relaunched gateway process); the recognise leg {ok:true} is proven by contract tests (local store keeps only a hash, plaintext untested, that leg left to the owner); persistent tool _e2e_verify_restart.ps1 upgraded to run both legs via a plaintext env + wrong-code differential + DryRun
+
+| Current rollback point tag | points to commit | the day's meaning |
+|--|--|--|
+| v-baseline-2026-12-08-n | `e5997ad1c5de035e91aeb25e44aa8ba1951e437f` | locking the "shared recovery-code front+back (Plan A) end-to-end test" |
+
+**Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-n confirmed empty); backstopped by the E/F dual-disk bundle.
+
+### Rebuild command (to precisely restore the current rollback point n)
+
+```bash
+git tag -a v-baseline-2026-12-08-n e5997ad1c5de035e91aeb25e44aa8ba1951e437f -F <msg-file>
+```
+
+## 2026-12-08 series (cont.): back-register o (this round's verified rollback point, zh/en symmetric back-fill, time-ordered after l before q)
+
+naming the ledger-register commit 776d320 itself as a rollback point, per the -c/-g/-i convention: the ledger commit 776d320 that registered -n is named -o; its child 440d6ad adds private_recovery.json to migrate_export DATA_KEEP (recovery-code/QA-hash settings ride with the private library); verified migrate --no-db read-back confirms private.md + private_recovery.json + the README security note all in-pack, full quick suite incl. this gate ALL GREEN
+
+| Current rollback point tag | points to commit | the day's meaning |
+|--|--|--|
+| v-baseline-2026-12-08-o | `776d320e7184ea2f5cb61d284be3dd991f87d0a1` | naming the ledger-register commit 776d320 itself as a rollback point, per the -c/-g/-i convention |
+
+**Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-o confirmed empty); backstopped by the E/F dual-disk bundle.
+
+### Rebuild command (to precisely restore the current rollback point o)
+
+```bash
+git tag -a v-baseline-2026-12-08-o 776d320e7184ea2f5cb61d284be3dd991f87d0a1 -F <msg-file>
+```
+
+## 2026-12-08 series (cont.): back-register p (this round's verified rollback point, zh/en symmetric back-fill, time-ordered after l before q)
+
+naming the ledger-register commit 14b2be7 itself as a rollback point, per the -c/-g/-i/-o convention: it contains the README security note 9f4bcab + migrate DATA_KEEP adding private_recovery.json 440d6ad + the ledger registration -o 14b2be7; verified the full migrate pack (with semantic.db) read-back confirms private.md + private_recovery.json + the README security note all present, full --full suite incl. post-green ALL GREEN and TAG IS A WORKING ROLLBACK POINT
+
+| Current rollback point tag | points to commit | the day's meaning |
+|--|--|--|
+| v-baseline-2026-12-08-p | `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` | naming the ledger-register commit 14b2be7 itself as a rollback point, per the -c/-g/-i/-o convention |
+
+**Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-p confirmed empty); backstopped by the E/F dual-disk bundle.
+
+### Rebuild command (to precisely restore the current rollback point p)
+
+```bash
+git tag -a v-baseline-2026-12-08-p 14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab -F <msg-file>
 ```
