@@ -51,24 +51,21 @@
       "args": [
         "E:\\Nebula\\NebulaBaize\\Nebula-agent\\servers\\schedule_server.py"
       ],
-      "cwd": "E:\\Nebula\\NebulaBaize\\Nebula-agent",
-      "enabled": false
+      "cwd": "E:\\Nebula\\NebulaBaize\\Nebula-agent"
     },
     "skillhub": {
       "command": "E:\\Nebula\\NebulaBaize\\Nebula-agent\\.venv\\Scripts\\python.exe",
       "args": [
         "E:\\Nebula\\NebulaBaize\\Nebula-agent\\servers\\skillhub_server.py"
       ],
-      "cwd": "E:\\Nebula\\NebulaBaize\\Nebula-agent",
-      "enabled": false
+      "cwd": "E:\\Nebula\\NebulaBaize\\Nebula-agent"
     },
     "registry": {
       "command": "E:\\Nebula\\NebulaBaize\\Nebula-agent\\.venv\\Scripts\\python.exe",
       "args": [
         "E:\\Nebula\\NebulaBaize\\Nebula-agent\\servers\\registry_server.py"
       ],
-      "cwd": "E:\\Nebula\\NebulaBaize\\Nebula-agent",
-      "enabled": false
+      "cwd": "E:\\Nebula\\NebulaBaize\\Nebula-agent"
     },
     "example-server": {
       "command": "E:\\Nebula\\NebulaBaize\\Nebula-agent\\.venv\\Scripts\\python.exe",
@@ -76,8 +73,7 @@
         "E:\\Nebula\\NebulaBaize\\Nebula-agent\\skills/example_server.py"
       ],
       "cwd": "E:\\Nebula\\NebulaBaize\\Nebula-agent\\skills",
-      "_skill": "example",
-      "enabled": false
+      "_skill": "example"
     }
   },
   "mcp": {
