@@ -142,5 +142,101 @@ console.log("\n=== T4. 取消确认：askConfirm 取消 → 根本不发 reload 
     h.calls.every((c) => !c.url.includes("servers/reload")), JSON.stringify(h.calls.map((c) => c.url)));
 }
 
+
+// ── T5/T6/T7 「精简模式」总开关行为（2026-12）──────────────────────────────
+// 独立可控 harness：世界初始=三个管理 server 都在跑（leanModeOn=false）。
+// POST api/servers/lean 成功后世界切到「管理 server 不在运行清单」（leanModeOn=true），
+// 这正是后端 resolve_servers 删条目后的真实可见效果——所以前端 leanModeOn 会真实翻转，
+// 证明它锁的是「从运行清单缺失=已禁用」这条真实信号，而非硬编码。
+function bootLean(opts = {}) {
+  let navErrors = 0;
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", (e) => { if (/navigation/i.test(String(e && e.message))) navErrors++; });
+  const dom = new JSDOM(html, { url: "http://127.0.0.1:8099/", runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: vc });
+  const win = dom.window;
+  win.TextDecoder = TextDecoder; win.TextEncoder = TextEncoder; win.AbortController = AbortController;
+  win.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent() { return false; } });
+  win.IntersectionObserver = class { constructor(cb){this.cb=cb;} observe(){} unobserve(){} disconnect(){} takeRecords(){return [];} };
+  win.requestAnimationFrame = (cb) => setTimeout(() => cb(Date.now()), 0);
+  win.cancelAnimationFrame = (id) => clearTimeout(id);
+  const calls = [];
+  const world = { managementRunning: opts.initiallyRunning !== false };   // initial: all management servers up
+  const MANAGEMENT = ["registry", "schedule", "skillhub"];
+  win.fetch = async (url, o) => {
+    const u = String(url);
+    const method = (o && o.method) || "GET";
+    calls.push({ url: u, method, body: o && o.body });
+    if (u.includes("servers/lean")) {
+      let lean = null;
+      try { lean = JSON.parse(String(o.body)).lean; } catch (e) {}
+      if (opts.leanOk !== false) { world.managementRunning = !lean; }   // toggling on drops them; off restores
+      return { ok: opts.leanOk !== false, status: opts.leanOk === false ? 500 : 200,
+               json: async () => opts.leanOk === false ? { ok: false, error: "boom" }
+                                                        : { ok: true, lean, changed: lean ? MANAGEMENT : [], servers: [], tools: 0 } };
+    }
+    if (u.includes("mcp")) {
+      const core = [{ name: "filesystem", status: "ready", transport: "stdio", tools: [{ tool: "read" }], info: {} },
+                    { name: "shell", status: "ready", transport: "stdio", tools: [{ tool: "exec" }], info: {} }];
+      const mgmt = MANAGEMENT.map((n) => ({ name: n, status: "ready", transport: "stdio", tools: [{ tool: "x" }], info: {} }));
+      return { ok: true, status: 200, json: async () => ({ servers: world.managementRunning ? core.concat(mgmt) : core, tools: {} }) };
+    }
+    if (u.endsWith("settings")) return { ok: true, status: 200, json: async () => ({ shared: false }) };
+    return { ok: true, status: 200, json: async () => ({}) };
+  };
+  let appCode = fs.readFileSync(path.join(WEB, "app_utils.js"), "utf8") + "\n" + appSrc;
+  appCode += `
+;window.__api = { toggleLeanMode, leanModeOn, updateLeanToggle, loadMcp, $ };`;
+  win.eval(i18nSrc);
+  win.eval(appCode);
+  return { win, calls, navErrors: () => navErrors, api: win.__api, world };
+}
+
+console.log("\n=== T5. 开启精简：POST api/servers/lean {lean:true} -> 管理 server 从运行清单消失 -> leanModeOn 翻真 ===");
+{
+  const h = bootLean({ initiallyRunning: true });
+  await h.api.loadMcp();                                   // seed: all management servers present
+  check("初始态：三个管理 server 在运行清单 -> leanModeOn=false",
+    h.api.leanModeOn() === false, "leanModeOn=" + h.api.leanModeOn());
+  const p = h.api.toggleLeanMode(null);                    // btn=null 跳过 busy 分支
+  await clickConfirm(h.win);                               // 真点确认「开启」
+  await p;
+  const leanCall = h.calls.find((c) => c.url.includes("servers/lean"));
+  check("点击后打到 api/servers/lean 且为 POST", !!leanCall && leanCall.method === "POST", JSON.stringify(leanCall));
+  check("请求体带 lean:true（开=隐藏）", !!leanCall && JSON.parse(String(leanCall.body)).lean === true, leanCall && String(leanCall.body));
+  await h.api.loadMcp();
+  check("成功后 leanModeOn 翻真（从运行清单缺失=已禁用，信号真实）",
+    h.api.leanModeOn() === true, "leanModeOn=" + h.api.leanModeOn());
+  check("全程无整页导航、无 restart 端点",
+    h.navErrors() === 0 && h.calls.every((c) => !/restart/i.test(c.url)), JSON.stringify(h.calls.map((c) => c.url)));
+}
+
+console.log("\n=== T6. 关闭精简：leanModeOn=true 时点击 -> lean:false 恢复 -> leanModeOn 翻假 ===");
+{
+  const h = bootLean({ initiallyRunning: false });         // world already lean (mgmt absent)
+  await h.api.loadMcp();
+  check("初始态：管理 server 不在运行清单 -> leanModeOn=true",
+    h.api.leanModeOn() === true, "leanModeOn=" + h.api.leanModeOn());
+  const p = h.api.toggleLeanMode(null);
+  await clickConfirm(h.win);
+  await p;
+  const leanCall = h.calls.find((c) => c.url.includes("servers/lean"));
+  check("关闭请求带 lean:false（关=恢复）", !!leanCall && JSON.parse(String(leanCall.body)).lean === false, leanCall && String(leanCall.body));
+  await h.api.loadMcp();
+  check("关闭后 leanModeOn 翻假（管理 server 回到运行清单）",
+    h.api.leanModeOn() === false, "leanModeOn=" + h.api.leanModeOn());
+}
+
+console.log("\n=== T7. 取消确认：askConfirm 取消 -> 根本不发 lean 请求（防误点；与 reload 同款防护） ===");
+{
+  const h = bootLean({ initiallyRunning: true });
+  await h.api.loadMcp();
+  const before = h.api.leanModeOn();
+  const p = h.api.toggleLeanMode(null);
+  await rejectConfirm(h.win);
+  await p;
+  check("取消后不发任何 api/servers/lean 请求", h.calls.every((c) => !c.url.includes("servers/lean")), JSON.stringify(h.calls.map((c) => c.url)));
+  check("取消后 leanModeOn 未被改动", h.api.leanModeOn() === before, "before=" + before);
+}
+
 console.log("\n" + (FAILURES.length ? "MCP-RELOAD-JSDOM: " + FAILURES.length + " FAILED -> " + FAILURES.join(" | ") : "MCP-RELOAD-JSDOM: ALL GREEN"));
 process.exit(FAILURES.length ? 1 : 0);

@@ -3832,6 +3832,13 @@ class GatewayHandler(BaseHTTPRequestHandler):
             body = self._read_json()
             self._json(200, reg.test_server(body.get("spec") or body))
             return
+        # [精简模式 2026-12] one switch that batch-writes "enabled": false onto the
+        # management / config servers, then rebuilds the executor so the tool surface
+        # shrinks (or returns) without a gateway restart. Body: {"lean": true|false}.
+        if rest[0] == "lean" and method == "POST":
+            body = self._read_json() or {}
+            self._json(200, self._api_servers_lean(bool(body.get("lean"))))
+            return
         if rest[0] == "reload" and method == "POST":
             self._json(200, self._reload_executor())
             return
@@ -3846,6 +3853,69 @@ class GatewayHandler(BaseHTTPRequestHandler):
         else:
             self._json(405, {"error": {"type": "method_not_allowed",
                                        "message": f"{method} not allowed"}})
+
+    # Management / configuration servers that "lean mode" toggles. These expose only
+    # low-frequency admin tools (add a schedule, edit MCP config, install a skill); their
+    # schemas ride along in EVERY prefill otherwise. Kept as an explicit allowlist so the
+    # switch can never touch the always-needed core (filesystem / shell / memory / browser
+    # / websearch). Order is stable so the response list is deterministic for tests + UI.
+    LEAN_SERVERS = ("registry", "schedule", "skillhub")
+
+    def _api_servers_lean(self, lean: bool) -> dict:
+        """Toggle "lean mode": set "enabled": false on the LEAN_SERVERS entries in
+        mcp_servers.json (or remove that field to bring them back), then rebuild the
+        executor so the change is live immediately -- no gateway restart.
+
+        This is a single atomic read-modify-write of the config: only the one "enabled"
+        key on those three entries changes, every other field of every entry is preserved
+        because a JSON object round-trip keeps unknown keys. resolve_servers drops an entry
+        ONLY when it carries an explicit "enabled": false, so "off" (writing the field)
+        hides those tools and "on" (removing it) restores them; an untouched config keeps
+        every server -- the default never silently hides a tool.
+
+        SAFE for scheduling: already-scheduled jobs run in this process via SchedulerHost,
+        which reads schedule.entries from the config directly -- it does NOT go through the
+        MCP schedule server. Disabling that server hides only its model-facing tools; it
+        never stops a job that is already on the calendar from firing.
+        """
+        path = self.state.config_path
+        if not path:
+            return {"ok": False, "error": "no config path configured"}
+        try:
+            from config_loader import load_config
+            cfg = load_config(path) or {}
+            key = "mcpServers" if "mcpServers" in cfg else ("mcp_servers" if "mcp_servers" in cfg else "mcpServers")
+            servers = cfg.get(key) or {}
+            changed = []
+            for name in self.LEAN_SERVERS:
+                entry = servers.get(name)
+                if not isinstance(entry, dict):
+                    continue                      # server absent: nothing to toggle
+                if lean:
+                    if entry.get("enabled") is not False:
+                        entry["enabled"] = False
+                        changed.append(name)
+                else:
+                    if "enabled" in entry:
+                        del entry["enabled"]
+                        changed.append(name)
+            if changed:
+                cfg[key] = servers
+                backup = f"{path}.bak-lean"
+                try:
+                    shutil.copy2(path, backup)
+                except Exception as e:
+                    print("[lean] backup skipped: %s" % e, file=sys.stderr)
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(cfg, f, ensure_ascii=False, indent=2)
+            # Rebuild the executor regardless: if nothing changed the reload is a harmless
+            # no-op re-spawn, and it guarantees the live tool surface matches the file.
+            reload_res = self._reload_executor()
+            return {"ok": bool(reload_res.get("ok")), "lean": lean,
+                    "changed": changed, "servers": reload_res.get("servers"),
+                    "tools": reload_res.get("tools"), "file": path}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
 
     def _api_skills(self, method: str, rest: list):
         reg = self.state.registry

@@ -941,6 +941,7 @@ function renderMcp() {
       (s.tools.length ? `<div class="mcp-server__tools">${s.tools.map((tl) => `<span class="chip" title="${esc(tl.description || "")}">${esc(tl.tool)}</span>`).join("")}</div>` : "") +
       `</div>`;
   }).join("");
+  updateLeanToggle();
 }
 
 
@@ -967,9 +968,55 @@ async function reloadMcpServers(btn) {
     if (btn) { btn.disabled = false; delete btn.dataset.busy; }
   }
 }
+
+// ------------------------------------------------------------------ Lean mode (MCP tool-surface)
+// One switch that hides the low-frequency management / configuration servers (the backend
+// allowlist: registry / schedule / skillhub). The backend POST /api/servers/lean atomically
+// writes "enabled": false onto exactly those entries in mcp_servers.json and rebuilds the
+// executor, so the change is live immediately with NO gateway restart. Off removes the field,
+// restoring every server; the default (no field) keeps them all, so this never silently
+// hides a core tool. Background scheduling is unaffected: jobs run via the in-process
+// SchedulerHost, not via the MCP schedule server.
+const MCP_MANAGEMENT_SERVERS = ["registry", "schedule", "skillhub"];   // must match the backend LEAN_SERVERS allowlist
+function leanModeOn() {
+  // A management server that was disabled never reaches the running executor, so its absence
+  // from the live list is the ground truth for "lean mode is on". All-present => off.
+  const have = new Set(((mcpInfo && mcpInfo.servers) || []).map((s) => s.name));
+  return MCP_MANAGEMENT_SERVERS.some((n) => !have.has(n));
+}
+function updateLeanToggle() {
+  const btn = $("mcp-lean"); if (!btn) return;
+  const on = leanModeOn();
+  btn.setAttribute("aria-checked", String(on));
+  // tooltip names the NEXT action, so it always matches what the click will do.
+  const tip = $("mcp-lean"); if (tip) tip.title = t(on ? "mon.mcp.lean.off" : "mon.mcp.lean.on");
+  btn.dataset.busy = "";
+}
+async function toggleLeanMode(btn) {
+  const turningOn = !leanModeOn();
+  if (!(await askConfirm(turningOn ? t("mon.mcp.lean.confirm.on") : t("mon.mcp.lean.confirm.off")))) return;
+  if (btn) { btn.disabled = true; btn.dataset.busy = "1"; }
+  try {
+    const r = await fetch("api/servers/lean", {method: "POST", headers: headers(true), body: JSON.stringify({lean: turningOn})});
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) {
+      await loadMcp();   // re-poll so the toggle + server list reflect the new running surface
+      toast("success", t("mon.mcp.lean.toast", {n: (d.changed || []).length}));
+    } else {
+      toast("error", t("mon.mcp.lean.fail"), (d && d.error) ? d.error : ("HTTP " + r.status));
+    }
+  } catch (e) {
+    toast("error", t("mon.mcp.lean.fail"), String(e && e.message ? e.message : e));
+  } finally {
+    if (btn) { btn.disabled = false; btn.dataset.busy = ""; }
+    updateLeanToggle();
+  }
+}
 document.addEventListener("DOMContentLoaded", function () {
   var _mr = $("mcp-reload");
   if (_mr) _mr.addEventListener("click", function () { reloadMcpServers(_mr); });
+  var _ml = $("mcp-lean");
+  if (_ml) _ml.addEventListener("click", function () { toggleLeanMode(_ml); });
 });
 
 // ------------------------------------------------------------------ Model settings (GET / POST /config, #564)
