@@ -84,7 +84,7 @@ appCode += `
   setSessions: (s) => { sessions = s; }, setActiveId: (id) => { activeId = id; },
   setMcpTools: (n) => { mcpInfo.tools = n; }, getMcpTools: () => mcpInfo.tools,
   MEMORY_STORES, SOFT_BUDGET, MEMORY_ORDER, GLOBAL_ROOT, safeGroup, groupDir, storePath, auditPath,
-  extractMemoryProposals,
+  extractMemoryProposals, parseMemoryScope,
   maybeProposeMemory, loadMemoryState, mergeMemoryInto, appendMemoryAudit,
   undoAutoMemory, loadPendingDrafts, approveMemoryDraft, discardMemoryDraft,
   tidyMemory, parseAudit, archiveAutoEntry, renderAutoMemoryCard,
@@ -225,6 +225,42 @@ console.log("\n=== 5. one message with all three fences writes all three files =
   check("rules file has r-main", /r-main/.test(disk(fileOf("rules"))));
   check("knowledge file has k-main", /k-main/.test(disk(fileOf("knowledge"))));
   check("experience file has e-main", /e-main/.test(disk(fileOf("experience"))));
+}
+
+// ================================================================ 5b. auto-classification: [global] opt-in
+console.log("\n=== 5b. auto-classification: a [global]-marked line opts UP to the global store ===");
+{
+  check("parse: [global] -> global, marker stripped",
+        api.parseMemoryScope("[global] universal rule").scope === "global" && api.parseMemoryScope("[global] universal rule").text === "universal rule");
+  check("parse: [workspace] -> workspace, marker stripped",
+        api.parseMemoryScope("[workspace] local rule").scope === "workspace" && api.parseMemoryScope("[workspace] local rule").text === "local rule");
+  check("parse: NO marker -> workspace (byte-identical default; load-bearing)",
+        api.parseMemoryScope("plain rule").scope === "workspace" && api.parseMemoryScope("plain rule").text === "plain rule");
+  check("parse: [global] empty body -> workspace + empty text",
+        api.parseMemoryScope("[global]   ").scope === "workspace" && api.parseMemoryScope("[global]   ").text === "");
+
+  setup({}, "");
+  api.setSettings({ autoMemory: true });
+  await api.maybeProposeMemory({ role: "assistant", text: "done\n\n```propose-rules\n- [global] UNIVERSAL-GLOBAL-MARKER\n- LOCAL-WS-MARKER\n```\n" });
+  check("[global] line lands in the GLOBAL store",
+        /UNIVERSAL-GLOBAL-MARKER/.test(disk(api.storePath("rules", "global", WS))), JSON.stringify(disk(api.storePath("rules", "global", WS))));
+  check("[global] line NOT duplicated into workspace store",
+        !/UNIVERSAL-GLOBAL-MARKER/.test(disk(fileOf("rules"))), JSON.stringify(disk(fileOf("rules"))));
+  check("unmarked line still lands in workspace store (default unchanged)",
+        /LOCAL-WS-MARKER/.test(disk(fileOf("rules"))), JSON.stringify(disk(fileOf("rules"))));
+  check("globalRules var updated after an auto [global] write",
+        /UNIVERSAL-GLOBAL-MARKER/.test(api.getGlobalRules() || ""), String(api.getGlobalRules()));
+  api.setGlobalRules("");
+
+  setup({}, "");
+  api.setSettings({ autoMemory: false, autoRulesMemory: false });
+  await api.maybeProposeMemory({ role: "assistant", text: "done\n\n```propose-rules\n- [global] OFFGLOBAL-MARKER\n```\n" });
+  const draftTxt = api.getPendingDraft().join("\n");
+  check("OFF: [global] demoted into workspace draft (no data dropped)",
+        /OFFGLOBAL-MARKER/.test(draftTxt), JSON.stringify(draftTxt));
+  check("OFF: the [global] marker stripped from the draft",
+        !/\[global\]/.test(draftTxt), JSON.stringify(draftTxt));
+  api.setSettings({ autoMemory: true });
 }
 
 // ================================================================ 6. panel render + weekly + archive

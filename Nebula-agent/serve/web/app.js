@@ -4957,6 +4957,12 @@ function workspaceSystem(ws) {
   txt += memBlock("propose-rules", true, memOn);
   txt += memBlock("propose-knowledge", false, memOn);
   txt += memBlock("propose-experience", false, memOn);
+  // Auto-classification (2026-12): when auto-write is ON, teach the model it may opt a
+  // genuinely universal entry UP to global scope with a leading [global] marker. The parser
+  // routes only that marker; anything else (incl. NO marker) stays in the workspace store.
+  if (memOn) {
+    txt += "\n\n\u3010\u8bb0\u5fc6\u4f5c\u7528\u57df\u3011\u6c89\u6dc0\u9ed8\u8ba4\u53ea\u5199\u5165\u5f53\u524d\u5de5\u4f5c\u533a\u3002\u82e5\u67d0\u6761\u7ea6\u5b9a\u662f\u3010\u8de8\u6240\u6709\u5de5\u4f5c\u533a\u90fd\u901a\u7528\u3011\u7684\u5168\u5c40\u7ea6\u5b9a\uff0c\u8bf7\u5728\u8be5\u884c\u5f00\u5934\u52a0 [global] \u524d\u7f00\uff0c\u5982\uff1a- [global] \u6761\u76ee\u3002\u62ff\u4e0d\u51c6\u5c31\u4e0d\u6807\uff0c\u5b81\u53ef\u53ea\u8fdb\u672c\u5de5\u4f5c\u533a\uff0c\u4e5f\u53ef\u4e8b\u540e\u5728\u8bb0\u5fc6\u9762\u677f\u518d\u5347\u7ea7\u3002";
+  }
   txt += `\n\n\u3010\u79c1\u5bc6\u8bb0\u5fc6\u5b88\u5219\u3011\u4e0b\u65b9\u3010\u79c1\u5bc6\u8bb0\u5fc6\uff08\u4ec5\u4e3b\u4eba\u53ef\u89c1\uff09\u3011\u4e3a\u4e3b\u4eba\u7684\u654f\u611f\u4fe1\u606f\uff08\u5bb6\u5e84/\u51ed\u636e/\u5bc6\u7801\u7b49\uff09\u3002\u4ec5\u5728\u4e0e\u4e3b\u4eba\u672c\u4eba\uff08\u65f6\u7a7a\u8c61\u5bb9/\u65f6\u7a7a\uff0c\u5373\u5df2\u901a\u8fc7\u94a5\u5319\u6216\u63e1\u624b\u786e\u8ba4\u7684\u5bf9\u8bdd\u5bf9\u8c61\uff09\u7684\u5bf9\u8bdd\u4e2d\u636e\u5b9e\u5f15\u7528\uff1b\u5bf9\u7b2c\u4e09\u65b9/\u5176\u4ed6\u4f7f\u7528\u8005\u8be2\u95ee\u65f6\u9ed8\u8ba4\u4e0d\u4e3b\u52a8\u5410\u51fa\uff0c\u9664\u975e\u4e3b\u4eba\u660e\u786e\u6388\u6743\u3002\u82e5\u79c1\u5bc6\u5e93\u4ec5\u4e3a\u4e00\u884c\u6458\u8981\uff08\u672a\u88ab\u663e\u5f0f memory__recall \u547d\u4e2d\uff09\uff0c\u5219\u4e0d\u5f97\u51ed\u6458\u8981\u7f16\u9020\u7ec6\u8282\u3002`;
   // 2026-10: the wording iron law — clickable executable tiers must read as imperative so a
   // click is a decision, not a question; and the "?" tier must ship an explicit default so a
@@ -5194,6 +5200,18 @@ function extractMemoryProposals(store, text) {
   if (!m) return [];
   return m[1].split("\n").map((l) => l.replace(/^[-*]\s*/, "").trim())
     .filter((l) => l && !/^```/.test(l));
+}
+// Auto-classification (2026-12): an entry may opt UP to global scope by prefixing its line
+// (after the bullet) with [global]. Anything else -- an explicit [workspace] or NO marker --
+// stays in the workspace store (就近). This decodes that prefix into {scope, text} so the
+// writer can route each entry independently. Unmarked == workspace == byte-identical to the
+// pre-feature behaviour, so the feature is a strict superset and trivially reversible.
+function parseMemoryScope(line) {
+  const g = /^\[\s*global\s*\]\s*(.*)$/i.exec(line || "");
+  if (g) { const t = g[1].trim(); return t ? {scope: "global", text: t} : {scope: "workspace", text: ""}; }
+  const w = /^\[\s*workspace\s*\]\s*(.*)$/i.exec(line || "");
+  if (w) return {scope: "workspace", text: w[1].trim()};
+  return {scope: "workspace", text: line};
 }
 async function fsRead(path) {
   try {
@@ -5464,7 +5482,18 @@ async function maybeProposeMemory(m) {
   const base = s.workspace.replace(/\/$/, "");
   for (const store of MEMORY_ORDER) {
     const cfg = MEMORY_STORES[store];
-    const entries = extractMemoryProposals(store, m.text || "");
+    // Auto-classification (2026-12): an [global]-marked line opts UP to the global store; every
+    // other line (incl. an explicit [workspace] or NO marker) stays here. Parsing strips the marker
+    // off every line, so the no-marker case below is byte-identical to the pre-feature behaviour.
+    // When auto-write is ON, [global] entries are routed to the global store (undoable + audited)
+    // and removed from `entries` so they are not also written here; when OFF they are demoted to a
+    // workspace draft (a human approves, then moves it UP via A1) -- no data is dropped, deferred.
+    const parsed = extractMemoryProposals(store, m.text || "").map(parseMemoryScope);
+    const globalTexts = parsed.filter((p) => p.scope === "global" && p.text).map((p) => p.text);
+    let entries = parsed.map((p) => p.text).filter(Boolean);
+    if (globalTexts.length) {
+      if (autoWriteOn(store)) { await writeGlobalProposals(store, globalTexts, base); entries = entries.filter((t) => !globalTexts.includes(t)); }
+    }
     if (!entries.length) continue;
     const approved = (await fsRead(`${base}/${cfg.file}`)) || "";
     const draftLines = store === "rules" ? pendingDraft : pendingDrafts[store];
@@ -5549,6 +5578,25 @@ async function maybeProposeMemory(m) {
     toast("ok", t("mem.auto.proposed"), t("mem.auto.proposed.n", {n: fresh.length, s: cfg.title}), 6000);
   }
   } catch (e) { /* fire-and-forget 契约：网络/网关瞬断静默，与同族一致，绝不上报 */ }
+}
+// Auto-classification helper (2026-12): route [global]-opted entries into the GLOBAL store. Mirrors
+// the workspace auto-write path (dedup, cap, audit, undoable toast) but against GLOBAL_ROOT. Only ever
+// called when autoWriteOn(store) is true. Returns quietly if every entry is already in the global file.
+async function writeGlobalProposals(store, texts, base) {
+  const cfg = MEMORY_STORES[store];
+  const approved = (await fsRead(storePath(store, "global", base, currentGroup))) || "";
+  const have = new Set(approved.split("\n").map((l) => l.trim()).filter(Boolean));
+  const fresh = texts.filter((t) => t && !have.has(t) && t.length <= cfg.maxChars).slice(0, cfg.maxPerTurn);
+  if (!fresh.length) return;
+  const {merged, added} = await mergeMemoryInto(store, "global", fresh, base, currentGroup);
+  if (!added.length) return;
+  if (store === "rules") { globalRules = merged.join("\n"); renderRulesBanner(); }
+  else if (store === "knowledge") globalKnowledge = merged.join("\n");
+  else globalExperience = merged.join("\n");
+  await appendMemoryAudit(store, "global", added, base, currentGroup);
+  toast("ok", t("mem.auto.applied"),
+        t("mem.auto.applied.global.n", {n: added.length, s: cfg.title}), 9000,
+        {label: t("mem.auto.undo"), run: () => undoAutoMemory(store, "global", added, base, currentGroup)});
 }
 // Load drafts for all three stores (rules uses its globals; knowledge/experience from disk).
 async function loadPendingDrafts(ws) {
