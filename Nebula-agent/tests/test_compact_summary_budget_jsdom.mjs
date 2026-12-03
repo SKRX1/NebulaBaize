@@ -63,6 +63,7 @@ win.eval(appCode + `
   compactSummaryMaxTokens,
   setMaxCtx: (v) => { maxCtx = v; },
   setBudget: (v) => { settings.compactSummaryBudget = v; },
+  loadDrawer: (s) => loadDrawer(s),
   MIN: COMPACT_SUMMARY_BUDGET_MIN, MAX: COMPACT_SUMMARY_BUDGET_MAX, DEF: COMPACT_SUMMARY_BUDGET_DEF,
 };`);
 const api = win.__api;
@@ -157,8 +158,11 @@ if (csInp) {
 // loadDrawer hydrates #s-csbudget; collectSettings writes compactSummaryBudget; and
 // s-setdefault snapshots the WHOLE settings object into sampling.default (a full JSON of
 // settings) -- so no per-field special case is needed; removing any link breaks the baseline.
-check("S6.1 loadDrawer hydrates #s-csbudget",
-      appCode.indexOf('$("s-csbudget").value') >= 0);
+// S6.1 locks the ASSIGNMENT form (value = ), not a bare read. The bug hid behind a loose
+// substring check because outputs() only READS $("s-csbudget").value; a write-back is what
+// stops the snap-to-8192. A field that only reads (no assign) must turn this red.
+check("S6.1 loadDrawer assigns #s-csbudget.value (real write-back, not just a read)",
+      appCode.indexOf('$("s-csbudget").value = ') >= 0);
 check("S6.2 collectSettings writes compactSummaryBudget",
       appCode.indexOf('compactSummaryBudget: (+$("s-csbudget").value') >= 0);
 check("S6.3 s-setdefault snapshots the whole settings into sampling.default (double-layer baseline)",
@@ -188,5 +192,37 @@ if (csInp) {
 }
 
 
+// --- S8 (BUGFIX 2026-12): loadDrawer must WRITE the stored value back into the box. The
+//     reported bug: "set a smaller value, click Apply, it snaps straight back to 8192". Root
+//     cause: s-apply writes compactSummaryBudget but loadDrawer never hydrated #s-csbudget, so
+//     reopening showed the DEFAULTS 8192. This is a BEHAVIOURAL test -- it actually calls
+//     loadDrawer and reads the box. Static wiring alone (S6.1) would not catch a missing write.
+{
+  const base = {
+    thinking: "high", temperature: 0.7, top_p: 0.95, top_k: 40, max: "", maxCeiling: "", seed: "",
+    thinkBudget: "", answerFloor: "", show: false, esp: false, mcp: false, recall: false,
+    autolearn: false, autoMemory: false, memCompactIdleSec: 30, memActivityGraceSec: 30,
+    memRulesMaxLines: 400, memKbMaxLines: 500, memExpMaxLines: 500, memTierWindow: 20,
+    autoRulesMemory: false, memCompactLLM: true, autocompact: true, autosteps: false,
+    autostepsRec: true, hideavoid: false, autoresume: true, compactResume: true, autofix: false,
+    autoVerifyFix: true, compactPct: 80, speedDropPct: 80, compactTarget: 5, precondenseMax: 2,
+    sparkFreezeN: 30, sparkMaxBars: 30, personaTokenWarn: 600, memCompactChunkTokens: 0,
+    memCompactReservePct: 25, autoresumeMax: 24, emptyRoundMax: 12, contentionMax: 2,
+    earlyDoneCap: 2, ctxRefBudget: 6000, archiveOn: true, cnThink: false, stepsFold: true,
+    ledgerShowCards: false, debugFold: true, dedupeOn: true, dedupeBar: 384, memFold: false,
+    designLang: "auto", designAuto: true, persona: "x", personaHeight: 0, personaPresets: [],
+  };
+  // loadDrawer's TAIL calls renderArchiveManager()/renderLedgerManager(), which touch globals
+  // this harness does not expose (-> _memEstTokens ReferenceError). Those run AFTER the
+  // #s-csbudget write-back, so we swallow that unrelated tail throw and read the box value,
+  // which loadDrawer has already assigned before the tail runs.
+  const hydrate = (val) => { try { api.loadDrawer(Object.assign({}, base, { compactSummaryBudget: val })); } catch (e) { /* tail side-effect only */ } return $("s-csbudget").value; };
+  const h1 = hydrate(4096);
+  check("S8.1 loadDrawer writes the stored 4096 back into the box (the bugfix)", h1 === "4096", "box=" + h1);
+  const h2 = hydrate(undefined);
+  check("S8.2 undefined stored value hydrates to the factory default (safety net)", h2 === String(api.DEF), "box=" + h2);
+  const h3 = hydrate(99999);
+  check("S8.3 out-of-range stored value hydrates to DEF (clamp mirrors the write path)", h3 === String(api.DEF), "box=" + h3);
+}
 console.log("\nCOMPACT-SUMMARY-BUDGET: " + (FAILURES.length ? "FAILURES: " + FAILURES.join(", ") : "ALL PASSED"));
 process.exit(FAILURES.length ? 1 : 0);

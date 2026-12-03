@@ -10794,6 +10794,13 @@ function loadDrawer(s = settings) {
   var mr = (+s.memCompactReservePct >= 5) ? Math.min(50, +s.memCompactReservePct) : 25;
   $("s-memreserve").value = mr;
   $("o-memreserve").textContent = mr + "%";
+  // [bugfix 2026-12] csbudget is written by s-apply but loadDrawer never wrote it back into
+  // the box, so reopening the drawer showed DEFAULTS (8192) -> "set smaller, click Apply, it
+  // snaps straight back". Hydrate it like its sibling number boxes above; the [MIN,MAX] guard
+  // mirrors collectSettings' write-path guard (same source of truth).
+  var cs = (+s.compactSummaryBudget >= COMPACT_SUMMARY_BUDGET_MIN && +s.compactSummaryBudget <= COMPACT_SUMMARY_BUDGET_MAX) ? +s.compactSummaryBudget : COMPACT_SUMMARY_BUDGET_DEF;
+  $("s-csbudget").value = cs;
+  $("o-csbudget").textContent = cs + " tok \u2248 " + (cs * TOKEN_CHARS_PER_TOKEN) + " \u5b57";
   $("s-archiveon").setAttribute("aria-checked", String(s.archiveOn !== false));
   renderArchiveManager();   // fire-and-forget: refresh the cold-archive panel
   renderLedgerManager();    // fire-and-forget: refresh the fold-ledger panel (layer-3 consumer)
