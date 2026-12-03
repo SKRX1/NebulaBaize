@@ -848,7 +848,7 @@
 
       "drawer.compacttarget.hint": "\u53ea\u7ba1\u3010\u9010\u5b57\u4fdd\u7559\u7684\u8fd1\u671f\u539f\u6587\u3011\u8fd9\u4e00\u6bb5\u5360\u7a97\u53e3\u7684\u6bd4\u4f8b\uff0c\u5de6\u6ed1=\u538b\u5f97\u66f4\u72e0\u3001\u53f3\u6ed1=\u4fdd\u7559\u66f4\u591a\u3002\u6ce8\u610f\uff1a\u300c\u538b\u7f29\u540e\u7684\u5bf9\u8bdd\u5386\u53f2\u300d\u5176\u5b9e=\u6458\u8981+\u8fd9\u90e8\u5206\u9010\u5b57tail\uff0c\u5176\u4e2d\u3010\u6458\u8981\u672c\u8eab\u7531\u53e6\u4e00\u4e2a\u8bbe\u7f6e\u300c\u538b\u7f29\u540e\u6458\u8981\u9884\u7b97\u300d(csbudget)\u63a7\u5236\uff0c\u4e0d\u5728\u672c\u6ed1\u6761\u7ba1\u8f96\u3011\uff1b\u6240\u4ee5\u628a\u8fd9\u91cc\u8c03\u5230\u5f88\u5c0f(\u59825%)\uff0c\u6458\u8981\u4ecd\u4f1a\u7167\u5e38\u5360\u4e00\u5927\u5757\uff0c\u5386\u53f2\u4e0d\u4f1a\u7b49\u4e8e\u8fd9\u4e2a\u767e\u5206\u6bd4\u3002\u53e6\uff1a\u603b\u5360\u7528\u8fd8\u542b\u6bcf\u8f6e\u5fc5\u53d1\u7684\u56fa\u5b9a\u5f00\u9500\uff0c\u538b\u7f29\u6c38\u8fdc\u52a8\u4e0d\u5230\u5b83\u3002",
       "drawer.sparkfreeze": "压缩前保留柱数（sparkline 冻结）",
-      "drawer.sparkfreeze.hint": "每次压缩后 sparkline 保留压缩前最近多少根柱（虚线分隔当前段）。默认 30，设 0 = 不保留（仅当前段）",
+      "drawer.sparkfreeze.hint": "每次压缩后 sparkline 保留压缩前最近多少根柱（虚线分隔当前段）。默认 15，设 0 = 不保留（仅当前段）",
       "drawer.sparkmax": "柱状图显示上限（含冻结+当前段）",
       "drawer.sparkmax.hint": "sparkline 总共最多显示多少根柱（冻结段+当前段）。达上限后最左柱平滑滚出；默认 30",
       "drawer.precondmax": "压缩重试上限（防死循环）",
@@ -2469,7 +2469,7 @@
 
       "drawer.compacttarget.hint": "Controls ONLY the verbatim recent-tail slice kept after compaction (% of window): slide left to keep less, right to keep more. NOTE: the post-compact 'conversation history' = the digest summary + this verbatim tail. The digest itself is governed by a SEPARATE setting, the 'digest token budget' (csbudget), NOT by this slider. So setting this very low (e.g. 5%) still leaves the digest occupying a large block -- history will NOT equal this percentage. Also: total usage includes the per-turn fixed overhead that compaction can never touch.",
       "drawer.sparkfreeze": "Frozen bars before compaction (sparkline)",
-      "drawer.sparkfreeze.hint": "After each compaction, how many pre-compaction bars to keep in the sparkline (dashed divider marks the cut). Default 30; 0 = keep none (current segment only)",
+      "drawer.sparkfreeze.hint": "After each compaction, how many pre-compaction bars to keep in the sparkline (dashed divider marks the cut). Default 15; 0 = keep none (current segment only)",
       "drawer.sparkmax": "Sparkline display cap (frozen + current segments)",
       "drawer.sparkmax.hint": "Total max bars the sparkline shows (frozen + current segments). Past the cap the leftmost bar rolls off smoothly; default 30",
       "drawer.precondmax": "Compaction retry cap (anti-loop)",

@@ -1254,9 +1254,9 @@
     <div class="toggle-row" id="s-stalebar-row"><label class="st-label" for="s-stalebar"><span data-i18n="drawer.stalebar">消陈折叠阈值</span> <output id="o-stalebar">1024 B</output></label>
       <input class="st-input" id="s-stalebar" type="number" min="256" max="8192" step="256" value="1024" data-i18n-attr="title:drawer.stalebar.tip">
       <div class="muted small" data-i18n="drawer.stalebar.hint">已被后续发言消费过的旧工具结果，超过此字节数才折叠成可还原指针（最近的、还没被读过的不折）。默认 1024 B；调小更激进，调大更保守</div></div>
-    <div class="toggle-row" id="s-sparkfreeze-row"><label class="st-label" for="s-sparkfreeze"><span data-i18n="drawer.sparkfreeze">压缩前保留柱数（sparkline 冻结）</span> <output id="o-sparkfreeze">10</output></label>
-      <input class="st-slider" type="range" id="s-sparkfreeze" min="0" max="50" step="1" value="30">
-      <div class="muted small" data-i18n="drawer.sparkfreeze.hint">每次压缩后 sparkline 保留压缩前最近多少根柱（虚线分隔当前段）。默认 30，设 0 = 不保留（仅当前段）</div></div>
+    <div class="toggle-row" id="s-sparkfreeze-row"><label class="st-label" for="s-sparkfreeze"><span data-i18n="drawer.sparkfreeze">压缩前保留柱数（sparkline 冻结）</span> <output id="o-sparkfreeze">15</output></label>
+      <input class="st-slider" type="range" id="s-sparkfreeze" min="0" max="50" step="1" value="15">
+      <div class="muted small" data-i18n="drawer.sparkfreeze.hint">每次压缩后 sparkline 保留压缩前最近多少根柱（虚线分隔当前段）。默认 15，设 0 = 不保留（仅当前段）</div></div>
     <div class="toggle-row" id="s-sparkmax-row"><label class="st-label" for="s-sparkmax"><span data-i18n="drawer.sparkmax">柱状图显示上限（含冻结+当前段）</span> <output id="o-sparkmax">24</output></label>
       <input class="st-slider" type="range" id="s-sparkmax" min="6" max="60" step="1" value="30">
       <div class="muted small" data-i18n="drawer.sparkmax.hint">sparkline 总共最多显示多少根柱（冻结段+当前段）。达上限后最左柱平滑滚出；默认 30</div></div>
