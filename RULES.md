@@ -371,3 +371,5 @@ privaterecovery_set 无单条删除只有 clear(清空全部含恢复码)，改�
 改「启动期决定、非运行期可改」的项（端口/绑定地址/单实例锁等）：前端做成独立小节+独立操作按钮走后端 API，绝不混进采样 store(localStorage) 链；真源用 gitignored 运行态文件，后端读取优先级 env>文件>入参默认，使改动穿越自愈重启而不动 bat
 端口/服务「是否被占用」探活用 connect 探测而非 bind：SO_REUSEADDR 会让 bind 在他进程已监听时仍成功而误判可用；connect 成功=有服务应答=占用，refused=可用
 给网关新增需自杀的远程操作（改端口后重启）：端点先返回 200 再分离发射 helper（Popen detached + stdin=DEVNULL），helper 按 $MyInvocation 定位自身根 + 命令行精确匹配本副本进程，去 self-suicide 阻断，浏览器随后用 location 迁移到新地址
+rules 全文注入无冷热分层保护：rules.maxLines=500 的未来天花板≈35K tokens≈窗口27%，远大于 knowledge/experience（它们超 3000 字符走摘要行）。建议 rules 硬墙不超过 400（28K≈21%），超出时先做语义压缩减行再扩墙。
+改出厂默认值撞红"pin 旧默认数字的 jsdom 契约测试"（如 test_mem_store_maxlines 的 factory==150/NaN→table/decoy 三处）属"前端契约被主人正当拍板推翻"：按既有约定更新断言锁住新事实（含其描述注释里的旧值一并同步），不锁旧形态、不回退默认；更新后必复跑该测试+全套坐实。
