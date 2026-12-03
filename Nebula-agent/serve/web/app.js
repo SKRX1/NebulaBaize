@@ -1467,7 +1467,7 @@ const MEM_FIELD_SPECS = {
   memRulesMaxLines: { inputId: "s-rulesmax", warnId: "s-rulesmax-warn", min: 10, max: 5000, def: 400, floor: 10, rangeKey: "drawer.memrulesmax.range" },
   memKbMaxLines:    { inputId: "s-kbmax",    warnId: "s-kbmax-warn",    min: 10, max: 5000, def: 500, floor: 10, rangeKey: "drawer.memkbmax.range" },
   memExpMaxLines:   { inputId: "s-expmax",   warnId: "s-expmax-warn",   min: 10, max: 5000, def: 500, floor: 10, rangeKey: "drawer.memexpmax.range" } ,
-  memTierWindow:    { inputId: "s-memtierwindow", warnId: "s-memtierwindow-warn", min: 6,  max: 24,   def: 12,  floor: 6,  rangeKey: "drawer.memtierwindow.range" }
+  memTierWindow:    { inputId: "s-memtierwindow", warnId: "s-memtierwindow-warn", min: 6,  max: 24,   def: 20,  floor: 6,  rangeKey: "drawer.memtierwindow.range" }
 };
 const DEFAULTS = {thinking: "low", temperature: 1.0, top_p: 0.95, top_k: 20, max: "", seed: "", show: true, esp: true, mcp: true,
                   recall: true, autolearn: true, autocompact: true, compactPct: 80, compactTarget: 5, precondenseMax: 2, sparkFreezeN: 30,
@@ -4919,7 +4919,7 @@ async function loadMemUsage() {
   return memUsage;
 }
 // memTierWindow (drawer setting): the shingle-match window, owner-tunable. Reads the persisted
-// settings.memTierWindow; falls back to the MEM_FIELD_SPECS default (12) when missing/invalid so a
+// settings.memTierWindow; falls back to the MEM_FIELD_SPECS default (20) when missing/invalid so a
 // stray keystroke never changes tiering behaviour. Range [6,24]: larger = needs a longer exact
 // substring to count as a hit = fewer hot lines = more conservative; smaller = more aggressive.
 function memTierWin() {

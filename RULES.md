@@ -21,11 +21,10 @@ shell_server.py 等 servers/ 下脚本改动需重启该 MCP server 才生效；
 i18n 测试是键数对账制：新增键必须中英成对，测试自动覆盖无需改测试
 中文/多行命令场景：写脚本文件再执行，勿信被吞的直接输出，写完读回验证
 续跑徽标机制：resumeBadge 一次性变量由续跑钩子写入，streamAssistant 开头消费（m.autoResume + m.meta），禁止其他路径写入
-快照判定三路：plan 未完成项 ∥ limit/canContinue/notice（含 autoResume 自引用）∥ 末尾未答复 user 消息；手动压缩永不触发
+续跑/快照三路判定：plan 未完成项 ∥ limit/canContinue/notice（含 autoResume 自引用）∥ 末尾未答复 user 消息；两条路径通用；手动压缩永不触发、干净收尾永不续跑
 锚点编辑脚本中文文案易错点：生成后读回核对用字（本次「继跑→续跑」即靠人工发现）
 测试断言中文匹配统一走纯 ASCII 词（如 Auto-resume），中文只作展示不参与匹配
 快照拍取收敛到 compactConversation() 单一入口（auto/manual 都拍），finalize 钩子条件不辨 auto/manual
-续跑三路判定（plan 未完成项 ∥ limit/canContinue/notice ∥ 末尾未答复 user）两条路径通用；干净收尾永不续跑
 前端改动「不生效」排查三步：磁盘 MD5 → 从运行端口拉静态文件比对 → 浏览器硬刷新，浏览器旧缓存是第一嫌疑
 在线实例静态路径核实法：8080 寄生版走 /web/<name>，8099 独立版走 /<name>，取回与磁盘逐文件 MD5 比对
 建议决策卡铁律：给用户的改动/优化建议须先实证其好坏处（读代码/跑测试/测量），用 ```proposal 围栏输出结构化决策卡（含 verified/evidence 字段）；未实测标 verified:false 且好坏处注明“初步分析”。详细好坏处禁止写进散文回复——只进提案卡，避免撑大上下文
@@ -363,3 +362,4 @@ privaterecovery_set 无单条删除只有 clear(清空全部含恢复码)，改�
 给网关新增需自杀的远程操作（改端口后重启）：端点先返回 200 再分离发射 helper（Popen detached + stdin=DEVNULL），helper 按 $MyInvocation 定位自身根 + 命令行精确匹配本副本进程，去 self-suicide 阻断，浏览器随后用 location 迁移到新地址
 rules 全文注入无冷热分层保护：rules.maxLines=500 的未来天花板≈35K tokens≈窗口27%，远大于 knowledge/experience（它们超 3000 字符走摘要行）。建议 rules 硬墙不超过 400（28K≈21%），超出时先做语义压缩减行再扩墙。
 改出厂默认值撞红"pin 旧默认数字的 jsdom 契约测试"（如 test_mem_store_maxlines 的 factory==150/NaN→table/decoy 三处）属"前端契约被主人正当拍板推翻"：按既有约定更新断言锁住新事实（含其描述注释里的旧值一并同步），不锁旧形态、不回退默认；更新后必复跑该测试+全套坐实。
+记忆页卡片显示顺序由 index.html 的物理 DOM 顺序决定（app.js applyMemSubTab 只恢复折叠态、不排序）；调换卡片顺序=交换对应 data-mem 卡片块，且须同步交换顶部 .mem-subtab 按钮里同名 data-mem 两段以保持标签列表与卡片顺序自洽。
