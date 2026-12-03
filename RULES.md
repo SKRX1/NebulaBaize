@@ -362,3 +362,5 @@ rules 全文注入无冷热分层保护：rules.maxLines=500 的未来天花板�
 记忆页卡片显示顺序由 index.html 的物理 DOM 顺序决定（app.js applyMemSubTab 只恢复折叠态、不排序）；调换卡片顺序=交换对应 data-mem 卡片块，且须同步交换顶部 .mem-subtab 按钮里同名 data-mem 两段以保持标签列表与卡片顺序自洽。
 排查「压缩后上下文仍占很大」先按能否被 compact 分层归因：实测大头是常驻注入(RULES.md全文+工具schema+热点记忆+固定模板)，压缩压不到；真正可动的杠杆是调大 memTierWindow 降热点注入、精简 RULES.md、lean 减工具，而非调「压缩保留%」
 改出厂默认值若真源在 MEM_FIELD_SPECS.def，运行期默认走 settings 下发值、app_utils 算法层兜底常量保持不动——两层是不同的"默认"，改前者不碰后者，对应 pin 测试也只应更新 def 那层(如 test_mem_field_specs_parity)，算法层兜底 pin(test_mem_shingle_window D5/D7)不改
+改"聚合/统计类只读端点"支持新维度(如按会话)：写入侧加可选标签字段(缺省空串=旧行为、向后兼容)，读取侧可选参数返回切片；切片复用既有解析循环顺带建分组桶(不新开try/except解析，避免新增silent-except撞code-hygiene棘轮)；全局口径保持不变，新增口径与旧口径同响应体并列返回
+前端徽标/读数"双口径"(当前作用域 vs 全局累计)渲染：主读数取作用域口径文案(空作用域自然0)，全局累计降为带诚实caveat的muted次要span；契约测试用grab-closure(eval生产源码原文段+真实i18n t作闭包参数注入不toString重建)锁主读数/次要span/边界三态
