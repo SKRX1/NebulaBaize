@@ -2240,7 +2240,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
                     ver = io.open(vf, encoding="utf-8").read().strip() or None
             except Exception:
                 ver = None   # VERSION unreadable -> keep the static badge text
-            sha = date = None
+            sha = date = tag = None
             git = shutil.which("git")
             if git:
                 try:
@@ -2252,7 +2252,15 @@ class GatewayHandler(BaseHTTPRequestHandler):
                         date = date.split(" ")[0]   # drop the timezone offset
                 except Exception:
                     sha = date = None   # git unavailable -> tooltip shows version only
-            self._json(200, {"version": ver, "commit": sha, "date": date})
+                try:
+                    # nearest tag this commit descends from (release or baseline); a bare
+                    # tag name only (no commit-distance suffix). Empty/no-tags -> keep None.
+                    tag = subprocess.run([git, "describe", "--tags", "--abbrev=0"],
+                                         cwd=ROOT, capture_output=True, text=True,
+                                         timeout=2).stdout.strip() or None
+                except Exception:
+                    tag = None   # git describe failed -> tooltip keeps its existing fields
+            self._json(200, {"version": ver, "commit": sha, "date": date, "tag": tag})
             return True
         if path.rstrip("/") == "/api/parallel-probe":
             self._api_parallel_probe()

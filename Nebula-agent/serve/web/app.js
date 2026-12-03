@@ -50,6 +50,7 @@ const fmtDur = (secs) => {
       if (v) el.textContent = "v" + v;
       const parts = [];
       if (v) parts.push("Nebula Baize " + v);
+      if (j && j.tag) parts.push("tag " + j.tag);
       if (j && j.date) parts.push("built " + j.date);
       if (j && j.commit) parts.push(j.commit);
       if (parts.length) el.title = parts.join("  \u00b7  ");
