@@ -123,6 +123,23 @@ out = wire(true, true, true); sink = [];
 api.fold(out, sink);
 check("with the bar raised to 5000 a 4000-byte body is NOT folded", !out.some((m) => m.role === "tool" && String(m.content).startsWith("[stale]")));
 
+
+// S8 (load-bearing): the drawer UI wiring is real -- #s-stalebar exists, its oninput feeds
+// outputs() that paints #o-stalebar, and an out-of-range value clamps to the default. This is the
+// leg the pure function does not cover: a renamed/missing input would break folding silently.
+console.log("\n=== S8 (load-bearing): drawer UI is wired (input -> live readout -> clamp) ===");
+const si = doc.getElementById("s-stalebar");
+const oi = doc.getElementById("o-stalebar");
+check("drawer input #s-stalebar exists in the live DOM", !!si);
+check("its readout #o-stalebar exists", !!oi);
+if (si && oi) {
+  si.value = "2048";
+  si.dispatchEvent(new win.Event("input", {bubbles:true}));   // fire oninput -> outputs()
+  check("typing 2048 paints the live readout 2048 B", oi.textContent.trim() === "2048 B", "got=" + oi.textContent.trim());
+  si.value = "50";                                              // below STALE_BAR_MIN (256)
+  si.dispatchEvent(new win.Event("input", {bubbles:true}));
+  check("an out-of-range value (50) clamps the readout to the default 1024 B", oi.textContent.trim() === "1024 B", "got=" + oi.textContent.trim());
+}
 console.log("");
 if (FAILURES.length) { console.log(`STALE TOOL FOLD: ${FAILURES.length} FAILED`); FAILURES.forEach((f)=>console.log("  - "+f)); }
 else { console.log("STALE TOOL FOLD: ALL PASS"); }
