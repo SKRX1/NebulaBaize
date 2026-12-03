@@ -1229,7 +1229,7 @@
       <div class="muted small" data-i18n="drawer.memtierwindow.hint">判断一行记忆和 recall 预览文本要重叠多长连续字符才算「命中→保留全文」。默认 12（已校准）。调大=需更长精确子串才算命中=更少行算热=更保守（折叠更多）；调小=短片段即命中=更激进。范围 6–24，留默认即可随账本增长微调。</div><span class="muted small" id="s-memtierwindow-warn" data-i18n="drawer.memtierwindow.range" style="display:block" hidden></span></div>
     <div class="toggle-row"><span><span data-i18n="drawer.memcompact">记忆文件语义压缩</span><br><span class="muted small" data-i18n="drawer.memcompact.hint">超过软阈值时，用模型把知识库/经验库合并得更紧凑（仅知识/经验）；工作规则只做无损去重、绝不改写语义</span></span>
       <button class="st-toggle" id="s-memcompact" role="switch" aria-checked="false" aria-label="Memory semantic compaction" data-i18n-attr="aria-label:drawer.memcompact"></button></div>
-    <div class="toggle-row"><span><span data-i18n="drawer.autocompact">长对话自动压缩</span><br><span class="muted small" data-i18n="drawer.autocompact.hint">上下文接近上限时自动摘要压缩，避免质量退化</span></span>
+    <div class="toggle-row"><span><span data-i18n="drawer.autocompact">长对话自动压缩</span><br><span class="muted small" data-i18n="drawer.autocompact.hint">上下文接近上限时自动摘要压缩，避免质量退化。压缩只在每轮回答结束后触发，不会打断正在生成的回答；面板显示 100% 只是当前这一轮仍在进行，本轮结束后会自动压缩。</span></span>
       <button class="st-toggle" id="s-autocompact" role="switch" aria-checked="true" aria-label="Auto-compact long chats"></button></div>
     <div class="toggle-row" id="s-compactpct-row"><label class="st-label" for="s-compactpct"><span data-i18n="drawer.compactpct">压缩触发阈值</span> <output id="o-compactpct">自动</output></label>
       <input class="st-slider" type="range" id="s-compactpct" min="0" max="95" step="5" value="80">
