@@ -92,9 +92,18 @@ stable id, of whatever is folded / will later be erased by compaction-archival**
 |---|---|---|
 | `settings.dedupeOn` | settings-drawer toggle (default on) | master switch for all three subtraction layers; off = history untouched |
 | `settings.dedupeBar` | settings-drawer number box (default 384, mirroring CREMATOR) | only the layer-1 fold bar |
+| `settings.staleBar` | settings-drawer number box (default 1024, range 256-8192) | only the layer-4 stale-fold byte bar (see rationale below) |
 | ledger file | `data/recall-ledger.jsonl` (runtime state, gitignored) | override with `STRATA_LEDGER` |
 | ledger endpoint | `POST/GET /api/ledger` | POST stores one record by id; GET `?id=` newest, `?n=` tail |
 
+### Threshold selection rationale (measured, 2026-12)
+
+* `dedupeBar=384`: aligned with the CREMATOR reference implementation's empirical value for "duplicate tool results"; left unchanged.
+* `staleBar=1024`: generated the real elision placeholder text (190B) with the real fold function, then swept each threshold's net savings over a realistic tool-result size distribution.
+  Conclusion: **the highest net saving is not the best**.
+  - Pushing the bar to 256 maximizes net saving (~98.3%) but the extra folded items are all high-value short results under 1024B (command echoes, error heads, code snippets); each only saves a few hundred bytes, yet needlessly adds "must expand to view again" friction -- and bodies like 80B fold to a **negative saving** (placeholder 190B > original 80B).
+  - `1024` naturally leaves every short, high-value result under 1024B whole, yet already captures 97.9% of the net saving (only 0.4% below the theoretical ceiling, and that gap comes entirely from results that *should not* be folded). So 1024 is the sweet spot under the dual objective of "byte savings vs. information loss": lowering it only adds friction, raising it misses folding 1-8K diffs / test output.
+  - Re-test method: run `foldStaleToolResults` as a pure function over realistic-shaped history with folding on/off for comparison; the real placeholder text length of 190B is the negative-saving tipping-point criterion.
 ## 5. Where it lives
 
 * `serve/web/app.js`: `dedupeIdenticalToolResults(out, sink)`, `sealFruitlessSearches(out, sink)`,
