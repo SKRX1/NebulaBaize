@@ -364,3 +364,4 @@ rules 全文注入无冷热分层保护：rules.maxLines=500 的未来天花板�
 改出厂默认值若真源在 MEM_FIELD_SPECS.def，运行期默认走 settings 下发值、app_utils 算法层兜底常量保持不动——两层是不同的"默认"，改前者不碰后者，对应 pin 测试也只应更新 def 那层(如 test_mem_field_specs_parity)，算法层兜底 pin(test_mem_shingle_window D5/D7)不改
 改"聚合/统计类只读端点"支持新维度(如按会话)：写入侧加可选标签字段(缺省空串=旧行为、向后兼容)，读取侧可选参数返回切片；切片复用既有解析循环顺带建分组桶(不新开try/except解析，避免新增silent-except撞code-hygiene棘轮)；全局口径保持不变，新增口径与旧口径同响应体并列返回
 前端徽标/读数"双口径"(当前作用域 vs 全局累计)渲染：主读数取作用域口径文案(空作用域自然0)，全局累计降为带诚实caveat的muted次要span；契约测试用grab-closure(eval生产源码原文段+真实i18n t作闭包参数注入不toString重建)锁主读数/次要span/边界三态
+改"出厂默认/决策分支结构"会打破既有 static anti-drift 锁时(如 test_precondense_loopcap 锁源码 if(a>=cap) 被正当改写为 if(a<cap)):按拍板更新断言锁住"新决策事实"(分支方向+关键 toast 仍在+兜底调用必现),不回退功能;并据实同步该测试 docstring 描述。
