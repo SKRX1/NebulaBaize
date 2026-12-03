@@ -200,7 +200,13 @@ const main = async () => {
   console.log("\n=== static locks (anti-drift) ===");
   check("PRECONDENSE_MAX = 2 present (hard default/fallback)", /const PRECONDENSE_MAX = 2;/.test(src));
   check("precondenseCap() getter defined", /function precondenseCap\(\) \{ const v = \+settings\.precondenseMax; return v >= 1 \? v : PRECONDENSE_MAX; \}/.test(src));
-  check("finalize gate reads precondenseDepth >= precondenseCap()", src.includes("if (precondenseDepth >= precondenseCap()) {"));
+  // [dual-fallback 2026-12] the empty-summary finalize gate was rewritten from `>=`-stop to a
+  // `<`-proceed branch (below the cap -> precondense; at/over the cap -> loopstop self-rescue
+  // AND a local lossy trim so the compact button is never a silent no-op). Lock the NEW decision
+  // shape: the cap comparison + the loopstop key + the local-trim fallback being called.
+  check("empty-summary gate branches on precondenseDepth vs precondenseCap()", src.includes("if (precondenseDepth < precondenseCap()) {"));
+  check("over-cap path still fires the loopstop self-rescue", src.includes('t("insp.compact.loopstop.title")'));
+  check("over-cap path now ALSO frees space locally (never a silent no-op)", src.includes("compactLocalTrimFallback();"));
   check("loopstop toast key used in finalize", src.includes('t("insp.compact.loopstop.title")') && src.includes('t("insp.compact.loopstop.msg")'));
   check("success path resets precondenseDepth", src.includes("precondenseDepth = 0;   // A: a real compaction succeeded"));
   check("manual compact resets precondenseDepth", src.includes("if (!auto) precondenseDepth = 0;"));

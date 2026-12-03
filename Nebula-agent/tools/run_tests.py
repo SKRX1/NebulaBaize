@@ -384,6 +384,7 @@ SUITES = [
     "tests/test_continue_btn_always.mjs",   # 2026-12-09 Plan A: relaxed Continue button -- LAST non-streaming assistant turn lights it (C2 load-bearing); guards kept: streaming(C6)+open decision card/hold step(C3/C4) stay hidden; dismissed card lights(C5); old resumable signal still works(C1/C7)
     "tests/test_compact_target.mjs",       # 2026-10: the compression-target slider actually moves the post-compact tail budget
     "tests/test_compact_summary_budget_jsdom.mjs",   # 2026-11 Plan A: settings.compactSummaryBudget moves the per-chunk summarise max_tokens (big-window 16384>8192>1024) AND the safety cap is load-bearing (small window clamps to 800 floor regardless of field); out-of-range/empty/non-numeric falls back to 8192
+    "tests/test_compact_fallback_jsdom.mjs",   # 2026-12-09 压缩兜底契约:摘要生成失败(超窗被拒/空返回)+分块已达 cap 时本地 lossy 裁剪保证「压缩按钮绝不按了没删」(L1-L2 41→9真实裁剪) + debug 抽屉显式区分失败/陈旧不污染(L4-L5)
     "tests/test_models_ctx_window.mjs",   # 2026-11 static anchor: the 3 custom 47831 models must declare context_window=131072 (NOT the monitor default 32768); P1 value, P2 no-drift, P3 count===3
 
     "tests/test_stale_tab.mjs",            # 2026-10-20: stale tab detects newer server build and reloads itself once

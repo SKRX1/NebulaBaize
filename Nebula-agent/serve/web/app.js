@@ -3643,6 +3643,7 @@ function maybeAutoResume(m, targetSession = null) {
 let maxCtx = 0;                                  // model context window (from the status poll)
 let crematorSavedBytes = 0;                      // [CREMATOR badge 2026-12-02] cumulative net bytes saved, shown in the context panel (0 when nothing folded yet)
 let crematorSavedSessionBytes = 0;               // [dual-basis 2026-12] net bytes saved FOR THE CURRENT CONVERSATION only (a new conversation is naturally 0); shown as the main figure.
+let _lastCompactFailure = null;                  // [compact-fallback 2026-12] last failed-compaction diagnostic {reason, note, ts}; surfaced in the debug drawer so a user can tell "not compacted" from "compacted but still large"
 let lastPromptTokens = 0, lastCacheTokens = 0;    // latest request usage (per turn)
 let lastRag = "";                                 // F3: knowledge recalled for the current turn (empty if none)
 let pendingCompact = false;
@@ -4288,6 +4289,59 @@ async function precondenseAndCompact(auto) {
   // final summary structure and resumes the interrupted task exactly as before.
   ceSetText($("input"), t("insp.compact.prompt"));
   send();
+}
+
+// [compact-fallback 2026-12] Local, no-LLM lossy trim used ONLY when compaction cannot make room
+// any other way: a summary request came back empty (over-window the gateway refused to loop, or a
+// thinking-only model emitted no text) AND the chunked escape hatch has already hit its re-entry cap.
+// The pre-existing behaviour here was to `return` and leave the FULL history in place -- the compact
+// button pressed, nothing trimmed. That is the 'still ~65K after compressing' bug. This guarantees the
+// button ALWAYS frees space: it keeps a size-bounded recent tail verbatim (identical budget/loop to
+// the successful path) and replaces the rest with an HONEST local placeholder that says the model
+// summary step failed and this is a best-effort local trim, not a model summary. Deliberately has no
+// `await`: the archive step needs a live model turn it doesn't have, and an un-awaited promise here
+// would be a silent rejection. The dropped context is still recoverable via the fold ledger / scroll.
+function compactLocalTrimFallback() {
+  const tailBudgetChars = computeTailBudgetChars();
+  const MIN_TAIL = 2;
+  let tail = [];
+  let acc = 0;
+  const origLen = messages.length;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const c = estMsgChars(messages[i]);
+    const haveMin = tail.length >= MIN_TAIL;
+    if (tail.length && ((haveMin && acc + c > tailBudgetChars) || (c > tailBudgetChars && tail.length >= 1))) break;
+    tail.unshift(messages[i]); acc += c;
+  }
+  if (tail.length >= origLen) { return; }   // nothing to free (already under budget): leave history as-is
+  const dropped = messages.slice(0, messages.length - tail.length);
+  // best-effort local 'kept resident' note: the same decision/task-state lines the archive path keeps,
+  // so the model still sees the most recent decisions even though no model summary was produced.
+  const ARCHIVE_WHITELIST_N = 3;
+  const keep = [];
+  for (const d of dropped) {
+    const c = typeof d.content === "string" ? d.content : "";
+    for (const ln of c.split("\n")) {
+      const low = ln.toLowerCase();
+      if (/(decision|chose|decided|=>|->|fix|\u51b3\u7b56|\u51b3\u5b9a|\u91c7\u7eb3|\u9009\u62e9|todo|next|\u5f85\u529e|\u4e0b\u4e00\u6b65|\u8ba1\u5212)/.test(low)) keep.push(ln.trim());
+    }
+  }
+  const whitelistKeep = keep.slice(-ARCHIVE_WHITELIST_N).join("\n");
+  const placeholder = t("insp.compact.localtrim.head")
+    + (whitelistKeep ? ("\n\n[kept resident \u2014 recent decisions/task-state]\n" + whitelistKeep) : "");
+  // freeze the visible sparkline first (same as the successful path) so the chart doesn't reset.
+  // Wrapped: best-effort polish -- a spark-freeze error must NEVER block the core contract that
+  // the compact button always frees space, so a freeze blip is swallowed and the trim still runs.
+  if (!sparkFrozenThisEpisode) {
+    try {
+      const frozenBars = sparkFreezeSlice(messages);
+      if (frozenBars.length) { const _s = activeSession(); if (_s) _s.sparkHistory = ((_s.sparkHistory) || []).concat(frozenBars); sparkFrozenThisEpisode = true; }
+    } catch (e) { /* spark freeze is cosmetic; never block the fallback trim */ }
+  }
+  messages = [{role: "system", content: placeholder}, ...tail];
+  lastPromptTokens = 0; lastCacheTokens = 0;
+  try { saveChat(); renderChat(); } catch (e) { /* persistence/render blip: the in-memory trim already stands */ }
+  toast("info", t("insp.compact.localtrim.title"), `${origLen} \u2192 ${messages.length} ${t("insp.compact.msgs")}`, 9000);
 }
 
 async function compactConversation(auto = false) {
@@ -9655,21 +9709,28 @@ async function streamAssistant(targetSession = null) {
       messages = messages.slice(0, -2);
       saveChat(); renderChat();
       toast("err", t("insp.compact.chunkfail"), m.error || "", 9000);
-      if (m.error && /context window exceeded even when compacting/i.test(m.error)) {
-        // A: the escape hatch itself overflowed. Cap re-entry -- past PRECONDENSE_MAX a third fold
-        // won't fit either (the window is genuinely full + injection); stop the loop and tell the
-        // user how to self-rescue (shrink the tail target / pin a lower auto-compact %).
-        if (precondenseDepth >= precondenseCap()) {
-          precondenseDepth = 0;
-          toast("err", t("insp.compact.loopstop.title"), t("insp.compact.loopstop.msg"), 12000);
-          renderInspector();
-          return;
-        }
-        precondenseAndCompact(auto);                  // bounded chunks: the escape hatch that works
+      // [dual-fallback 2026-12] a compact whose summary generation came back EMPTY (an over-window
+      // chat the gateway refuses to loop; or a thinking-only model that emitted no text) used to
+      // `return` with the history left FULLY untouched -- the button looked pressed but nothing was
+      // trimmed. That is exactly the "still ~65K after compressing" report: the summary step died,
+      // not the percentages. We now ALWAYS make room. `reason` distinguishes the two for the debug
+      // drawer. Route through the chunked path (its per-request prompts demonstrably fit the window);
+      // if THAT has already hit the re-entry cap (a third fold wouldn't fit either), do a local,
+      // no-LLM lossy trim so pressing compact NEVER degrades into a silent no-op.
+      const overWindow = !!(m.error && /context window exceeded even when compacting/i.test(m.error));
+      const reason = overWindow ? "over-window" : "empty-summary";
+      _lastCompactFailure = { reason, ts: Date.now() };   // note is derived from `reason` at render time (single source, no dead field)
+      if (precondenseDepth < precondenseCap()) {
+        precondenseAndCompact(auto);                  // bounded chunks: the escape hatch that fits
         return;
       }
+      // cap reached: even the chunked path wouldn't fit a third time. Tell the user how to
+      // self-rescue AND then free space locally so this turn isn't a dead no-op.
+      precondenseDepth = 0;
+      toast("err", t("insp.compact.loopstop.title"), t("insp.compact.loopstop.msg"), 12000);
+      compactLocalTrimFallback();
       renderInspector();
-      return;                                         // plain failure: history untouched, user can retry
+      return;
     }
     compactCount++;
     precondenseDepth = 0;   // A: a real compaction succeeded -- reset the re-entry cap for the next overflow
@@ -10589,6 +10650,13 @@ function renderDebug() {
   const live = (busy && busy.msg) ? busy.msg : null;
   const liveCap = d && d.current ? d.current : null;
   const items = [];
+  // [compact-fallback 2026-12] A failed compaction leaves the (now-trimmed) transcript without a
+  // summary-bearing message, so it would never surface via the per-message path above. Surface it
+  // from the module-level diagnostic so a user can tell "compaction FAILED" from "compacted fine but
+  // the history is still genuinely large" -- the exact distinction this whole thread was about.
+  if (_lastCompactFailure && Date.now() - _lastCompactFailure.ts < 30 * 60 * 1000) {   // 30-min relevance window
+    items.push({ kind: "compactfail", reason: _lastCompactFailure.reason, note: _lastCompactFailure.note, ts: _lastCompactFailure.ts });
+  }
   if (live && liveCap) {
     items.push({ kind: "live",
       msg: t("debug.title") + "：已收 " + liveCap.chunkIndex + " 分块 / " + liveCap.bytes + " 字节"
@@ -10610,6 +10678,12 @@ function renderDebug() {
   if (!items.length) { list.innerHTML = `<p class="muted small">${esc(t("debug.none"))}</p>`; return; }
   list.innerHTML = items.map((it) => {
     if (it.kind === "live") return `<div class="debug-item debug-item--live"><b>${esc(it.msg)}</b></div>`;
+    if (it.kind === "compactfail") {
+      const why = it.reason === "over-window" ? t("insp.compact.failover.reason.window") : t("insp.compact.failover.reason.empty");
+      const headF = `<div class="debug-item__head"><span class="badge badge--ws">${esc(t("debug.flag.compactfail"))}</span> ${esc(t("insp.compact.failover.diag", { why }))}</div>`;
+      const metaF = `<div class="debug-err__meta">${esc(t("insp.compact.failover.action"))} · ${new Date(it.ts).toLocaleTimeString()}</div>`;
+      return `<div class="debug-item">${headF}${metaF}</div>`;
+    }
     const head = `<div class="debug-item__head">回合 #${it.idx} ${it.flags.map((f) => `<span class="badge badge--ws">${esc(f)}</span>`).join("")}</div>`;
     const errHtml = it.errs.map((e) => `<div class="debug-err"><div class="debug-err__msg">${esc(e.phase)} · ${esc(e.msg)}</div>`
       + `<div class="debug-err__meta">第 ${e.chunkIndex} 分块 / 约 ${e.bytes} 字节 · ${new Date(e.ts).toLocaleTimeString()}</div>`
