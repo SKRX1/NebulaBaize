@@ -3854,12 +3854,16 @@ class GatewayHandler(BaseHTTPRequestHandler):
             self._json(405, {"error": {"type": "method_not_allowed",
                                        "message": f"{method} not allowed"}})
 
-    # Management / configuration servers that "lean mode" toggles. These expose only
-    # low-frequency admin tools (add a schedule, edit MCP config, install a skill); their
-    # schemas ride along in EVERY prefill otherwise. Kept as an explicit allowlist so the
-    # switch can never touch the always-needed core (filesystem / shell / memory / browser
-    # / websearch). Order is stable so the response list is deterministic for tests + UI.
-    LEAN_SERVERS = ("registry", "schedule", "skillhub")
+    # Servers that "lean mode" toggles off. Three are management / configuration tools
+    # (add a schedule, edit MCP config, install a skill); example-server is the example-skill
+    # demo tool ("hello"). All four are low-frequency and carry ZERO runtime dependency on
+    # any other server -- the gateway spawns every entry as its own independent child process,
+    # and skillhub copies skills/example_server.py only as a file TEMPLATE on install (the file
+    # exists whether or not that process runs). So disabling them shrinks the tool surface
+    # without affecting any core capability. Kept as an explicit allowlist so the switch can
+    # never touch the always-needed core (filesystem / shell / memory / browser / websearch).
+    # Order is stable so the response list is deterministic for tests + UI.
+    LEAN_SERVERS = ("registry", "schedule", "skillhub", "example-server")
 
     def _api_servers_lean(self, lean: bool) -> dict:
         """Toggle "lean mode": set "enabled": false on the LEAN_SERVERS entries in
@@ -3867,7 +3871,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
         executor so the change is live immediately -- no gateway restart.
 
         This is a single atomic read-modify-write of the config: only the one "enabled"
-        key on those three entries changes, every other field of every entry is preserved
+        key on those entries changes, every other field of every entry is preserved
         because a JSON object round-trip keeps unknown keys. resolve_servers drops an entry
         ONLY when it carries an explicit "enabled": false, so "off" (writing the field)
         hides those tools and "on" (removing it) restores them; an untouched config keeps
