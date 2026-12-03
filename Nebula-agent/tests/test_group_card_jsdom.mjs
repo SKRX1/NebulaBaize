@@ -52,7 +52,7 @@ const i18nSrc = fs.readFileSync(path.join(WEB, "i18n.js"), "utf8");
 // ---------------- 1) static locks: definition + call-sites + wiring ----------------------
 console.log("\n=== 1. static: renderGroupCard defined + wired + DOM card + i18n refs ===");
 check("app.js defines renderGroupCard()", src.includes("async function renderGroupCard("));
-check("renderMemory() calls renderGroupCard()", src.includes("renderGlobalCard(); renderGroupCard(); }"));
+check("renderMemory() calls renderGroupCard()", src.includes("renderGlobalCard(); renderGroupCard();"));
 check("new-entry refresh path re-renders the group card", src.includes("renderAutoMemoryCard(); renderGlobalCard(); renderGroupCard();"));
 check("the Save writes via setRulesVar(\"group\", …)", src.includes('setRulesVar("group", ta.value)'));
 check("the write path is the group RULES.md template", src.includes("${groupDir(currentGroup)}/RULES.md"));

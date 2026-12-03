@@ -819,6 +819,7 @@
   <section class="view view--memory view--scroll" id="view-memory" role="tabpanel" aria-labelledby="tab-btn-memory" hidden>
     <div class="about">
       <div class="mem-subtabs" role="tablist" aria-label="Memory sections">         <button class="mem-subtab" role="tab" data-mem="kb" aria-selected="true" data-i18n="mem.kb.title">Knowledge base</button>         <button class="mem-subtab" role="tab" data-mem="rules" aria-selected="false" data-i18n="mem.rules.title">Workspace rules</button>         <button class="mem-subtab" role="tab" data-mem="notes" aria-selected="false" data-i18n="mem.notes.title">Experience notes</button>         <button class="mem-subtab" role="tab" data-mem="auto" aria-selected="false" data-i18n="mem.auto.title">自主沉淀</button>         <button class="mem-subtab" role="tab" data-mem="global" aria-selected="false" data-i18n="mem.global.title">Global memory</button>         <button class="mem-subtab" role="tab" data-mem="private" aria-selected="false" data-i18n="mem.private.title"></button>       </div>
+      <div class="mem-display-lang-bar"><label class="muted small" for="mem-display-lang" data-i18n="mem.a2.lang">Display language</label><select class="st-input" id="mem-display-lang"><option value="original" data-i18n="mem.a2.original">Original</option><option value="zh">中文</option><option value="en">English</option></select></div>
       <div class="st-card mem-tabpanel" data-mem="kb">
         <div class="req-head"><span class="card-title" data-i18n="mem.kb.title">Knowledge base</span>
           <span class="muted small" id="mem-kb-sum"></span></div>
@@ -839,6 +840,7 @@
           <span class="muted small" id="mem-rules-ws"></span></div>
         <p class="muted small" id="mem-rules-empty" hidden data-i18n="mem.rules.empty"></p>
         <textarea class="st-input st-textarea" id="mem-rules-edit" rows="6" hidden></textarea>
+      <div class="kb-panel__list" id="mem-rules-lines"></div>
         <div class="mem-actions" id="mem-rules-actions" hidden>
           <button class="st-btn st-btn--primary" id="mem-rules-save" data-i18n="mem.rules.save">Save RULES.md</button>
         </div>
@@ -878,6 +880,7 @@
         <div class="req-head"><span class="card-title" data-i18n="mem.global.title">Global memory (MEMORY.md)</span>
           <span class="muted small" id="mem-global-sum"></span><button class="st-btn st-btn--ghost st-btn--sm" data-global-edit data-i18n="drawer.archive.edit">Unlock to edit</button></div>
         <pre class="mem-src-body" id="mem-global-body"></pre>
+      <div class="kb-panel__list" id="mem-global-lines"></div>
         <p class="muted small" data-i18n="mem.global.note"></p>
         <p class="muted small" data-i18n="mem.auto.global.hint"></p>
         <p class="muted small" data-i18n="mem.ne.global.hint"></p>

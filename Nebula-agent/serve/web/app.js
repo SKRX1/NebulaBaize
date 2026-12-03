@@ -5851,6 +5851,47 @@ async function demoteEntry(store, fromScope, text, base, group) {
   if (to !== fromScope) await moveMemoryEntry(store, text, fromScope, to, base, group);
   return to;
 }
+// ---- A1 (2026-12): hand-typed entries cross-scope move ----------------------------
+// Renders one store file line-by-line so hand-typed entries get the same move affordance
+// the autonomous panel gives auto-applied ones. scope = the card current scope; the button
+// targets the opposite scope (workspace<->global) via the proven moveMemoryEntry engine.
+async function renderStoreLines(store, scope, container) {
+  if (!container) return;
+  const s = activeSession();
+  const base = s && s.workspace ? s.workspace.replace(/\/$/, "") : "";
+  const group = currentGroup;
+  const path = storePath(store, scope, base, group);
+  const txt = (await fsRead(path)) || "";
+  const rows = txt.split("\n").map((l) => l.trim()).filter(Boolean);
+  // destination scope: workspace card -> global, global card -> workspace (only if a real ws).
+  let destScope = null;
+  if (scope === "workspace" && base) destScope = "global";
+  else if (scope === "global" && base) destScope = "workspace";
+  const emptyKey = "mem.a1.empty";
+  if (!rows.length) { container.innerHTML = '<div class="muted small">' + esc(t(emptyKey)) + '</div>'; return; }
+  container.innerHTML = rows.map((rowText) => {
+    const mv = destScope
+      ? '<button class="st-btn st-btn--ghost st-btn--sm" data-a1-move="' + esc(rowText) + '" data-a1-scope="' + esc(scope) + '" data-a1-dest="' + esc(destScope) + '" data-a1-store="' + esc(store) + '">' + esc(t(destScope === "global" ? "mem.a1.toGlobal" : "mem.a1.toWs")) + '</button>'
+      : "";
+    return '<div class="kb-source" data-mem-src="' + esc(rowText) + '"><span class="kb-source__name" title="' + esc(rowText) + '">' + esc(rowText) + '</span>' + mv + '</div>';
+  }).join("");
+  if (typeof memTranslateFill === "function") memTranslateFill(container);   // A2: paint translated view over data-mem-src
+}
+// One delegated click handler for every A1 move button (data-a1-move carries the line text).
+if (!window.__memA1Wired) {
+  window.__memA1Wired = 1;
+
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest && e.target.closest("[data-a1-move]");
+    if (!btn) return;
+    const s = activeSession(); if (!s || !s.workspace) return;
+    const base = s.workspace.replace(/\/$/, "");
+    await moveMemoryEntry(btn.dataset.a1Store, btn.dataset.a1Move, btn.dataset.a1Scope, btn.dataset.a1Dest, base, currentGroup);
+    await loadMemoryState(s.workspace);
+    renderMemory();
+  });
+}
+
 // Human approved (some or all of) the draft -> merge into RULES.md (append, dedupe).
 // Any line NOT in `items` stays in the draft file for a later decision — approving one
 // rule must never silently drop the others.
@@ -6339,7 +6380,58 @@ if (!window.__memPrivateWired) {
   };
 }
 
-async function renderMemory() { renderKbCard(); renderRulesCard(); renderNotesCard(); renderPrivateCard(); renderAutoMemoryCard(); renderGlobalCard(); renderGroupCard(); }
+async function renderMemory() { renderKbCard(); renderRulesCard(); renderNotesCard(); renderPrivateCard(); renderAutoMemoryCard(); renderGlobalCard(); renderGroupCard(); memWireDisplayLang(); }
+// ---- A2 (2026-12): display-layer translation ------------------------------------------
+// The on-disk store stays in its original language; the rendered view may be shown in the
+// user-chosen language via the existing LLM channel. Default = original -> no LLM call.
+// A cache keeps repeat renders free. The dropdown (#mem-display-lang) lives in the memory
+// page top bar; persisting it lives in localStorage (memory page is browser-side like the
+// other browser-persisted panels). Cache lives in memory only (it is derived from disk text).
+const MEM_LANG_KEY = "strata.memDisplayLang";
+let memDisplayLang = "original";
+try { memDisplayLang = localStorage.getItem(MEM_LANG_KEY) || "original"; } catch (e) { /* memory only */ }
+const _memTrCache = Object.create(null);   // key: lang + "\n" + text -> translated string (memory-only)
+function memTranslateText(text) {
+  const t0 = (text || "").trim();
+  if (!t0) return t0;
+  if (!memDisplayLang || memDisplayLang === "original") return text;   // default: zero-cost passthrough
+  const ck = memDisplayLang + "\n" + t0;
+  if (ck in _memTrCache) return _memTrCache[ck];
+  return null;   // miss -> caller keeps original now and schedules an async fill
+}
+// Schedule a background translate for any visible element that memTranslateText missed.
+async function memTranslateFill(scope) {
+  if (!memDisplayLang || memDisplayLang === "original") return;
+  const target = (scope && scope.querySelectorAll) ? scope : document;
+  const nodes = target.querySelectorAll("[data-mem-src]");
+  for (let i = 0; i < nodes.length; i++) {
+    const el = nodes[i];
+    const src = el.getAttribute("data-mem-src"); if (!src) continue;
+    const ck = memDisplayLang + "\n" + src;
+    if (!(ck in _memTrCache)) {
+      try {
+        const sys = "Translate the following memory entry into " + (memDisplayLang === "en" ? "English" : "Simplified Chinese") + ". Reply with ONLY the translated text, no quotes, no preamble, no explanation.";
+        const out = await llmSummarize(sys + "\n\n" + src);
+        _memTrCache[ck] = (out || "").trim();
+      } catch (e) { _memTrCache[ck] = src; continue; }
+    }
+    const shown = _memTrCache[ck];
+    if (shown && shown !== el.textContent) el.textContent = shown;
+  }
+}
+// Wire the dropdown: on change persist + re-render the memory page (original path is
+// synchronous/cached; misses fill in the background via memTranslateFill).
+function memWireDisplayLang() {
+  const sel = $("mem-display-lang"); if (!sel) return;
+  if (sel.dataset.wired) return;
+  sel.dataset.wired = "1";
+  sel.value = memDisplayLang;
+  sel.onchange = () => {
+    memDisplayLang = sel.value || "original";
+    try { localStorage.setItem(MEM_LANG_KEY, memDisplayLang); } catch (e) { /* memory only */ }
+    renderMemory();
+  };
+}
 // Item-level expand persistence (2026-10-30): which kb/note rows the user left open.
 const memExpanded = { kb: expandSetLoad("strata.memExpand.kb"), notes: expandSetLoad("strata.memExpand.notes") };
 // After a render, re-open the rows the user had left open. Loaded bodies show directly;
@@ -6507,6 +6599,7 @@ async function renderRulesCard() {
   await loadMemoryState(ws);
   if (edit) edit.value = workspaceRules || "";
   renderRulesDraftCard();
+  if (typeof renderStoreLines === "function") { try { await renderStoreLines("rules", "workspace", $("mem-rules-lines")); } catch (e) { /* container absent -- non-critical */ } }
 }
 function renderRulesDraftCard() {
   const head = $("mem-draft-head"); const list = $("mem-rules-draft");
@@ -6876,6 +6969,7 @@ async function renderGlobalCard() {
   }
   pre.dataset.loaded = "1";
   pre.textContent = txt || t("mem.global.none");
+  if (typeof renderStoreLines === "function") { try { await renderStoreLines("rules", "global", $("mem-global-lines")); } catch (e) { /* container absent -- non-critical */ } }
 }
 // global memory edit button is injected into the card header by the delegated handler below.
 if (!window.__memGlobalEditWired){

@@ -165,6 +165,7 @@ SUITES = [
         "tests/test_hr_regex_semantics.mjs",   # 2026-11: hr regex semantics baseline -- legal three-char hrs match; NOT ReDoS (sub-ms, no blow-up); "-----" FALSE is by-design ([\s\1] octal, not backref). Locks against a future false-ReDoS edit.
 
     "tests/test_memory_card_title.mjs",   # 2026-10-24: memory-card rows via .kb-source__name must carry title= so the single-line-ellipsis hover reveals the full text (esc is the necessity - differential double-probe)
+    "tests/test_a1_handline_move_jsdom.mjs",   # 2026-12 A1: hand-typed memory entries render line-by-line with a cross-scope [data-a1-move] button wired to moveMemoryEntry; jsdom asserts one button per row (workspace->global, global->workspace), empty file->0, and a no-workspace decoy proves the dest-scope gate is load-bearing
 
     "tests/test_group_card_jsdom.mjs",   # 2026-11-22: group spec card real-boot differential (no group -> card hidden; with group -> visible + Save posts the groupDir RULES.md path + read-back equals it)
 
