@@ -5,7 +5,7 @@
  *     localStorage carried a stray 2 that the ORIGINAL runtime line (`settings.autoresumeMax > 0 ? ... : MAX`) faithfully honoured.
  *   • BETA decision: anti-drift lives in the SAVE SOURCE -- the drawer-save clamps autoresumeMax against AUTO_RESUME_FLOOR (12),
  *     so a future too-small input can't persist below the floor; a manual raise AT/ABOVE the floor still wins. The runtime cap line is intentionally left at its ORIGINAL form (no runtime floor read).
- *   • emptyRoundMax's small budget (default 2) is DESIGN-INTERNAL and must NOT be dragged into this floor guard.
+ *   • emptyRoundMax's small budget (default 12) is DESIGN-INTERNAL and must NOT be dragged into this floor guard.
  * Load-bearing proven by flipping ONE variable -- what number does the drawer input hold? via the REAL save clamp expression, reading AUTO_RESUME_FLOOR off the page so the source value gates the outcome.
  * Run standalone: node tests/test_autoresume_floor.mjs
  */
@@ -33,7 +33,7 @@ const srcText = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
 check("static lock: AUTO_RESUME_FLOOR constant is defined (value 12)", /const AUTO_RESUME_FLOOR\s*=\s*12/.test(srcText));
 check("static lock (BETA): runtime cap line stays the ORIGINAL >0 form -- anti-drift lives in SAVE clamp, not a runtime floor read", /settings\.autoresumeMax > 0 \? settings\.autoresumeMax : AUTO_RESUME_MAX/.test(srcText) && !/cap = settings\.autoresumeMax >= AUTO_RESUME_FLOOR/.test(srcText));
 check("static lock: the SAVE source clamps autoresumeMax against the floor (so a small input can't persist)", /Number\(\$\(\"s-autoresumeMax\"\)\.value\)[^)]*\|\| 24[^?]*>= AUTO_RESUME_FLOOR \? [^:]+: 24/.test(srcText));
-check("static lock: emptyRoundMax default budget (2) is NOT dragged into the floor guard", /emptyRoundMax: \(parseInt\(\$\(\"s-emptyRoundMax\"\)\.value,10\)>=0\?parseInt\(\$\(\"s-emptyRoundMax\"\)\.value,10\):2\)/.test(srcText));
+check("static lock: emptyRoundMax default budget (12) is NOT dragged into the floor guard", /emptyRoundMax: \(parseInt\(\$\(\"s-emptyRoundMax\"\)\.value,10\)>=0\?parseInt\(\$\(\"s-emptyRoundMax\"\)\.value,10\):12\)/.test(srcText));
 
 // --- jsdom boot real app.js for the FUNCTIONAL differential -------------------------------------
 const dom = new JSDOM(fs.readFileSync(path.join(WEB, "index.html"), "utf8"), { url: "http://127.0.0.1/", runScripts: "outside-only" });

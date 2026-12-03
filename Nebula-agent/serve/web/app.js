@@ -1475,7 +1475,7 @@ const DEFAULTS = {thinking: "low", temperature: 1.0, top_p: 0.95, top_k: 20, max
                   maxCeiling: "", thinkBudget: "", answerFloor: "16384",
                   autoMemory: true, autoRulesMemory: true, memCompactIdleSec: MEM_FIELD_SPECS.memCompactIdleSec.def, memActivityGraceSec: MEM_FIELD_SPECS.memActivityGraceSec.def, memRulesMaxLines: MEM_FIELD_SPECS.memRulesMaxLines.def, memKbMaxLines: MEM_FIELD_SPECS.memKbMaxLines.def, memExpMaxLines: MEM_FIELD_SPECS.memExpMaxLines.def, memTierWindow: MEM_FIELD_SPECS.memTierWindow.def, autosteps: false, autostepsRec: true, autoresume: true, compactResume: true, stepsFold: true, debugFold: true, memFold: false,
 ledgerShowCards: false,
-                  autoresumeMax: 24, emptyRoundMax: 2, contentionMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 2, personaHeight: 0,
+                  autoresumeMax: 24, emptyRoundMax: 12, contentionMax: 2, earlyDoneCap: 2, ctxRefBudget: 6000, compactSummaryBudget: 8192, hideavoid: true, autoVerifyFix: true, defaultsVersion: 2, personaHeight: 0,
                    sidebarTabs: ["chat", "spark", "debug", "memory", "schedule", "monitor", "about", "donate"]};
 // F1: always-on base system prompt. Fixes the gap where, with no workspace selected, the model got
 // NO system prompt at all; and pins the "answer in Chinese" rule so pasted English errors don't make
@@ -3540,8 +3540,8 @@ function maybeAutoResume(m, targetSession = null) {
   if (!settings.autoresume) return false;               // master switch off -> never auto-resume
   if (m.stopped || m.error) return false;
   const cap = settings.autoresumeMax > 0 ? settings.autoresumeMax : AUTO_RESUME_MAX;   // A: drawer field wins; the const is only the unset fallback
-  const emptyCap = settings.emptyRoundMax >= 0 ? settings.emptyRoundMax : 2;
-  const contentionCap = settings.contentionMax >= 0 ? settings.contentionMax : 2;   // 2026-11 (item-3): contention budget is now its OWN drawer field, decoupled from emptyRoundMax            // B: pure-thinking empty rounds get their OWN small budget (default 2)
+  const emptyCap = settings.emptyRoundMax >= 0 ? settings.emptyRoundMax : 12;
+  const contentionCap = settings.contentionMax >= 0 ? settings.contentionMax : 2;   // 2026-11 (item-3): contention budget is now its OWN drawer field, decoupled from emptyRoundMax            // B: pure-thinking empty rounds get their OWN budget (default 12)
   const isEmptyLane = !!(m.notice && m.notice.code === "empty_round");
   // 2026-11 (方案A): SHARED-KV-pool contention IS now auto-resumable, but NOT via the default
   // immediate resend() -- that re-bricks the same wall (the backend already retried once). It is
@@ -3654,7 +3654,7 @@ let resumeBadge = null;             // auto-resume badge for the next streamed t
 let pendingResume = null;             // auto-resume undo window: {timer} while the deferred send() waits; null once fired or cancelled
 let autoResumeChain = 0;              // consecutive AUTOMATIC resumes on the MAIN chain (capped by settings.autoresumeMax)
 let contentionChain = 0;              // consecutive auto-compact resumes on the CONTENTION lane (capped by emptyCap)
-let emptyRoundChain = 0;              // B: separate counter for the pure-thinking empty_round lane (own budget, default 2)
+let emptyRoundChain = 0;              // B: separate counter for the pure-thinking empty_round lane (own budget, default 12)
 let earlyDoneChain = 0;             // D: separate counter for the premature-close lane (own budget), mirroring emptyRoundChain on purpose.
 const AUTO_RESUME_MAX = 24;           // A: raise floor so a normal long task runs to finish; s-autoresumeMax (drawer) overrides it when set.
 const AUTO_RESUME_FLOOR = 12;         // 2026-11 plan-A guard: the smallest main-chain cap we honour. A drawer value below this too-small floor falls back to DEFAULTS/AUTO_RESUME_MAX, so a stray small number (like a leftover 2) can no longer fuse-and-hand-back after only a couple of resumes.
@@ -10755,7 +10755,7 @@ function loadDrawer(s = settings) {
   $("s-temp").value = s.temperature; $("s-topp").value = s.top_p; $("s-topk").value = s.top_k;
   $("s-max").value = s.max; $("s-ceiling").value = s.maxCeiling; $("s-seed").value = s.seed;
   $("s-thinkbudget").value = s.thinkBudget; $("s-answerfloor").value = s.answerFloor;
-  $("s-autoresumeMax").value = (s.autoresumeMax>0?s.autoresumeMax:24); $("s-emptyRoundMax").value = (s.emptyRoundMax>=0?s.emptyRoundMax:2); $("s-contentionMax").value = (s.contentionMax>=0?s.contentionMax:2); $("s-earlyDoneCap").value = (s.earlyDoneCap>=0?s.earlyDoneCap:2); $("s-ctxrefbudget").value = (function () { const v = +s.ctxRefBudget; return (Number.isFinite(v) && v >= CTX_REF_BUDGET_MIN && v <= CTX_REF_BUDGET_MAX) ? v : CTX_REF_BUDGET_CHARS; })(); $("s-csbudget").value = (function () { const v = +s.compactSummaryBudget; return (Number.isFinite(v) && v >= COMPACT_SUMMARY_BUDGET_MIN && v <= COMPACT_SUMMARY_BUDGET_MAX) ? v : COMPACT_SUMMARY_BUDGET_DEF; })();
+  $("s-autoresumeMax").value = (s.autoresumeMax>0?s.autoresumeMax:24); $("s-emptyRoundMax").value = (s.emptyRoundMax>=0?s.emptyRoundMax:12); $("s-contentionMax").value = (s.contentionMax>=0?s.contentionMax:2); $("s-earlyDoneCap").value = (s.earlyDoneCap>=0?s.earlyDoneCap:2); $("s-ctxrefbudget").value = (function () { const v = +s.ctxRefBudget; return (Number.isFinite(v) && v >= CTX_REF_BUDGET_MIN && v <= CTX_REF_BUDGET_MAX) ? v : CTX_REF_BUDGET_CHARS; })(); $("s-csbudget").value = (function () { const v = +s.compactSummaryBudget; return (Number.isFinite(v) && v >= COMPACT_SUMMARY_BUDGET_MIN && v <= COMPACT_SUMMARY_BUDGET_MAX) ? v : COMPACT_SUMMARY_BUDGET_DEF; })();
   $("s-show").setAttribute("aria-checked", String(!!s.show));
   $("s-esp").setAttribute("aria-checked", String(s.esp !== false));
   $("esp-row").hidden = !projectionLoaded();
@@ -11161,7 +11161,7 @@ $("s-apply").onclick = async () => {
               personaTokenWarn: (+($("s-pwarn").value) >= 1) ? +(+$("s-pwarn").value) : 600,
               memCompactChunkTokens: Math.min(12000, Math.max(0, +($("s-memchunk").value) || 0)),
               memCompactReservePct: Math.min(50, Math.max(5, +($("s-memreserve").value) || 25)),
-              autoresumeMax: ((Number($("s-autoresumeMax").value) || 24) >= AUTO_RESUME_FLOOR ? (Number($("s-autoresumeMax").value) || 24) : 24), emptyRoundMax: (parseInt($("s-emptyRoundMax").value,10)>=0?parseInt($("s-emptyRoundMax").value,10):2), contentionMax: (parseInt($("s-contentionMax").value,10)>=0?parseInt($("s-contentionMax").value,10):2), earlyDoneCap: (parseInt($("s-earlyDoneCap").value,10)>=0?parseInt($("s-earlyDoneCap").value,10):2),   // 2026-11 plan-A: below the floor -> back to the default; earlyDoneCap clamps to >=0 -> default 2 ctxRefBudget: (+$("s-ctxrefbudget").value >= CTX_REF_BUDGET_MIN && +$("s-ctxrefbudget").value <= CTX_REF_BUDGET_MAX) ? +$("s-ctxrefbudget").value : CTX_REF_BUDGET_CHARS, compactSummaryBudget: (+$("s-csbudget").value >= COMPACT_SUMMARY_BUDGET_MIN && +$("s-csbudget").value <= COMPACT_SUMMARY_BUDGET_MAX) ? +$("s-csbudget").value : COMPACT_SUMMARY_BUDGET_DEF,
+              autoresumeMax: ((Number($("s-autoresumeMax").value) || 24) >= AUTO_RESUME_FLOOR ? (Number($("s-autoresumeMax").value) || 24) : 24), emptyRoundMax: (parseInt($("s-emptyRoundMax").value,10)>=0?parseInt($("s-emptyRoundMax").value,10):12), contentionMax: (parseInt($("s-contentionMax").value,10)>=0?parseInt($("s-contentionMax").value,10):2), earlyDoneCap: (parseInt($("s-earlyDoneCap").value,10)>=0?parseInt($("s-earlyDoneCap").value,10):2),   // 2026-11 plan-A: below the floor -> back to the default; earlyDoneCap clamps to >=0 -> default 2 ctxRefBudget: (+$("s-ctxrefbudget").value >= CTX_REF_BUDGET_MIN && +$("s-ctxrefbudget").value <= CTX_REF_BUDGET_MAX) ? +$("s-ctxrefbudget").value : CTX_REF_BUDGET_CHARS, compactSummaryBudget: (+$("s-csbudget").value >= COMPACT_SUMMARY_BUDGET_MIN && +$("s-csbudget").value <= COMPACT_SUMMARY_BUDGET_MAX) ? +$("s-csbudget").value : COMPACT_SUMMARY_BUDGET_DEF,
               archiveOn: $("s-archiveon").getAttribute("aria-checked") === "true",
               cnThink: $("s-cnthink").getAttribute("aria-checked") === "true",
               stepsFold: $("s-stepsfold").getAttribute("aria-checked") === "true",
