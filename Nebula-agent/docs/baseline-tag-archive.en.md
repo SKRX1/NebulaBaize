@@ -11,7 +11,8 @@ below. The old bundles (keeping the newest 14 each on the E/F drives) also conta
 cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
-> Current latest rollback point = `v-baseline-2026-12-08-t` (commit `d2197f6366e8b8851b531a8a82cd4ebec276605e` = `d2197f6`, locking this round's already-completed and pushed feature HEAD `d2197f6` 'perf(memory): reduce resident context injection + clean duplicate rules' (memTierWindow factory default 12->20 measured net ~14.3K saved + difflib de-dup merging RULES duplicate L24/L28 + landing one cross-line memory entry). This round struck baseline tag `-t` on this HEAD and pushed origin/main fast-forward `f1cc2e9..d2197f6`, after which a refetch confirms ahead/behind=`0 0`; baseline tag `-t` kept local-only per convention, E/F dual-disk bundle as backstop)
+> Current latest rollback point = `v-baseline-2026-12-08-u` (commit `f4991c08d4db78eca2eb87545610d14c6032e6e6` = `f4991c0`, locking this round's "Cremator layer-4 foldStaleToolResults + s-stalebar drawer-tunable threshold (f4991c0)"; origin/main synced 0 0 at registration time, baseline kept local-only, backed by the E/F dual-disk bundle)
+> Current latest rollback point (previous) = `v-baseline-2026-12-08-t` (commit `d2197f6366e8b8851b531a8a82cd4ebec276605e` = `d2197f6`, locking this round's already-completed and pushed feature HEAD `d2197f6` 'perf(memory): reduce resident context injection + clean duplicate rules' (memTierWindow factory default 12->20 measured net ~14.3K saved + difflib de-dup merging RULES duplicate L24/L28 + landing one cross-line memory entry). This round struck baseline tag `-t` on this HEAD and pushed origin/main fast-forward `f1cc2e9..d2197f6`, after which a refetch confirms ahead/behind=`0 0`; baseline tag `-t` kept local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-s` (commit `db38fadf35b0b6de737d78e429da5f8f027e326c` = `db38fad`, locking this round's two feature commits: `6735868` raise the pure-thinking empty-round independent budget (emptyRoundMax) factory default 2->12, in lockstep DEFAULTS + runtime fallback + loadDrawer refill + collectSettings save fallback + index.html + i18n zh/en .ph/.tip, and updating test_autoresume_floor to the new default; and `db38fad` widen the compact-retention slider `#s-targetpct` lower bound 5%->1% (min/step changed to 1). Verified: both committed, after push origin/main fast-forward `5920d23..db38fad` a refetch confirms ahead/behind=0 0; test_compact_target (locks 50/25/5 monotonic + zero-value falls back to 25, unaffected by the min change) + test_autoresume_floor green; full quick suite ALL GREEN except test_shell_timeout (flaky, single-run rc=0). baseline tag -s kept local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-r` (commit `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` = `fb2ab6f`, naming the ledger-register commit itself as a rollback point, per the -c/-g/-i/-o/-p convention: this register commit chains three feature commits (5e228ed: registry honours explicit enabled:false over skill re-injection; fb2ab6f: per-skill toggle read-path normalisation+propagation, atomic single-field write + honest not_found) plus config runtime-state and RULES-memory chore landings; HEAD=fb2ab6f pushed and consistent with origin/main; verified: full quick suite incl. test_per_skill_toggle + jsdom decoy ALL GREEN, numstat==--ignore-cr-at-eol zero line-ending churn; baseline tag -r kept local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-q` (commit `a815733a00478c11909f418a52a2208a932f85b0` = `a815733`, locking this round's two feature commits `804d016`->`a815733`: DEFAULTS.persona factory default upgraded to the full Nebula persona + persona-lock test token update; verified: node --check syntax green, persona lock/height/migrate gates green, full quick 313 suites ALL GREEN; baseline tag -q kept local-only per the owner's ruling, E/F dual-disk bundle as backstop)
@@ -2125,4 +2126,22 @@ Verified: this HEAD is fully committed and pushed, origin/main fast-forwarded `f
 
 ```bash
 git tag -a v-baseline-2026-12-08-t d2197f6366e8b8851b531a8a82cd4ebec276605e -F <msg-file>
+```
+
+
+## 2026-12-08 series (cont.): current latest rollback point upgraded to u (Cremator layer-4 stale-result folding + s-stalebar threshold in the settings drawer, all green)
+
+This round back-registers the already-named rollback point `v-baseline-2026-12-08-u` into this ledger (speedview + own section) — it was omitted from the ledger when the tag was created in an earlier round; registering it now removes the t→u speedview pointer lag. It sits on the final authoritative feature HEAD `f4991c08d4db78eca2eb87545610d14c6032e6e6` (`f4991c0`, `feat(cremator): wire the stale-fold threshold into the s-stalebar settings drawer`), locking this round's work: a new CREMATOR layer-4 `foldStaleToolResults` (folds already-consumed large tool results into a recoverable ledger pointer, closing the gap where layer-1 only folds byte-identical repeats and cannot touch distinct-argument large outputs; measured realistic history 443KB→19KB≈106K tokens / 95.7%) + `s-stalebar` wired into the settings drawer (default 1024, measured to be the dual-objective sweet spot) + threshold selection rationale doc.
+
+**Evidence**: `test_stale_tool_results` S1–S8 all PASS (4 reverse diffs + a real UI-wiring round-trip); `test_i18n` 1593×2 key parity; the full `run_tests.py --full` at tag time produced `REGRESSION (incl. post-green): ALL GREEN`; `git rev-list -n1 v-baseline-2026-12-08-u` deref=`f4991c0`.
+
+| tag | commit | content |
+|---|---|---|
+| v-baseline-2026-12-08-u | `f4991c08d4db78eca2eb87545610d14c6032e6e6` | Cremator layer-4 stale-result folding + s-stalebar drawer-tunable threshold (= feature HEAD f4991c0) |
+
+**Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-u measured empty); backed by the E/F dual-disk bundle.
+
+**Rebuild command** (if needed):
+```
+git tag -a v-baseline-2026-12-08-u f4991c08d4db78eca2eb87545610d14c6032e6e6 -F <msg-file>
 ```
