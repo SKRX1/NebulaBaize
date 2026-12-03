@@ -3642,6 +3642,7 @@ function maybeAutoResume(m, targetSession = null) {
 // inspectorOpen is declared near `let tab` so it is initialized before the first applyInspector() call.
 let maxCtx = 0;                                  // model context window (from the status poll)
 let crematorSavedBytes = 0;                      // [CREMATOR badge 2026-12-02] cumulative net bytes saved, shown in the context panel (0 when nothing folded yet)
+let crematorSavedSessionBytes = 0;               // [dual-basis 2026-12] net bytes saved FOR THE CURRENT CONVERSATION only (a new conversation is naturally 0); shown as the main figure.
 let lastPromptTokens = 0, lastCacheTokens = 0;    // latest request usage (per turn)
 let lastRag = "";                                 // F3: knowledge recalled for the current turn (empty if none)
 let pendingCompact = false;
@@ -3857,9 +3858,15 @@ function renderInspector() {
   const cr = $("ins-cremator");
   if (cr) {
     const cb = (n) => { n = n || 0; return n < 1024 ? n + " B" : (n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(2) + " MB"); };
-    const cs = crematorSavedBytes || 0;
-    const ch = esc(t("insp.cremator", { b: cb(cs), tok: Math.max(0, Math.round(cs / 3.5)) }));
-    cr.dataset.tone = cs > 0 ? "success" : "muted";
+    // [dual-basis 2026-12] MAIN reading = THIS conversation's savings (a new conversation -> 0, the
+    // "start from 0" the owner asked about); the machine-wide cumulative total is demoted to a
+    // muted secondary note that keeps its honest "not current usage" caveat so it is never misread.
+    const csNow = crematorSavedSessionBytes || 0;
+    const csTot = crematorSavedBytes || 0;
+    const main = esc(t("insp.cremator.now", { b: cb(csNow), tok: Math.max(0, Math.round(csNow / 3.5)) }));
+    const hist = esc(t("insp.cremator", { b: cb(csTot), tok: Math.max(0, Math.round(csTot / 3.5)) }));
+    const ch = main + (csTot > 0 ? '<span class="cremator-hist muted"> · ' + hist + '</span>' : '');
+    cr.dataset.tone = (csNow > 0 || csTot > 0) ? "success" : "muted";
     if (cr.dataset._h !== ch) { cr.hidden = false; cr.innerHTML = ch; cr.dataset._h = ch; }
     cr.title = t("insp.cremator.tip");
   }
@@ -6294,11 +6301,18 @@ $("archive-mgr-list").addEventListener("click", async (e) => {
 // (only stats matter for the badge). Honest 0 on an empty/absent ledger. Best-effort: a blip keeps the
 // last value / 0 and never throws. Called once at boot and after each turn (done/error) settles.
 async function refreshCrematorBadge() {
+  // [dual-basis 2026-12] ask the backend for this conversation's slice too (sid=...): the MAIN
+  // figure becomes "saved in THIS conversation" (a brand-new conversation has no records -> 0),
+  // while the machine-wide cumulative total stays only as a de-emphasised secondary line.
+  const sid = ((activeSession() || {}).id) || activeId || "";
   try {
-    const r = await fetch("api/ledger?n=1", { headers: headers(true) });
+    const r = await fetch("api/ledger?n=1" + (sid ? "&sid=" + encodeURIComponent(sid) : ""), { headers: headers(true) });
     if (!r.ok) return;
     const j = await r.json();
-    if (j && j.stats && typeof j.stats === "object") crematorSavedBytes = (+j.stats.saved_bytes) || 0;
+    if (j && j.stats && typeof j.stats === "object") {
+      crematorSavedBytes = (+j.stats.saved_bytes) || 0;
+      crematorSavedSessionBytes = (j.stats.session && +j.stats.session.saved_bytes) || 0;
+    }
   } catch (e) { /* ledger blip: the fold still happened; the badge keeps its last honest value */ }
   if (typeof renderInspector === "function") renderInspector();
 }
@@ -6306,11 +6320,13 @@ async function renderLedgerManager() {
   const box = $("ledger-mgr-list"); if (!box) return;
   let entries = []; let stats = null;
   try {
-    const r = await fetch("api/ledger?n=200", { headers: headers(true) });
+    const _sid = ((activeSession() || {}).id) || activeId || "";
+    const r = await fetch("api/ledger?n=200" + (_sid ? "&sid=" + encodeURIComponent(_sid) : ""), { headers: headers(true) });
     const j = await r.json();
     entries = (j && Array.isArray(j.entries)) ? j.entries : [];
     stats = (j && j.stats && typeof j.stats === "object") ? j.stats : null;   // [方案A] cumulative savings
     crematorSavedBytes = (stats && +stats.saved_bytes) || 0;                  // [CREMATOR badge] keep the panel in sync with this drawer view
+    crematorSavedSessionBytes = (stats && stats.session && +stats.session.saved_bytes) || 0;   // [dual-basis] per-session figure from the same sid-aware fetch
   } catch (e) { entries = []; stats = null; }
   // [方案A 2026-12-02] one-line cumulative savings header so "how much does CREMATOR save" is
   // visible at a glance. fmtBytes mirrors the backend net_saved_bytes accounting (placeholder
@@ -7144,12 +7160,15 @@ function ledgerKey(s) {
 // wire-shape optimisation and a ledger blip must not stall or 500 the actual chat request.
 function parkFoldLedger(folds) {
   if (!dedupeEnabled() || !Array.isArray(folds) || !folds.length) return;
+  // [dual-basis 2026-12] tag every fold with the CURRENT conversation id (same source as
+  // body.strata_session in streamAssistant) so the panel can report a per-session saving.
+  const sid = ((activeSession() || {}).id) || activeId || "";
   const seen = new Set();
   for (const f of folds) {
     if (!f || !f.id || seen.has(f.id)) continue;
     seen.add(f.id);
     try {
-      fetch("api/ledger", { method: "POST", headers: headers(true), body: JSON.stringify({ entry: f }) })
+      fetch("api/ledger", { method: "POST", headers: headers(true), body: JSON.stringify({ entry: Object.assign({}, f, sid ? { sid } : {}) }) })
         .catch(() => {});     // offline / no route -> the fold still happened, the ledger just lagged
     } catch (e) { /* fetch unavailable at this layer: fold already applied, ledger best-effort */ }
   }

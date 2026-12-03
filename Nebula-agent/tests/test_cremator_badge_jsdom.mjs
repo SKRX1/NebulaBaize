@@ -4,7 +4,7 @@
  * The badge must:
  *   T1  be present in the DOM but HIDDEN until the first ledger read arrives
  *   T2  show an HONEST 0 (never hide) when the ledger is empty: tone=muted, text
- *       carries "historical folds ... 0 B" and "0 tokens" (方案A: the cumulative-fold amount stays always on screen)
+ *       carries the per-session main reading "Saved in this conversation ... 0 B" and "0 tokens"
  *   T3  switch to tone=success and a human-readable size when bytes were saved
  *   T4  (load-bearing diff) if the fill block is neutered (cr = null), the badge
  *       stays hidden — proves the renderInspector block is what paints it, not CSS
@@ -54,7 +54,7 @@ function boot(scripts, savedBytes, ledgerHits) {
     if (m === "POST") posted.push(u);
     if (u.includes("ledger")) {
       ledgerHits.n = u;
-      return { ok: true, status: 200, json: async () => ({ entries: [], stats: { distinct: savedBytes ? 1 : 0, saved_bytes: savedBytes, records: savedBytes ? 1 : 0 } }) };
+      return { ok: true, status: 200, json: async () => ({ entries: [], stats: { distinct: savedBytes ? 1 : 0, saved_bytes: savedBytes, records: savedBytes ? 1 : 0, session: { distinct: savedBytes ? 1 : 0, saved_bytes: savedBytes } } }) };
     }
     if (u.endsWith("health")) return { ok: true, status: 200, json: async () => ({ model: "m", max_context: 32768 }) };
     if (u.includes("metrics")) return { ok: true, status: 200, json: async () => ({ engine: { max_context: 32768 } }) };
@@ -88,7 +88,7 @@ console.log("\n=== T2: honest 0 when the ledger is empty (never hide) ===");
   const txt = badge ? badge.textContent : "";
   check("badge becomes visible at 0 savings", !!badge && badge.hidden === false);
   check("tone=muted at 0 savings", !!badge && badge.dataset.tone === "muted");
-  check("text shows historical folds 0 B", txt.includes("historical folds") && txt.includes("0 B"), JSON.stringify(txt));
+  check("text shows the per-session main reading at 0", txt.includes("Saved in this conversation") && txt.includes("0 B"), JSON.stringify(txt));
   check("text shows ~0 tokens", /0\s*tokens/.test(txt), JSON.stringify(txt));
   check("ledger poll used n=1", String(ledgerHits.n).includes("ledger?n=1"), String(ledgerHits.n));
   // refreshCrematorBadge itself must be read-only: clear the boot-time POSTs (ui_state migration),
@@ -103,7 +103,8 @@ console.log("\n=== T2: honest 0 when the ledger is empty (never hide) ===");
   const bb = b.doc.getElementById("ins-cremator");
   const bt = bb ? bb.textContent : "";
   check("tone=success when savings > 0", !!bb && bb.dataset.tone === "success");
-  check("shows 10.0 KB", bt.includes("10.0 KB"), JSON.stringify(bt));
+  check("main shows the session size 10.0 KB", bt.includes("10.0 KB") && bt.includes("Saved in this conversation"), JSON.stringify(bt));
+  check("secondary historical note keeps the not-current-usage caveat", bt.includes("not current usage"), JSON.stringify(bt));
 
   console.log("\n=== T4 (load-bearing): neuter the fill block -> badge stays hidden ===");
   const neutered = appSrc.replace('const cr = $("ins-cremator");', "const cr = null;");

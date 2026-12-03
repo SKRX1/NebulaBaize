@@ -3083,6 +3083,11 @@ class GatewayHandler(BaseHTTPRequestHandler):
             rec = {"id": str(entry["id"]),
                    "kind": str(entry.get("kind", "dedup")),
                    "tool": str(entry.get("tool", "")),
+                   # [dual-basis 2026-12] optional conversation tag so the panel can show a per-
+                   # session saving (a new conversation is naturally 0); the machine-wide total
+                   # stays the honest secondary figure. Absent sid -> "" -> counted ONLY in the
+                   # global total, never in a per-session bucket (fully backward-compatible).
+                   "sid": str(entry.get("sid", "") or ""),
                    "body": entry.get("body") if isinstance(entry.get("body"), str) else json.dumps(entry.get("body", ""), ensure_ascii=False)}
             try:
                 _ledger_append(path, rec)
@@ -3117,6 +3122,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return
         query = self.path.split("?", 1)[1] if "?" in self.path else ""
         want_id = ""
+        want_sid = ""
         n = 50
         for part in query.split("&"):
             if part.startswith("id="):
@@ -3127,6 +3133,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
                     n = max(1, min(LEDGER_TAIL_MAX, int(part[2:])))
                 except ValueError:
                     pass
+            elif part.startswith("sid="):
+                from urllib.parse import unquote as _uq
+                want_sid = _uq(part[4:])
         if want_id:
             rec = _ledger_find(path, want_id)
             self._json(200, {"found": rec is not None, "entry": rec})
@@ -3149,6 +3158,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
         # de-dupe the whole (append-only) ledger by id tail-wins, then sum the bytes each
         # distinct fold actually took off the wire (original body minus its placeholder).
         _by_id = {}
+        _sid_groups = {}   # [dual-basis 2026-12] per-conversation id->rec buckets, built from the SAME parse pass
         for _ln in lines:
             _ln = _ln.strip()
             if not _ln:
@@ -3160,6 +3170,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 continue
             if isinstance(_rec, dict) and _rec.get("id"):
                 _by_id[_rec["id"]] = _rec
+                _sid_groups.setdefault(str(_rec.get("sid", "") or ""), {})[_rec["id"]] = _rec
         _uniq = list(_by_id.values())
         _dedup = [r for r in _uniq if r.get("kind") == "dedup"]
         _seal = [r for r in _uniq if r.get("kind") == "seal"]
@@ -3169,6 +3180,23 @@ class GatewayHandler(BaseHTTPRequestHandler):
             "seal": len(_seal),
             "saved_bytes": _cremator_saved(_uniq),
         }
+        # [dual-basis 2026-12] with a conversation sid ALSO return that conversation's savings
+        # (its own id-dedup tail-wins bucket). A brand-new conversation has no records -> zeros
+        # (the desired "start from 0"); records with no sid never count here, so the per-session
+        # figure stays clean.
+        if want_sid:
+            # [dual-basis 2026-12] reuse the buckets built in the parse pass above (no second parse,
+            # no extra except): a brand-new conversation has no bucket -> zeros ("start from 0"); records
+            # with no sid live under the "" key and are never counted for a real conversation id.
+            _by_sid = _sid_groups.get(want_sid) or {}
+            _uq2 = list(_by_sid.values())
+            stats["session"] = {
+                "distinct": len(_uq2),
+                "dedup": len([r for r in _uq2 if r.get("kind") == "dedup"]),
+                "seal": len([r for r in _uq2 if r.get("kind") == "seal"]),
+                "saved_bytes": _cremator_saved(_uq2),
+            }
+
         self._json(200, {"entries": entries, "count": len(entries), "stats": stats})
 
 
