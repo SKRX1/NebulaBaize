@@ -1,5 +1,5 @@
 {
-  "selected": "iq3-s",
+  "selected": "qwen3.8-flash-next-iq3_s",
   "models": [
     {
       "id": "unsloth-ud-q4_k_xl",
