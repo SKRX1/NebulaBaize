@@ -57,9 +57,9 @@ const run = (a, b) => runFactory(T, esc)(a, b);
 console.log("\n=== R1: main reading = per-session (insp.cremator.now) + session bytes ===");
 run(20000, 100000);
 let h = el().innerHTML;
-check("main shows this-conversation copy", h.includes("本对话已省"));
+check("main shows this-conversation copy", h.includes("惜字炉已省"));
 check("main shows the SESSION byte figure", h.includes(cbTxt(20000)), "want " + cbTxt(20000));
-check("session number leads, total is demoted after the copy", h.indexOf(cbTxt(100000)) > h.indexOf("本对话已省"));
+check("session number leads, total is demoted after the copy", h.indexOf(cbTxt(100000)) > h.indexOf("惜字炉已省"));
 
 console.log("=== R2: historical total renders as a VISIBLE span.cremator-hist (with caveat) ===");
 const hist = el().querySelector("span.cremator-hist");
@@ -70,11 +70,11 @@ check("historical figure == machine-wide total", hist && hist.textContent.includ
 console.log("=== R3: total=0 -> no hist span (only the main reading) ===");
 run(8000, 0);
 check("no hist span when total is 0", el().querySelector("span.cremator-hist") === null);
-check("main still shows this-session 8000", el().innerHTML.includes("本对话已省") && el().innerHTML.includes(cbTxt(8000)));
+check("main still shows this-session 8000", el().innerHTML.includes("惜字炉已省") && el().innerHTML.includes(cbTxt(8000)));
 
 console.log("=== R4: new conversation (session=0) + history -> main shows the 0 start, history stays, tone success ===");
 run(0, 100000);
-check("session=0 still renders the start-point copy (0 B)", el().innerHTML.includes("本对话已省") && el().innerHTML.includes("0 B"));
+check("session=0 still renders the start-point copy (0 B)", el().innerHTML.includes("惜字炉已省") && el().innerHTML.includes("0 B"));
 check("session=0 but history present -> tone success", el().dataset.tone === "success");
 check("history still in the DOM", el().querySelector("span.cremator-hist") !== null);
 

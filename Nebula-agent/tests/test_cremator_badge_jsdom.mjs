@@ -4,7 +4,7 @@
  * The badge must:
  *   T1  be present in the DOM but HIDDEN until the first ledger read arrives
  *   T2  show an HONEST 0 (never hide) when the ledger is empty: tone=muted, text
- *       carries the per-session main reading "Saved in this conversation ... 0 B" and "0 tokens"
+ *       carries the per-session main reading "CREMATOR saved ... 0 B" and "0 tokens"
  *   T3  switch to tone=success and a human-readable size when bytes were saved
  *   T4  (load-bearing diff) if the fill block is neutered (cr = null), the badge
  *       stays hidden — proves the renderInspector block is what paints it, not CSS
@@ -88,7 +88,7 @@ console.log("\n=== T2: honest 0 when the ledger is empty (never hide) ===");
   const txt = badge ? badge.textContent : "";
   check("badge becomes visible at 0 savings", !!badge && badge.hidden === false);
   check("tone=muted at 0 savings", !!badge && badge.dataset.tone === "muted");
-  check("text shows the per-session main reading at 0", txt.includes("Saved in this conversation") && txt.includes("0 B"), JSON.stringify(txt));
+  check("text shows the per-session main reading at 0", txt.includes("CREMATOR saved") && txt.includes("0 B"), JSON.stringify(txt));
   check("text shows ~0 tokens", /0\s*tokens/.test(txt), JSON.stringify(txt));
   check("ledger poll used n=1", String(ledgerHits.n).includes("ledger?n=1"), String(ledgerHits.n));
   // refreshCrematorBadge itself must be read-only: clear the boot-time POSTs (ui_state migration),
@@ -103,7 +103,7 @@ console.log("\n=== T2: honest 0 when the ledger is empty (never hide) ===");
   const bb = b.doc.getElementById("ins-cremator");
   const bt = bb ? bb.textContent : "";
   check("tone=success when savings > 0", !!bb && bb.dataset.tone === "success");
-  check("main shows the session size 10.0 KB", bt.includes("10.0 KB") && bt.includes("Saved in this conversation"), JSON.stringify(bt));
+  check("main shows the session size 10.0 KB", bt.includes("10.0 KB") && bt.includes("CREMATOR saved"), JSON.stringify(bt));
   check("secondary historical note keeps the not-current-usage caveat", bt.includes("not current usage"), JSON.stringify(bt));
 
   console.log("\n=== T4 (load-bearing): neuter the fill block -> badge stays hidden ===");
