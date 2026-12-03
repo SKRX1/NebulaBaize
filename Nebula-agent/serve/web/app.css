@@ -1782,3 +1782,5 @@ a.st-url[contenteditable="false"] { display: inline; padding: 0 1px; border-radi
 /* 2026-12(修订): 上下文构成行整行统一 --st-info 蓝——与"任务进度"标题(#ins-plan .ins-sec__title)、
 计划进度条(.ins-bar__fill--plan)同款蓝, 主人明确"用任务进度那个蓝"。实测 tokens.css --st-info: 深底 6.9:1 AA / 7.5:1 AAA 达标(这是主人在用的深主题); 浅色主题作小字偏弱, 但与面板既有任务进度标题同一约定。用 id 特异性覆盖 .muted, 不建全局类。不选 warn 黄——会把中性读数误读成告警、与既有"接近上限"暖色告警撞色。 */
 #ins-ctx-split { color: var(--st-info); }
+/* 2026-12: 上下文占用主读数(#ins-ctx-sub, 如「109k / 164k tokens」)与构成行同款 --st-info 蓝——二者同属中性上下文读数, 主人明确同色。同样用 id 特异性覆盖 .muted, 不建全局类。注: 模型未加载时该元素显示空态文案(insp.ctx.empty), 也会随色——info 属中性信息语义, 不违和。 */
+#ins-ctx-sub { color: var(--st-info); }

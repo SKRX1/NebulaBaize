@@ -156,5 +156,17 @@ ok("D2 NOT warn AND NOT the lighter --st-info-text (no regression back to the ea
      !/#ins-ctx-split\s*\{\s*color:\s*var\(--st-info\)/.test(decoy));
 }
 
+// D4: the MAIN readout #ins-ctx-sub ("109k / 164k tokens") now shares the SAME --st-info blue as
+// the composition line & the task-progress title (owner-confirmed: same neutral context readout).
+ok("D4a css sets the bare id #ins-ctx-sub to var(--st-info) (main readout, same info-blue)",
+   /#ins-ctx-sub\s*\{\s*color:\s*var\(--st-info\);?\s*\}/.test(cssLF));
+{
+  const decoySub = cssLF.replace(/#ins-ctx-sub\s*\{\s*color:\s*var\(--st-info\)/,
+    "#ins-ctx-sub { color: var(--st-warn-text)");
+  ok("D4b decoy load-bearing: swapping the sub token to warn makes D4a false (the regex binds --st-info)",
+     /#ins-ctx-sub\s*\{\s*color:\s*var\(--st-info\)/.test(cssLF) &&
+     !/#ins-ctx-sub\s*\{\s*color:\s*var\(--st-info\)/.test(decoySub));
+}
+
 console.log("\nCTX-SPLIT UNIFIED-LINE TESTS:", pass, "passed", fail, "failed");
 process.exit(fail === 0 ? 0 : 1);
