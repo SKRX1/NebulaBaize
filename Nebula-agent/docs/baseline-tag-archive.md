@@ -8,7 +8,8 @@
 按下方命令即可重建。旧 bundle（E/F 盘各保留最新 14 份）亦含这些 tag，clone 旧 bundle 同样可恢复。
 
 ## 当前回滚点（速览 · 以本节为准）
-> 当前最新回滚点 = `v-baseline-2026-12-08-s`（commit `db38fadf35b0b6de737d78e429da5f8f027e326c` = `db38fad`，固化本轮两笔功能 commit「`6735868` 纯思考空轮独立预算出厂默认 2→12」+「`db38fad` 压缩保留滑条 `#s-targetpct` 下限 5%→1%（min/step 改 1）」。实测：两笔均已 commit、push origin/main 快进 `5920d23..db38fad` 后 refetch 坐实 ahead/behind=0 0；test_compact_target（锁 50/25/5 单调与零值回落 25，不受 min 影响）+ test_autoresume_floor 绿；全套 quick 除 test_shell_timeout（flaky，单跑 rc=0）外全绿。baseline tag -s 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-08-t`（commit `d2197f6366e8b8851b531a8a82cd4ebec276605e` = `d2197f6`，固化本轮已完成并 push 的功能 HEAD `d2197f6`「perf(memory): 降上下文常驻注入 + 清理重复规则」（memTierWindow 出厂默认 12→20 实测净省 ~14.3K + difflib 去重合并 RULES 重复条目 L24/L28 + 落账别线一条记忆）。本轮在此 HEAD 上打 baseline tag `-t` 并 push origin/main 快进 `f1cc2e9..d2197f6` 后 refetch 坐实 ahead/behind=`0 0`；baseline tag `-t` 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-08-s`（commit `db38fadf35b0b6de737d78e429da5f8f027e326c` = `db38fad`，固化本轮两笔功能 commit「`6735868` 纯思考空轮独立预算出厂默认 2→12」+「`db38fad` 压缩保留滑条 `#s-targetpct` 下限 5%→1%（min/step 改 1）」。实测：两笔均已 commit、push origin/main 快进 `5920d23..db38fad` 后 refetch 坐实 ahead/behind=0 0；test_compact_target（锁 50/25/5 单调与零值回落 25，不受 min 影响）+ test_autoresume_floor 绿；全套 quick 除 test_shell_timeout（flaky，单跑 rc=0）外全绿。baseline tag -s 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-r`（commit `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` = `fb2ab6f`，登记账本 commit 本身命名作回滚点（仿 -c/-g/-i/-o/-p 惯例）：本登记 commit 由「逐技能开关 read-path 规范化+透传 / 原子单字段写 + 诚实 not_found 三项功能 commit（5e228ed + fb2ab6f）」+ config 运行态落账 + RULES 记忆落账三段链组成，HEAD=fb2ab6f 已 push 与 origin/main 一致；实测：全套 quick 含 test_per_skill_toggle + jsdom decoy ALL GREEN，numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -r 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-q`（commit `a815733a00478c11909f418a52a2208a932f85b0` = `a815733`，固化本轮「DEFAULTS.persona 出厂默认升级为星云完整人格 + persona-lock 测试 token 更新」两笔功能 commit `804d016`→`a815733`；实测：node --check 语法绿、persona lock/height/migrate 三门禁绿、全套 quick 313 suites ALL GREEN；baseline tag -q 按主人拍板仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-p`（commit `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` = `14b2be7`，登记账本 commit `14b2be7` 本身命名作回滚点（仿 -c/-g/-i/-o 惯例）：含 README 安全提醒 `9f4bcab` + migrate DATA_KEEP 补 private_recovery.json `440d6ad` + 账本登记 `-o` `14b2be7`；实测：完整 migrate（含 semantic.db）端到端读回 private.md + private_recovery.json + README 安全提醒三件齐、全套 --full 含 post-green ALL GREEN 且 TAG IS A WORKING ROLLBACK POINT；baseline tag -p 按惯例仅本地不推、E/F 双盘 bundle 兜底）
@@ -2300,4 +2301,28 @@ git tag -a v-baseline-2026-12-08-r fb2ab6fa7356809ab94f3a79f5f0957ff7579097 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-08-s db38fadf35b0b6de737d78e429da5f8f027e326c -F <msg-file>
+```
+
+## 2026-12-08 系列（续）：当前最新回滚点升级到 t（固化已完成并 push 的功能 HEAD d2197f6，baseline tag 仅本地）
+
+本轮命名回滚点 `v-baseline-2026-12-08-t` 落在 commit `d2197f6366e8b8851b531a8a82cd4ebec276605e` = `d2197f6`（HEAD，已 push 与 origin/main 一致），固化本轮功能 commit「`d2197f6` perf(memory): 降上下文常驻注入 + 清理重复规则」：
+
+- memTierWindow 出厂默认 12→20：实测真实 _memTier + 853 条命中账本，W=12 热点注入 17059 tok → W=20 仅 2737 tok，净省 ~14.3K。改 MEM_FIELD_SPECS.def（真源）+ index.html 兜底 value + i18n 中英 hint/range；同步更新 test_mem_field_specs_parity def pin 12→20。app_utils 算法层兜底 12 保持不动。
+- 精简工作区 RULES.md：数据驱动相似度扫描（difflib,阈值 0.5）合并唯一 1 对真实重复（L24/L28 同讲续跑三路判定），无损保留全部事实后删冗余行。
+- 顺带落账别线已沉淀未 commit 的有效条目（记忆页卡片显示顺序由 index.html 物理 DOM 顺序决定）。
+
+实测：本 HEAD 已完整 commit 并 push origin/main 快进 `f1cc2e9..d2197f6`、refetch 坐实 ahead/behind=`0 0`；`git rev-list -n1 v-baseline-2026-12-08-t` deref=`d2197f6`、`git cat-file -t` =tag（annotated）。本轮 tag 之外另做的 3 行退役 RULES 删除属 t 之后的工作树改动（尚未 commit，不在本 tag 锚点链）。
+
+**当前回滚点（速览 · 本轮升级为 t）**
+
+|当前回滚点 tag | 指向 commit | 当日语义 |
+|--|--|--|
+| v-baseline-2026-12-08-t | `d2197f6366e8b8851b531a8a82cd4ebec276605e` | 降上下文常驻注入（memTierWindow 12→20）+ 清理 RULES 重复（= 功能 HEAD d2197f6）|
+
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-t 实测为空）；由 E/F 双盘 bundle 兜底。
+
+### 重建命令（精确还原当前回滚点 t）
+
+```bash
+git tag -a v-baseline-2026-12-08-t d2197f6366e8b8851b531a8a82cd4ebec276605e -F <msg-file>
 ```
