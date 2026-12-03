@@ -5165,6 +5165,7 @@ function apiMessages(targetSession = null) {
   }
   const folds = [];
   sealFruitlessSearches(dedupeIdenticalToolResults(out, folds), folds);
+  foldStaleToolResults(out, folds);
   parkFoldLedger(folds);
   return out;
 }
@@ -7278,6 +7279,53 @@ function sealFruitlessSearches(out, sink) {
   }
   if (runStart !== -1) flush(runStart, last);
   for (const m of out) if (m) { delete m.__sealName; delete m.__ownerIdx; delete m.__sealArgs; }
+  return out;
+}
+
+// CREMATOR-style layer-4 "stale tool-result folding" (消陈). Layer-1 only folds BYTE-IDENTICAL
+// repeats, but distinct-argument calls (read different files, run different scripts) never trigger
+// it -- so a long debug session still drags every one of its file reads / shell outputs verbatim,
+// the exact "I compressed but it is still 40K" report (2026-12: tool results were 92% of the
+// history, each a distinct call, none dedupable). A tool result is CONSUMED once its owner turn
+// is followed by a NEWER assistant turn: the model already read it and acted on it, so for the NEXT
+// generation only its conclusions matter (they live in that later turn); the raw bulk is history
+// noise. Pure over the wire array, governed by the SAME master switch (settings.dedupeOn), and it
+// NEVER removes a tool message (id pairing intact) -- only its content shrinks to a ledger pointer,
+// reversible like layers 1-2. A high byte bar means only genuinely large bodies are folded; the
+// newest turn is never touched because nothing after it has been consumed yet.
+const STALE_BAR_BYTES_DEF = 1024;   // only fold already-consumed tool bodies at/over this many bytes
+const STALE_BAR_MIN = 256;
+const STALE_BAR_MAX = 8192;
+function staleBarBytes() { const v = Math.round(+settings.staleBar); return (v >= STALE_BAR_MIN && v <= STALE_BAR_MAX) ? v : STALE_BAR_BYTES_DEF; }
+function foldStaleToolResults(out, sink) {
+  if (!dedupeEnabled()) return out;                 // shared switch: off -> history fully untouched
+  if (!Array.isArray(out) || out.length < 3) return out;
+  // newest assistant turn index: results owned by it are NOT yet consumed -> always kept verbatim.
+  let lastAssistant = -1;
+  for (let i = 0; i < out.length; i++) { const m = out[i]; if (m && m.role === "assistant") lastAssistant = i; }
+  let folded = 0;
+  const bar = staleBarBytes();
+  for (let i = 0; i < out.length; i++) {
+    const msg = out[i];
+    if (!msg || msg.role !== "tool" || msg.tool_call_id == null) continue;
+    // locate this result's owner assistant turn (backward search for the turn carrying this id).
+    let owner = -1;
+    for (let k = i - 1; k >= 0; k--) {
+      const a = out[k];
+      if (a && a.role === "assistant" && Array.isArray(a.tool_calls) && a.tool_calls.some((c) => c && c.id === msg.tool_call_id)) { owner = k; break; }
+    }
+    if (owner < 0) continue;
+    // consumed? only when some assistant turn comes AFTER the owner (the model already moved past it).
+    if (owner >= lastAssistant) continue;           // newest turn: not consumed -> verbatim
+    const body = typeof msg.content === "string" ? msg.content : JSON.stringify(msg.content || "");
+    if (body.length < bar) continue;                // below the (tunable) bar: saves nothing
+    // already an elided pointer from a prior layer -> leave it (short; folding again is pure noise).
+    if (body.startsWith("[dedup]") || body.startsWith("[sealed]")) continue;
+    const lid = ledgerKey(body);
+    if (Array.isArray(sink)) sink.push({ id: lid, kind: "stale", tool: "", body });
+    msg.content = "[stale] earlier tool result (" + body.length + " bytes) already read and acted on by a later turn; body elided to save context (ledger#" + lid + "). Re-run the call or consult the recall ledger to restore it.";
+    folded++;
+  }
   return out;
 }
 
