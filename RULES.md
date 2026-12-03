@@ -368,3 +368,6 @@ bundle 之后若又产生新 commit（如沉淀类 chore），按容灾铁律须
 privaterecovery_set 无单条删除只有 clear(清空全部含恢复码)，改单条须走「clear→恢复码+全部问答逐条重建→逐条 check 坐实」全套重来，别以为能单删
 锁定态（尚未通过找回核对）禁止读取 private.md 明文答题/引用：必须先答对恢复码或任一问答解锁，agent 才获准读私密记忆库；没解锁=不能搜不能读不能吐
 清理经验库中的私密内容时用「精确明文词」扫描（姓名/恢复码/出生时间明文），须排除高频技术词 token 的海量误报；题目明文可保留（找回机制题目本就存明文），只删答案/恢复码/家史明文
+改「启动期决定、非运行期可改」的项（端口/绑定地址/单实例锁等）：前端做成独立小节+独立操作按钮走后端 API，绝不混进采样 store(localStorage) 链；真源用 gitignored 运行态文件，后端读取优先级 env>文件>入参默认，使改动穿越自愈重启而不动 bat
+端口/服务「是否被占用」探活用 connect 探测而非 bind：SO_REUSEADDR 会让 bind 在他进程已监听时仍成功而误判可用；connect 成功=有服务应答=占用，refused=可用
+给网关新增需自杀的远程操作（改端口后重启）：端点先返回 200 再分离发射 helper（Popen detached + stdin=DEVNULL），helper 按 $MyInvocation 定位自身根 + 命令行精确匹配本副本进程，去 self-suicide 阻断，浏览器随后用 location 迁移到新地址
