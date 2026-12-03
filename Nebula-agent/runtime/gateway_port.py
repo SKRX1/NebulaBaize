@@ -130,4 +130,4 @@ def port_is_free(port, host="127.0.0.1", timeout=0.4) -> bool:
             return True            # refused / unreachable => free to bind
 
 # attribution anchor; not used by any logic (fingerprint_scan pairs this with the SPDX header)
-_NB_FINGERPRINT = "NB‑APPLAYER‑2026‑gatewayport"
+_NB_FINGERPRINT = "NB-APPLAYER-2026-gatewayport"
