@@ -88,21 +88,24 @@ const dzh = evalSh(decoyStmt, splitV[0]);
 ok("C4 decoy load-bearing: re-introducing a wrapper DOES produce a span (so C1b/C1c are meaningful)",
    dzh.includes('<span class="ctx-hist">') && dzh.includes("</span>"));
 
-// C5: display-guard direction -- shows only with real usage (inject>0 && used>0), NOT always-on ctx
+// C5: display-guard direction (2026-12 revised) -- owner asked for THIS LINE ALWAYS-SHOWN:
+// once a model is loaded (ctx = its declared context window) the line renders; it is the bare
+// `if (ctx)` form, NOT the previous usage-gated `inject > 0 && used > 0`.
 {
   const mi = SRC.indexOf("measuredInjectTokens() : 0;");
   if (mi < 0) throw new Error("inject-measure anchor not found in app.js");
   const after = SRC.slice(mi, mi + 500);
   const guardLine = after.split("\n").map((l) => l.trim()).find((l) => /^if\s*\(/.test(l)) || "";
-  ok("C5a guard requires real usage (inject > 0 && used > 0), not the always-on ctx form",
-     /inject > 0 && used > 0/.test(guardLine));
-  ok("C5b guard is NOT the bare `if (ctx)` always-show form",
-     !/^if\s*\(\s*ctx\s*\)\s*\{/.test(guardLine));
+  ok("C5a guard is the always-show `if (ctx)` form (model loaded => always visible)",
+     /^if\s*\(\s*ctx\s*\)\s*\{/.test(guardLine));
+  ok("C5b guard is NOT the old usage-gated inject>0&&used>0 form (that would hide at 0%)",
+     !/inject\s*>\s*0\s*&&\s*used\s*>\s*0/.test(guardLine));
 }
 
 // C6: RUNTIME -- run the real render block against a minimal element stub.
-// Proves at RUNTIME: at 0% / no usage the line is HIDDEN (honest: no usage to decompose);
-// with usage it SHOWS and decomposes to 固定开销 + 对话历史 = 上下文占用 (hist = used - inject).
+// Proves at RUNTIME the ALWAYS-SHOW contract: with a model loaded (ctx>0) the line is shown even
+// at 0% / no usage (honest ~0k); with usage it decomposes to 固定开销 + 对话历史 = 上下文占用;
+// only with NO model (ctx=0) is it hidden.
 {
   const bs = SRC.indexOf("const inject = (ctx &&");
   const be = SRC.indexOf('} else if (!sp.hidden)', bs);
@@ -118,9 +121,11 @@ ok("C4 decoy load-bearing: re-introducing a wrapper DOES produce a span (so C1b/
     fn(sp, env.ctx, env.used, env.lpt, () => env.inject, escFn, t, kfmt);
     return sp;
   }
-  // 0% / no usage (lastPromptTokens=0 -> measuredInjectTokens 0, used 0): must HIDE.
+  // 0% / no usage but a model IS loaded (ctx>0): ALWAYS-SHOW => visible, each段 honest 0.0k.
   const r0 = runBlock({ ctx: 131072, used: 0, lpt: 0, inject: 0 });
-  ok("C6a at 0% / no usage the line is HIDDEN (no fake ~0)", r0.hidden === true && r0.innerHTML === "");
+  ok("C6a model loaded but 0% / no usage -> line STILL SHOWS with honest 0k (always-visible)",
+     r0.hidden === false && r0.innerHTML.includes("~0k") &&
+     (r0.innerHTML.match(/<span/g) || []).length === 0);
   // with real usage: shows, and 固定开销 + 对话历史 = used (hist = used - inject) holds.
   const r1 = runBlock({ ctx: 131072, used: 100000, lpt: 100000, inject: 38000 });
   ok("C6b with usage it SHOWS with real fixed overhead (37.1k) and history (60.5k), no span",
@@ -133,21 +138,22 @@ ok("C4 decoy load-bearing: re-introducing a wrapper DOES produce a span (so C1b/
   ok("C6d no model (ctx=0) stays hidden", r2.hidden === true && r2.innerHTML === "");
 }
 
-// D: visual decision (2026-12, owner-confirmed) -- the whole ctx line is uniformly INFO-BLUE
-// because it is a neutral readout decomposition (fixed-overhead + chat-history = context-usage),
-// NOT an alarm. The bare id #ins-ctx-split beats class .muted on specificity and is the
-// single-source colour override. warn-yellow is explicitly rejected (it would read as a warning
-// and clash with the panel's existing near-limit warm alert). Decoy proves the locks bind.
-ok("D1 css sets the bare id #ins-ctx-split to var(--st-info-text) (uniform info-blue override)",
-   /#ins-ctx-split\s*\{\s*color:\s*var\(--st-info-text\);?\s*\}/.test(cssLF));
-ok("D2 the line is NOT tinted warn -- no --st-warn-text anywhere on #ins-ctx-split",
-   !/#ins-ctx-split[^}]*--st-warn-text/.test(cssLF));
+// D: visual decision (2026-12 REVISED, owner-confirmed) -- the whole ctx line uses the SAME blue
+// as the "任务进度" title (#ins-plan .ins-sec__title) & plan bar (.ins-bar__fill--plan), i.e. the
+// --st-info token (#3aa9ff / #0f97ff), NOT the lighter --st-info-text used earlier (the owner
+// explicitly said "use that blue"). Bare id #ins-ctx-split beats class .muted on specificity; it
+// is a neutral readout (fixed + history = usage), not an alarm, so warn-yellow stays rejected.
+ok("D1 css sets the bare id #ins-ctx-split to var(--st-info) (the task-progress-title blue)",
+   /#ins-ctx-split\s*\{\s*color:\s*var\(--st-info\);?\s*\}/.test(cssLF));
+ok("D2 NOT warn AND NOT the lighter --st-info-text (no regression back to the earlier浅蓝)",
+   !/#ins-ctx-split[^}]*--st-warn-text/.test(cssLF) &&
+   !/#ins-ctx-split\s*\{\s*color:\s*var\(--st-info-text\)/.test(cssLF));
 {
-  const decoy = cssLF.replace(/#ins-ctx-split\s*\{\s*color:\s*var\(--st-info-text\)/,
+  const decoy = cssLF.replace(/#ins-ctx-split\s*\{\s*color:\s*var\(--st-info\)/,
     "#ins-ctx-split { color: var(--st-warn-text)");
-  ok("D3 decoy load-bearing: swapping the token to warn makes D1's match false (the regex binds info)",
-     /#ins-ctx-split\s*\{\s*color:\s*var\(--st-info-text\)/.test(cssLF) &&
-     !/#ins-ctx-split\s*\{\s*color:\s*var\(--st-info-text\)/.test(decoy));
+  ok("D3 decoy load-bearing: swapping the token to warn makes D1's match false (the regex binds --st-info)",
+     /#ins-ctx-split\s*\{\s*color:\s*var\(--st-info\)/.test(cssLF) &&
+     !/#ins-ctx-split\s*\{\s*color:\s*var\(--st-info\)/.test(decoy));
 }
 
 console.log("\nCTX-SPLIT UNIFIED-LINE TESTS:", pass, "passed", fail, "failed");

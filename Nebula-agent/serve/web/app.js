@@ -3847,11 +3847,12 @@ function renderInspector() {
   const sp = $("ins-ctx-split");
   if (sp) {
     const inject = (ctx && lastPromptTokens) ? measuredInjectTokens() : 0;   // C: 实测固定开销(压缩压不到的地板)
-    // 2026-12: 构成行只在有 usage 时显示(inject>0 && used>0)。0%/无 usage 时各段测不出真实固定开销
-    // (measuredInjectTokens 无 lastPromptTokens 必返 0),假装显示 ~0 会被误读成"模型无固定开销",
-    // 故隐藏更准;恒等式 固定开销+对话历史=上下文占用 在有 usage 时天然成立(hist=Math.max(0,used-
-    // inject))。整行统一 muted 单色——主人为求"三段用同一颜色、相加即上下文占用"明确要求。
-    if (inject > 0 && used > 0) {
+    // 2026-12(修订): 主人明确"这行要一直显示"。改为只要已加载模型(ctx 即声明的 context window)
+    // 就一直显示构成行;0%/无 usage 时各段诚实显示 ~0k(固定开销只能从引擎真实上报反推, 无
+    // lastPromptTokens 必返 0; 历史同理)——这是主人知情后的取舍, 优先满足"一直可见"。恒等式
+    // 固定开销+对话历史=上下文占用 在有 usage 时由 hist=Math.max(0,used-inject) 天然成立。整行
+    // 统一 --st-info 蓝(同任务进度标题), 见 app.css #ins-ctx-split。
+    if (ctx) {
       const hist = Math.max(0, used - inject);
       const sh = esc(t("insp.ctx.split", { inject: kfmt(inject), hist: kfmt(hist) }));
       if (sp.dataset._h !== sh) { sp.hidden = false; sp.innerHTML = sh; sp.dataset._h = sh; }

@@ -1779,5 +1779,6 @@ audio.md-media { height: 38px; }
           word-break: break-all; }
 .st-url:hover { color: var(--st-focus, var(--st-info-text, var(--st-accent))); }
 a.st-url[contenteditable="false"] { display: inline; padding: 0 1px; border-radius: 3px; }
-/* 2026-12: 上下文构成行整行统一 info 蓝——属中性读数(固定开销+对话历史=上下文占用)的分解、非告警; info 语义与读数用途一致。实测 tokens.css: info 蓝深底 9.3:1 AAA/浅底 4.2:1 达标。用 id 特异性覆盖 .muted, 不建全局类; 不选 warn 黄——那会把中性读数误读成告警、并与面板既有'接近上限'暖色告警撞色。 */
-#ins-ctx-split { color: var(--st-info-text); }
+/* 2026-12(修订): 上下文构成行整行统一 --st-info 蓝——与"任务进度"标题(#ins-plan .ins-sec__title)、
+计划进度条(.ins-bar__fill--plan)同款蓝, 主人明确"用任务进度那个蓝"。实测 tokens.css --st-info: 深底 6.9:1 AA / 7.5:1 AAA 达标(这是主人在用的深主题); 浅色主题作小字偏弱, 但与面板既有任务进度标题同一约定。用 id 特异性覆盖 .muted, 不建全局类。不选 warn 黄——会把中性读数误读成告警、与既有"接近上限"暖色告警撞色。 */
+#ins-ctx-split { color: var(--st-info); }
