@@ -515,6 +515,19 @@ def resolve_servers(cfg: dict, skills_dir: Optional[str] = None) -> dict:
             s.update(load_skills(skills_dir))
         except Exception:
             pass
+    # An entry may opt out of being started by setting "enabled": false in config.
+    # ONLY an explicit false disables it; an absent or true value loads it, so existing
+    # configs (which have no such field) keep starting every server -- backward compatible
+    # and the default never silently hides a tool. This is the single chokepoint both the
+    # gateway boot path and the /servers reload pass through, so flipping the field in
+    # mcp_servers.json and clicking "reload subprocesses" hot-toggles a server without a
+    # gateway restart. NOTE: background scheduling is independent of the MCP schedule
+    # server (it runs in-process via SchedulerHost), so disabling that server hides only
+    # the model-facing tool surface -- it never stops already-scheduled jobs from firing.
+    for _name in [k for k, v in s.items()
+                  if isinstance(v, dict) and v.get("enabled") is False]:
+        s.pop(_name)
+
     # Deploy robustness, carried over from gateway: a bare "python" must resolve to the
     # running interpreter, because the managed runtime usually is not on PATH. Without
     # this the reload path would start servers that startup would have resolved fine.
