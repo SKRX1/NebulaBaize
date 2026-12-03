@@ -510,6 +510,14 @@ def resolve_servers(cfg: dict, skills_dir: Optional[str] = None) -> dict:
     """
     from skills_loader import load_skills
     s = dict(cfg.get("mcpServers") or cfg.get("mcp_servers") or {})
+    # The user's explicit "enabled": false on ANY entry is the highest priority and must
+    # win over skill re-injection below: a skill's own YAML (which carries no enabled field)
+    # would otherwise re-add the server and silently un-disable it. Snapshot the explicit-off
+    # set BEFORE merging skills so it survives the re-injection -- this is what makes every
+    # skill (not just plain config entries) toggleable: off drops it, and re-enabling (clearing
+    # the field) lets the skill re-inject and run again on the next reload.
+    cfg_disabled = {name for name, v in s.items()
+                    if isinstance(v, dict) and v.get("enabled") is False}
     if skills_dir:
         try:
             s.update(load_skills(skills_dir))
@@ -521,11 +529,13 @@ def resolve_servers(cfg: dict, skills_dir: Optional[str] = None) -> dict:
     # and the default never silently hides a tool. This is the single chokepoint both the
     # gateway boot path and the /servers reload pass through, so flipping the field in
     # mcp_servers.json and clicking "reload subprocesses" hot-toggles a server without a
-    # gateway restart. NOTE: background scheduling is independent of the MCP schedule
+    # gateway restart. An explicit "enabled": false recorded in cfg_disabled (captured
+    # before skills were merged) also drops a skill-declared server, so a user can disable
+    # ANY skill and later re-enable it by clearing the field. NOTE: background scheduling is independent of the MCP schedule
     # server (it runs in-process via SchedulerHost), so disabling that server hides only
     # the model-facing tool surface -- it never stops already-scheduled jobs from firing.
     for _name in [k for k, v in s.items()
-                  if isinstance(v, dict) and v.get("enabled") is False]:
+                  if k in cfg_disabled or (isinstance(v, dict) and v.get("enabled") is False)]:
         s.pop(_name)
 
     # Deploy robustness, carried over from gateway: a bare "python" must resolve to the
