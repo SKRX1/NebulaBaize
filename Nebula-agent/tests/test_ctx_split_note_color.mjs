@@ -109,5 +109,59 @@ const dNote = (() => {
 ok("C4b decoy: stripping ctx-note tags drops its class but keeps 括号 text",
    !dNote.includes('class="ctx-note"') && dNote.includes("压缩仅作用于历史") && dNote.includes('class="ctx-hist"'));
 
+// C5: display-guard direction lock (方案A, 2026-12) -- the split line shows whenever a model is
+// loaded (ctx truthy), NOT gated on `inject > 0 && used > 0`. That old always-hide guard was the
+// reason the line vanished at 0% / no-usage; the owner asked for it to always show (mirroring the
+// savings badge that honestly renders 0). We locate the block right after the measuredInjectTokens()
+// call and assert the guard form, plus that the old guard string no longer appears anywhere.
+{
+  const mi = SRC.indexOf("measuredInjectTokens() : 0;");
+  if (mi < 0) throw new Error("inject-measure anchor not found in app.js");
+  const after = SRC.slice(mi, mi + 500);
+  const guardLine = after.split("\n").map((l) => l.trim()).find((l) => /^if\s*\(/.test(l)) || "";
+  ok("C5a guard opened on ctx (always-show), not on inject/used",
+     /^if\s*\(\s*ctx\s*\)/.test(guardLine) && !/inject\s*>\s*0/.test(guardLine) && !/used\s*>\s*0/.test(guardLine));
+  ok("C5b DECOY/load-bearing: old guard `inject > 0 && used > 0` is gone from app.js entirely",
+     !SRC.includes("inject > 0 && used > 0"));
+}
+
+// C6: RUNTIME test -- actually run the real production render block (the whole
+// `const inject = ... if (ctx) { ... } else if (!sp.hidden) { ... }`) against a minimal
+// element stub (it only touches sp.hidden / sp.innerHTML / sp.dataset). Proves the
+// "always show" decision at RUNTIME: with a loaded model (ctx>0) but NO usage
+// (used=0, lastPromptTokens=0 -> measuredInjectTokens()=0) the line is VISIBLE and shows
+// honest 0 values; with no model (ctx=0) it stays hidden (else branch) -> load-bearing.
+{
+  const bs = SRC.indexOf("const inject = (ctx &&");
+  if (bs < 0) throw new Error("render-block start not found");
+  const be = SRC.indexOf('} else if (!sp.hidden)', bs);
+  if (be < 0) throw new Error("render-block else not found");
+  const blockEnd = SRC.indexOf("}", SRC.indexOf('sp.dataset._h = "";', be));
+  if (blockEnd < 0) throw new Error("render-block end brace not found");
+  const block = SRC.slice(bs, blockEnd + 1);
+  const kfmt = (n) => (n >= 1024 ? (n / 1024).toFixed(1) + "k" : n + "k");
+  function runBlock(env){
+    const sp = { hidden: true, innerHTML: "", dataset: {} };
+    const fn = new Function("sp","ctx","used","lastPromptTokens","measuredInjectTokens","esc","t","kfmt", block);
+    fn(sp, env.ctx, env.used, env.lpt, () => env.inject, escFn, makeT(splitZh, histZh, noteZh), kfmt);
+    return sp;
+  }
+  // 0% / no usage but a model is loaded: must SHOW, with honest 0.
+  const r0 = runBlock({ ctx: 131072, used: 0, lpt: 0, inject: 0 });
+  ok("C6a at 0% (ctx>0, used=0) the line is VISIBLE", r0.hidden === false);
+  ok("C6b visible content shows all three segments with honest 0",
+     r0.innerHTML.includes("固定开销") && r0.innerHTML.includes("~0k") &&
+     r0.innerHTML.includes('<span class="ctx-hist">') && r0.innerHTML.includes("对话历史") &&
+     r0.innerHTML.includes('<span class="ctx-note">'));
+  // no model loaded (ctx=0): stays hidden (else branch) -- load-bearing contrast.
+  const r1 = runBlock({ ctx: 0, used: 0, lpt: 0, inject: 0 });
+  ok("C6c no model (ctx=0) stays hidden (load-bearing: guard really branches on ctx)",
+     r1.hidden === true && r1.innerHTML === "");
+  // with real usage it also shows and computes hist honestly (used - inject).
+  const r2 = runBlock({ ctx: 131072, used: 100000, lpt: 100000, inject: 38000 });
+  ok("C6d with usage it shows and hist = used-inject (60.5k) is honest",
+     r2.hidden === false && /60\.5k/.test(r2.innerHTML) && r2.innerHTML.includes("37\.1k"));
+}
+
 console.log("\nCTX-SPLIT SEGMENT COLOR TESTS:", pass, "passed", fail, "failed");
 process.exit(fail === 0 ? 0 : 1);

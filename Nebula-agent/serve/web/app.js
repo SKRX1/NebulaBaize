@@ -3847,7 +3847,11 @@ function renderInspector() {
   const sp = $("ins-ctx-split");
   if (sp) {
     const inject = (ctx && lastPromptTokens) ? measuredInjectTokens() : 0;   // C: 实测固定开销(压缩压不到的地板)
-    if (inject > 0 && used > 0) {
+    // 方案A(2026-12): 只要已加载模型(声明了 context window)就一直显示构成行,0%/无 usage 时
+    // 各段诚实显示 ~0k。以前它要 inject>0 && used>0 才出现,导致新会话/无 usage 时整行隐藏,
+    // 而主人明确要求"一直显示"(与上方节省徽标"诚实显示 0"的取向一致)。measuredInjectTokens()
+    // 在无 lastPromptTokens 时本就返回 0,hist=Math.max(0,used-inject) 也是诚实值。
+    if (ctx) {
       const hist = Math.max(0, used - inject);
       const sh = esc(t("insp.ctx.split", { inject: kfmt(inject) })) +
         '<span class="ctx-hist">' + esc(t("insp.ctx.split.hist", { hist: kfmt(hist) })) + '</span>' +
