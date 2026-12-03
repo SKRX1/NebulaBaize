@@ -1782,3 +1782,6 @@ a.st-url[contenteditable="false"] { display: inline; padding: 0 1px; border-radi
 
 /* A: ctx composition line - keep numbers muted, only tint the parenthetical reminder. */
 #ins-ctx-split .ctx-note { color: var(--st-warn-text); }
+
+/* A2: ctx composition line - fixed overhead stays muted; the compactable 'chat history' segment gets a calm info tint (actionable object); the parenthetical stays warn. */
+#ins-ctx-split .ctx-hist { color: var(--st-info-text); }

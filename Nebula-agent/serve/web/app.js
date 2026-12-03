@@ -3849,7 +3849,8 @@ function renderInspector() {
     const inject = (ctx && lastPromptTokens) ? measuredInjectTokens() : 0;   // C: 实测固定开销(压缩压不到的地板)
     if (inject > 0 && used > 0) {
       const hist = Math.max(0, used - inject);
-      const sh = esc(t("insp.ctx.split", { inject: kfmt(inject), hist: kfmt(hist) })) +
+      const sh = esc(t("insp.ctx.split", { inject: kfmt(inject) })) +
+        '<span class="ctx-hist">' + esc(t("insp.ctx.split.hist", { hist: kfmt(hist) })) + '</span>' +
         '<span class="ctx-note">' + esc(t("insp.ctx.split.note")) + '</span>';
       if (sp.dataset._h !== sh) { sp.hidden = false; sp.innerHTML = sh; sp.dataset._h = sh; }
     } else if (!sp.hidden) { sp.hidden = true; sp.innerHTML = ""; sp.dataset._h = ""; }
