@@ -12,16 +12,14 @@ shell_server.py 等 servers/ 下脚本改动需重启该 MCP server 才生效；
 读写编码必须对称：凡按代码页(GBK)写出的文件，读取侧也要镜像(读字节→试utf-8→回退gbk)，否则幂等/二次读取会 UnicodeDecodeError 崩溃
 部署铁律：星云工作区 serve/web/ 是唯一真相源，任何 Strata 实例的 serve/web/ 都是它的镜像，方向永不逆转
 单点风险防护：建议定期将 serve/web/ 打包 zip 存到云盘或 Git（工作区本身丢失则 BAT 无法恢复）
-BAT 部署命令：deploy_to_strata.bat [目标路径]，无参数=默认 Strata-main，有参数=任意目标
+部署镜像（deploy_to_strata.bat 时代）：deploy_to_strata.bat [目标路径]（无参=默认写死目标 E:\Program Files\Strata-main\serve\web，有参=任意目标）曾用 Python shutil.copy 逐文件 MD5 校验同步到 Strata-main 寄生副本、重启生效——该部署机制现已退役（见「前端唯一权威源=工作区 serve/web、已不需 deploy 到 Strata-main」相关条
 速度/性能对比问题：先确认两种模式连的是否同一上游模型——同模型则速度相同，模式只影响前端服务与工具执行归属，不影响推理本身
 模式选择默认：日常用寄生（功能最全）；需接非 Strata 上游或避免升级冲补丁时用独立；两者前端同源只维护一份
 验证脚本统一纯 ASCII 输出：含中文字符串的 print 经管道/代码页会被吞，只打印命中行号与计数，不打印中文本体
-部署脚本 deploy_to_strata.bat 写死的默认目标为 E:\Program Files\Strata-main\serve\web，可作同步目标事实
 改 app.js/i18n.js 一律用锚点编辑脚本（命中数≠1 即报错退出，改前留 .bak，验证后删）
 锚点须先做归一化比较（读入后 CRLF→LF），目标文件写回统一 CRLF
 i18n 测试是键数对账制：新增键必须中英成对，测试自动覆盖无需改测试
 中文/多行命令场景：写脚本文件再执行，勿信被吞的直接输出，写完读回验证
-部署铁律：Python shutil.copy 同步到 E:\Program Files\Strata-main\serve\web 后逐文件 MD5 校验，重启生效
 续跑徽标机制：resumeBadge 一次性变量由续跑钩子写入，streamAssistant 开头消费（m.autoResume + m.meta），禁止其他路径写入
 快照判定三路：plan 未完成项 ∥ limit/canContinue/notice（含 autoResume 自引用）∥ 末尾未答复 user 消息；手动压缩永不触发
 锚点编辑脚本中文文案易错点：生成后读回核对用字（本次「继跑→续跑」即靠人工发现）
@@ -56,8 +54,7 @@ setup_env.py改写清单现只剩mcp_servers.json+run_standalone.bat两项（dep
 凡多步任务，回答开头即用 ```plan 围栏写清单（边做边勾）；任何收尾轮（含单步收尾）都必须给出建议条：决策卡/等拍板轮用 ? 档作停等闸、绿黄只填被误跑也无害的动作，绝不整块漏发
 README 追加前必须 `git ls-files --eol` 核对 index 行尾，写入用与 index 一致的行尾（本仓 README index=LF）；混入异行尾致 diff 虚高时 soft reset 后按文件原行尾重建，勿硬掰全局
 模型宣布「已完成」的同一轮：plan 栏要么整栏不发，要么把已完成项勾成 [x] 只留真正 pending 项；严禁「正文说完成 + plan 全 [ ] + 完成徽标不亮」的自相矛盾显示
-删除一律送 Windows 系统回收站（Shell.Application Namespace(10).MoveHere），绝不物理删除，保留还原机会
-删除一律送 Windows 系统回收站（Shell.Application COM），绝不物理删除，保留还原机会；临时脚本用毕也送回收站
+删除一律送 Windows 系统回收站（Shell.Application COM，Namespace(10).MoveHere / DeleteFile 三参重载），绝不物理删除，保留还原机会；临时脚本用毕也送回收站
 前端删除类动作一律走 /api/recycle（机制A COM 送真回收站），禁止 fsWrite 副本+物理删的伪回收站写法
 对超大文件(如 serve/web/app.js 520KB)做单行替换时,禁用 filesystem__write(其默认 overwrite 会把整个文件覆盖成传入片段),须用 python 脚本读全文+精确 replace+断言命中次数
 部署对账=跑 Nebula-agent/tools/_deploy_mirror.py（权威源 serve/web→E:\Program Files\Strata-main\serve\web 逐文件MD5，幂等，跑完即ALL MATCH即视为一致）；servers/ 不在镜像范围（后端从工作区直跑，无需镜像同步）
@@ -102,8 +99,8 @@ run_tests 的绿门禁 = tools/run_tests.py 的 SUITES 列表（每行一个测�
 code_hygiene 护栏抓到的新增 silent-except-swallow，优先「真处理」(给 except 体加可见动作)而非 --bless 抬基线；--bless 仅用于确认要保留的既有豁免
 在 runtime/http_server.py 等受 hygiene 守卫的文件里新增 except 块时，body 不能只有 pass/continue（会被 test_code_hygiene 计入 silent swallow 回归），必须带一行日志（print 到 stderr 或调用 audit）。
 多文件 commit 前只 git add 本轮目标文件，用 git status 甄别工作区无关漂移（如 config/*.json 运行态漂移），不裹入本次 commit
-git add 后先查 git diff --cached --numstat 确认入库行数无 CRLF 翻转虚高，再 commit
-新增门禁测试必须显式登记进 Nebula-agent/tools/run_tests.py 的 SUITES 列表（硬编码，不登记就不跑），并在行尾注释写明它锁什么
+git add 后、commit 前用 git diff --cached --numstat 对比 --ignore-cr-at-eol 版，两数相等才=零行尾污染、入库行数无 CRLF 翻转虚高，方可 commit
+新增门禁测试（含 .mjs/quick 层）必须显式登记进 Nebula-agent/tools/run_tests.py 的 SUITES 列表（硬编码，不登记就不进回归）：按主题就近、紧跟同族测试行之后、保持该区条目间空行风格、按 CRLF 行插入并 py_compile，行尾注释写明它锁什么
 像素 fixture 必须内嵌真实 index.html 骨架（不能裸 body 只有 #chat）——app.js 在 $("theme-btn").onclick 拿 null 即崩，连带顶层 const/let（esc/inline/messages）全没初始化，探针撞 TDZ；纯沙箱跑大型 app.js 同理只能验 DOM 接线，行为级须 jsdom（runScripts:outside-only + win.eval 暴露 __api）
 前端 CSS 布局改动用 Python 锚点脚本插入（先断言锚点唯一），保持文件原有换行风格（git ls-files --eol 查工作区风格），CSS 注释用 /* */
 前端行为冒烟：把探针拼进与 i18n.js+app.js 的同一次 win.eval 里执行，才能访问模块作用域的 let/const 顶层变量（jsdom runScripts:outside-only 下顶层声明不进 window）
@@ -186,7 +183,7 @@ bat 改名属 git 跟踪文件，用 git mv 让 git 识别为 rename；bat 内�
 .gitignore/RULES.md 等 i/lf w/crlf 文件追加时：Python 二进制读保留 \r\n、追加块用 CRLF；守卫判"规则是否已存在"须按整行 strip()==目标，勿用 substring in raw（会误匹配 Nebula-agent/serve 里的 /serve/ 子串致误跳过）
 路由/能力开关类改动涉及多类条目（self 空 base / 外部端点 / 带 base_url 的兄弟本地实例）时，改前必须读实每条分支对该能力的真实处理，并确保同一能力对所有条目类型行为一致；旧注释里对某类条目能力的隐含假设（如“兄弟实例自带工具故纯代理”）是这类静默失效的高发来源。
 需要 ROOT 的新模块一律 `from config_loader import project_root; ROOT = project_root(__file__)`，禁止再各自写 dirname 两层（产物里必偏一层）
-登记新 suite 到 run_tests.py 的三条硬验：位置在 SUITES 主区（不在 SLOW_SUITES）、前一项必须以逗号结尾、全套输出里必须真出现该 suite 的 PASS 行
+登记新 suite 到 run_tests.py 前先单跑计时定档：<1s 归 SUITES 主区(QUICK)、≥3s 才归 SLOW_SUITES，勿按测试名字猜档位；登记三条硬验：位置在 SUITES 主区（不在 SLOW_SUITES）、前一项必须以逗号结尾、登记后必跑全套确认该 suite 的 PASS 行真出现在输出里
 给带行尾注释的列表项补尾逗号时，逗号必须插在闭合引号之后、`#` 之前；在行尾 append 只会改到注释文本
 插入"列表条目 / YAML 步骤"这类顺序敏感的改动，验收一律用语义求值（AST 求列表、解析后比对步骤顺序），不能只凭 py_compile 或"YAML 可解析"
 用 Python 向已有文件插入文本块时，全文只允许一次行尾转换（先二进制读→按目标 eol 只转换插入块），插入后断言"空行段数不得多于基线"，否则会产生 \r\r\n 并在归一时变成隔行空行（2026-11-20 实测虚插 36 空行）
@@ -228,7 +225,6 @@ backup-bundle 前置铁律精化：若本地 ahead 远端且有要固化的 comm
 "内置标识符显示层映射"必配静态契约锁防漏用：锁「option value=真实id(esc(g)) 但可见文本必须 groupDisplayName(g)」、锁展示文本渲染点(当前分组行/卡摘要)经映射、锁控件形态不回退(ws-group 必须真 select 不得 datalist)，并用「剥掉映射包裹后对应锁即翻红」的 decoy 差分证 load-bearing
 把 text+datalist 控件改成 select 时：select 只能列已有项，"创建新项"的能力必须另留一个自由文本框承载，提交逻辑"新建名优先、否则取 select 值"；同时去掉任何无处理器的即时按钮(表单提交式弹窗由主提交按钮统一处理，多余即时按钮=误导)
 统一误用术语(如"空间/工作空间"→"工作区")时逐条对照该 key 的英文原值判语义：英文是 workspace 才改，英文是 storage/space 等真实义(如 Browser storage is full→存储空间)保留不动；改完复扫确认只剩真语义那处
-新增 .mjs 测试必须登记进 tools/run_tests.py 的 SUITES(按主题就近、保持该区条目间空行风格、按 CRLF 行插入并 py_compile)，否则不参与全套回归
 凡设 overflow-y:auto/scroll 的滚动容器必须显式声明另一轴 overflow-x（本UI里聊天/列表类外层用 overflow-x:hidden，内层 .st-code pre/.table-wrap 各自 overflow:auto）：CSS 规范下一个轴为 auto 会把另一轴的 visible 计算成 auto，瞬时横向溢出就会弹出多余横滚动条；改后须用真实浏览器读 getComputedStyle().overflowX 复验(jsdom/sim 不算 CSS)
 加固单轴 overflow 前必先按三档定性再动手，禁一刀切：①真隐患=竖向列表/面板/输入外层缺 overflow-x→补 hidden；②有意单轴横滚=横向标签栏/胶片条/横向表格(.st-header .st-tabs/.img-gallery__grid--strip/.table-wrap)→保留；③同元素另一条规则补另一轴(如 .table-wrap.all 叠 .table-wrap)或 overflow-y:visible 非滚动→跳过。同名 class 的媒体查询块可能是 width-only 非滚动，按块内容 overflow-y:auto 判定，勿按选择器名批量改。
 打完最新 baseline tag 后随手同步远端（常规流程）：先 git push origin main（先核 behind=0 再 fast-forward 直推）让 origin/main 前进，再单独 git push origin <最新那一个 tag> 只带上这一个最新回滚点；绝不用 --tags（会把所有历史基线一次性洗上远端），历史基线保持本地不推（已由 E/F 双盘 bundle 兜底）。推送后坐实 origin/main...HEAD=0 0 且远端 tag 仅新增这一个。
@@ -237,7 +233,6 @@ apiMessages→assistantMessages 是发往上游的唯一 message 组装路径；
 setup_env.py 换路径闭环：fs_allowed_roots.txt 是 git 跟踪的原作者个人目录清单，换机器/换盘后多半不存在；module 级纯函数 reset_fs_allowed_roots(path,root,keep) 默认剔除本机 isdir=False 的条目并补上安装根 ROOT（开发机幂等原样、首次备份 .bak 不覆盖），--keep-roots 原样保留手配白名单；main step3.5 调用它；setup.bat 转发 %*、setup.sh 转发 "$@"（setup.sh 是 git attr eol=lf 强制 LF，改写它必须按 LF 写回，否则破坏行尾）；回归锁 tests/test_setup_backup_lock.py（已登记 run_tests.py）。
 往含别线未提交漂移的共享文件（RULES.md 等）只追加本轮 1 条时，用「备份工作树→临时写成 HEAD blob+本轮条→git add→还原备份」实现比喂 git add -p stdin 更可控的精准 stage：index 仅比 HEAD 多本轮条，别线漂移留工作树 unstaged；还原后必须读回断言本轮条在工作树仅出现 1 次（防双份）
 别线 RULES 漂移处置约定：工作树里 RULES.md 相对 HEAD 多出的未提交条目，是别的工作线早已沉淀（已生效，系统每轮从磁盘工作树注入）但一直没 commit 的有效记忆，不是垃圾——不得删。整批做一次独立 chore commit 落账即可（git add RULES.md 整文件，commit 前用 numstat==--ignore-cr-at-eol 坐实零行尾污染），提交后工作树转干净、条目进 bundle 备份可还原。
-门禁登记档位以实测墙钟为准，勿按测试名字猜 SLOW/quick：先单跑计时(<1s 归 SUITES 主区，≥3s 才归 SLOW_SUITES)，且登记后跑全套确认该 suite 的 PASS 行真出现在输出里。
 新增设置抽屉布尔开关需 5 处接线：app.js DEFAULTS 字段 + index.html toggle-row(id=s-xxx) + loadDrawer 读回 + collect 写盘 + onclick 切换，全部对齐既有 s-stepsfold 模式
 i18n 新增 drawer.* 键必须 zh/en 双语各补一份且值末尾保留逗号（tests/test_i18n.mjs 锁 zh/en 键数一致）
 web 前端 app.js/index.html 改动需重启 8099 才生效，仅浏览器刷新不够
@@ -248,7 +243,6 @@ run_tests.py 实际在 tools/ 下（非 Nebula-agent 根），只支持 --quick/
 改 s-reset/s-setdefault 这类按钮语义的连带面：i18n drawer.reset.tip + drawer.setdefault.tip + drawer.setdefault.confirm 三键中英各改(仅改value不动键名保键数) + 改既有 test_setdefault_button_jsdom.mjs 若契约被推翻 + 同步补新行为门禁登记 SUITES
 仓库无项目级 CHANGELOG 时按 Keep a Changelog 惯例在仓库根新建 CHANGELOG.md，[Unreleased] 段记近期未发布改动，中英对照；.md 类文件行尾用纯 CRLF（与 DESIGN.md/RULES.md/CONTRIBUTING.md 一致）
 修回归 harness 脚本(_rollback_verify.py/run_tests.py)用 in-place Python 逐行 splitlines(keepends=True) 改写保留原 CRLF，改前改后各测 crlf/bare_lf 计数比对 HEAD blob 坐实零行尾污染，再 py_compile 验语法。
-给静态门禁脚本登记 SUITES 前先单跑计时：<1s 归 run_tests.py SUITES 主区(QUICK)，≥3s 才归 SLOW_SUITES；登记后必跑全套确认该 suite 的 PASS 行真出现。
 PowerShell `Get-Content -Raw | Set-Content` 写含中文的 .py 会落 GBK 致 Non-UTF-8 SyntaxError；脚手架 .py 一律纯 ASCII 或由 Python 自身写出，别用 PS 改写。
 win32com Shell.Application 送回收站的命名空间方法名是 `NameSpace(10)`（大写 S），写成 `Namespace` 会 AttributeError。
 web 功能改动落地链：HTML(index.html 按行号替块)+i18n.js(双语各补同键，跑 test_i18n.mjs 验 parity)+app.css(追加块)+app.js(锚点 replace) → 每步 node --check/门禁即时验 → run_tests.py --quick 全套 ALL GREEN → 浏览器实测 → git numstat==--ignore-cr-at-eol 对账 → commit -F(UTF-8 msg 文件) → push origin main → 脚手架 win32com MoveHere 自送回收站。
@@ -267,7 +261,7 @@ baseline-tag-archive.md 补登计数断言勿写死 ==3：若新节语义列或 
 前端交互判据(鼠标/键盘/滚动是否算忙)的改动，用 jsdom 在 win 上 dispatchEvent 真实事件 + 反向差分(移除接线应让断言翻红)验证接线，而非仅读状态探针
 改 i18n.js 文案(明文/转义混存)用「key 前缀+zh先en后整行替换」而非按 value 匹配；en 文案内嵌 ASCII 双引号务必转 \"；改后立即 node --check + test_i18n.mjs 验 1400×2
 数值字段范围的单一真源应放 app.js 的 MEM_FIELD_SPECS 表，DEFAULTS/模块 fallback/抽屉回填/bindNumGuard/collectSettings 全引用它，index.html 的 min/max/value 仅作无-JS 兜底并由真源启动覆写
-改出厂默认值须三处同步：MEM_FIELD_SPECS.def、index.html 兜底 value、i18n range 文案（zh「默认 N 秒」/en「default Ns」），并由 test_mem_field_specs_parity.mjs 锁定三者一致防漂移
+给「单一真源表 MEM_FIELD_SPECS」新增字段时，默认值三处同步：app.js MEM_FIELD_SPECS.def（真源）+ index.html 兜底 value + i18n drawer.<field>.range 文案（zh「默认 N 秒」/en「default Ns」），并由 tests/test_mem_field_specs_parity.mjs 显式 parseSpec+parity+def pin+decoy 锁定三者一致防漂移（该门禁只硬编码测它点名的字段、不自动遍历全表，新增字段须手动加进去否则不进回归）
 jsdom harness 要触发 app.js 里调 renderSessions/workspaceGroups 的路径（如 s-apply.onclick），必须先 eval app_utils.js（含 taskOrder 等纯全局）；app_utils.js 是 "use strict" 经典脚本，jsdom 下须 .replace(/"use strict";?/,"") 转 sloppy 使其顶层 function 声明落到 window，否则 indirect eval 下全局不挂 window 致 taskOrder is not defined
 迁 askConfirm 后所有 jsdom 测试点确认框一律按 class（st-btn--primary=OK / st-btn--ghost=取消）而非 buttons[index] 定位：通用框按钮序是 [cancel,OK]，与画廊旧框 [ok,cancel] 相反，index 必错位
 跨测试复用的确认点框统一走 tests/_ask_confirm_helper.mjs 的 clickConfirm/rejectConfirm（触发→await点框→再断言），不再写 win.confirm stub
@@ -288,7 +282,6 @@ check_proxy_config（runtime/selfcheck.py）：启动时读 mcp_servers.json web
 renderGallery 这类被 poll 高频(每~2s)调用的全量 innerHTML 重建函数，若网格含成品 <img>，须用「结构签名守卫」跳过重建：签名排除每拍预览缓存串(lv.bust)+进度文字，签名不变则增量刷新预览并 return，否则浏览器每拍重抓重解码=解码前空白帧=用户报的「一闪+破图」(2026-11-27 实测坐实根因，非 vae)
 全套 --full 出现非本轮 FAIL 时，用四重差分坐实 HEAD 既有再决定不越界修：git diff 证明本轮未碰相关文件(净零) + python subprocess 读真实退出码(排 flaky) + 崩溃栈是否提及本轮改的文件 + git show HEAD 读 HEAD blob 自证 bug 已存在
 改 http_server.py 新增一处防御性 except(Exception):pass 会触发 tests/test_code_hygiene.py 棘轮(swallow per-file 计数超 baseline)：应在 tests/_hygiene_baseline.json 把该文件 swallow 计数精准 +1（非 --bless 全量重写以免扰动），再复跑 hygiene 确认转绿
-新增 quick 层门禁测试后必须登记进 tools/run_tests.py 的 SUITES 列表(否则不进回归)，紧跟同族测试行之后插入，二进制读写保 CRLF/无 BOM
 图生图/编辑去扭曲：strength 缺省必须在拼装 --strength 的命令段「之前」设定，否则前端不传时 `if strength is not None` 会跳过、回退引擎 0.75（时序坑）
 img2img 引擎参数 hires 用内置 Lanczos（--hires --hires-upscaler Lanczos），不需 --hires-upscalers-dir 模型目录
 实时预览 png 的 preview_ready 必须判「写完整」(PNG 含 IEND chunk+CRC 尾) 而非仅 os.path.isfile——sd-cli --preview 每步非原子重写同一 png，isfile 真不代表写完
@@ -320,7 +313,6 @@ bundle 必须固化「最终权威 HEAD」：若 bundle 之后又产生了新 co
 遇到 `upstream error: <urlopen error [WinError 10061] 由于目标计算机积极拒绝连接>` 一律先解读为"网关连上游推理引擎端口被拒=上游实例未起/正在重启加载"，不是 8080 引擎本身损坏也不是 8099 故障；回复时必须主动澄清这一点（点明它来自 http_server 网关转发段、10061=端口无监听），勿让用户误读成引擎报错
 改 CSS 用 Python bytes 替换：含中文的 CSS 注释段须用 str 拼接后 .encode('utf-8')，不可写进 b'...' 字面量（bytes literal 仅 ASCII）
 前端 CSS 视觉改动须 browser__screenshot 截图实测真实像素定稿，WCAG 对比脚本只作前置代理，二者缺一不可
-git 提交前用 git diff --cached --numstat 对比 --ignore-cr-at-eol 版，两数相等才=零行尾污染，方可 commit
 输入框「粘贴单条网页链接只留 URL 且彩色可点」是一套统一机制，新增输入框直接复用勿另造轮子：输入侧由 app.js 的 pasteLinkOnlyIfNeeded(e, editable) 承载（composer / bugbox-am-desc / sched-task 三框各 addEventListener("paste") 调它：剪贴板恰含一条外链时折叠成只含 URL 的原子彩色 chip，image-paste、散文包裹或含多条链接不劫持）；渲染侧把消息里的裸 http(s)/mailto 转彩色可点 <a target=_blank> 由 linkifyUrls(raw) 承载（esc 一次后包链，防双重转义）。新输入框要同款体验 = 挂 paste 监听调前者，新渲染文本要裸链可点 = 走后者。
 baseline tag 仅本地保留不推远端（含本轮 -b）；速览/独立节补登走中英两本对称 CRLF 追加，门禁 test_ledger_tag_parity S8 自举坐实"中英日内连续+deref全符+集合一致"后才 commit
 .gitignore 是 i/lf w/crlf（工作树全 CRLF），追加块必须用 \r\n（按 LF 追加会在纯 CRLF 工作树混入 bare LF）；守卫"规则是否已存在"按整行 rstrip(b"\r").strip()==目标，勿用子串
@@ -328,7 +320,7 @@ baseline tag 仅本地保留不推远端（含本轮 -b）；速览/独立节补
 短名文件(data/new/自动/Strata/native/bin/outputs/parts/shots/evidence)做引用扫描必产生海量子串误报（new 撞 JS 关键字、bin 撞路径段、data 撞 data/ 前缀），判保留/删勿据 refs 计数，改用「内容+mtime+跟踪状态」三重甄别；空壳判据：os.lstat mode + cmd dir /a 核实（Permission denied 常只是目录非有内容）
 发版版本 bump 三方落点单一真源：Nebula-agent/VERSION（权威源，api/version 每次请求实时读、改即生效无需重启 8099）+ serve/web/index.html 的 brand-version 兜底文本（防降级/加载前闪现旧值）+ git release tag vX.Y.Z；VERSION 是 i/lf w/crlf，改后用 numstat==--ignore-cr-at-eol 验零行尾污染。
 release tag 与 baseline tag 推送惯例不同：release tag vX.Y.Z（如 v0.1.1/v0.1.2）须推远端（先 push main 后 git push origin vX.Y.Z 单推）；baseline tag v-baseline-* 仅本地不推。
-改某项出厂默认值时，说明文案散落点不止 DEFAULTS/index.html value/i18n range 三处：还散在各字段 drawer.<field>.hint/.desc/.tip 里写死的旧默认数字（且非每个字段都有，如 compactPct/speeddrop 的 hint 不含数字、sparkmax/sparkfreeze 含）；改完须解码 i18n 全文按语义扫描，并甄别同名数字属别字段默认勿误改（如 autoresume.hint 的 "default 24" 是续跑硬止损计数、与 sparkMaxBars 无关）。
+改某项出厂默认值时，说明文案散落点不止 DEFAULTS/index.html value/i18n range 三处：还散在各字段 drawer.<field>.hint/.desc/.tip 里写死的旧默认数字（且非每个字段都有，如 compactPct/speeddrop 的 hint 不含数字、sparkmax/sparkfreeze 含）；改完须解码 i18n 全文按语义扫描，并甄别同名数字属别字段默认勿误改（如 autoresume.hint 的 "default 24" 是续跑硬止损计数、与 sparkMaxBars 无关）
 schedule__list 工具反映的是守护进程运行态（deliver/last_run 等已写盘反映磁盘 json），核实"配置改动是否已生效"须双管：读磁盘 json 字节 + 读 schedule__list 运行态字段一致，二者一致即真实生效可落账
 测试里对函数 toString() 做源码静态锁时，函数体内解释性注释若含被匹配的 API 名会被正则误命中（本轮 S1 假红即此）；须先按行 filter(l=>!l.trim().startsWith("//")) 剥离注释再匹配。
 判 editResend 这类「截断 messages.length=i+1 后 streamAssistant 立即 push 新 assistant 占位」是否真丢弃旧回复，不能用 messages.length 净变化（截断后 stream 立刻补回致净长不变），应看发往上游的 completion payload 是否以 EDITED 提示结尾且旧回复不在其中。
@@ -350,7 +342,6 @@ README「开始使用」补 POSIX 启动的权威落点=第4步与「前置条�
 星云 CREMATOR 三层上下文管理的中文名（2026-12-01 拍板）=「惜字炉」：总名惜字炉(焚化而留底可还原)，三层各名 layer1 工具结果字节相同去重=「省墨」、layer2 连续零命中搜索/recall/grep 封口为 0-hits 一行=「哑火折」、layer3 可逆折叠账本(原文进账本按 id tail-wins 还原)=「回春账」。代码标识符与文件名仍用英文 CREMATOR/ledger，中文名仅用于文档/沟通。
 折叠账本(renderLedgerManager/app.js)的累计节省 banner 必须在空账本也渲染：stats banner 计算须上移到 empty-state return 之前、门槛用 if(stats) 而非 stats.distinct>0(后端 _api_ledger 对空账本也返回 stats={distinct:0})，使"省了多少"恒可见(空=0 B≈0 tokens)；配套 test_ledger_mgr_jsdom.mjs fetch stub 必须返回 stats 对齐后端契约(空账本 distinct:0)，否则 jsdom 下 stats 恒 null、banner 断言假阴。
 改任何出厂默认值时必须同步更新该字段的全部说明文案：i18n 的 drawer.<field>.hint/.desc/.tip/.range 中英双语 + index.html 里 data-i18n 节点的兜底文本，三处数字随默认值一起改；前端静态文件改完提醒主人硬刷新(Ctrl+Shift+R)，否则浏览器旧缓存仍显示旧说明(本轮 dedupeBar 384 截图仍显 512 即此因)
-改出厂默认值时说明文案散落点不止 DEFAULTS/index.html value/i18n range 三处：还散在各字段 drawer.<field>.hint/.desc/.tip 里写死的旧默认数字（且非每个字段都有，如 compactPct/speeddrop 的 hint 不含数字、sparkmax/sparkfreeze 含）；改完须解码 i18n 全文按语义扫描，并甄别同名数字属别字段默认勿误改（如 autoresume.hint 的 "default 24" 是续跑硬止损计数、与 sparkMaxBars 无关）
 改前端按钮运行时配色：先实算候选 token 的双主题 WCAG(字对比+vs底亮眼)，为"实心暖底上的深字"新增单一真源 token(如 --st-warn-ink，两主题同值放 :root 即继承)，禁硬编码；用 id 特异性(#x-btn)覆盖 .st-btn--secondary 不建全局类。
 tokens.css 是 i/lf w/mixed：用二进制 splitlines(keepends) 插入后，工作树 mixed 会让 git numstat 虚高(既有 mixed 噪声)，须把工作树归一为 index 的 LF(仅 replace CRLF→LF)使 numstat==--ignore-cr-at-eol，真实改动行数才显真值。
 打 baseline tag 的前置三连核实必跑：HEAD 是否就是已 push 的权威 commit(git rev-parse HEAD + log) + 当天无同名 tag(git tag -l "v-baseline-<今天日期>*") + 本地远端 0 0；三者齐才 tag -a 指定 HEAD，rev-list -n1 deref 核验，ls-remote 确认远端无该 tag(仅本地)。tag 指向 commit 与工作树是否脏无关，别线 M 漂移不阻塞也不裹入打 tag 动作。
@@ -360,7 +351,6 @@ bundle 之后若又产生新 commit（如沉淀类 chore），按容灾铁律须
 给 RULES.md 等共享文件追加条目做「防重复 KEY」时，KEY 必须选在规则文本里只出现一次的串；勿用高频词（如「免费优化」在正文出现 2 次会让写入后 count==1 断言恒失败致 ABORT），写入前先确认当前不存在且全文唯一
 回答涉及设置/采样/上下文等界面项时，一律先报「设置抽屉里的中文界面名称」(如「最大 token 数」「输出预算天花板」「省墨门槛」)，代码 id(s-max/max_tokens)只作括注备查——因为主人只看得到中文标签，报代码 id 会不知对应哪个控件；报前先按 i18n.js zh 字典读实中文名，勿凭记忆猜
 门禁夹具锁的是「行为」而非「数字」时，把随默认变化的夹具改成动态引用真源（如 rules-oversized 夹具用 api.MEMORY_STORES.rules.maxLines+1 替代写死的 81），日后调出厂默认不再破锁。
-给"单一真源表 MEM_FIELD_SPECS"新增字段时，默认值三处同步：app.js MEM_FIELD_SPECS.def（真源）+ index.html 兜底 value + i18n drawer.<field>.range 文案；并由 tests/test_mem_field_specs_parity.mjs 显式 parseSpec+parity+def pin+decoy 锁定（该门禁只硬编码测它点名的字段、不自动遍历全表，新增字段须手动加进去否则不进回归）。
 把 app_utils.js 纯函数的硬编码常量改可调时，算法固有的结构常量（如短行守卫阈值、head-equality 长度）与"用户调的窗口/阈值"要分清：前者保持不动，后者加可选末参且域外回退默认值，保证既有 4 参调用行为逐字节不变。
 新增含 SPDX 头（AGPL-3.0-only）的原创应用层模块时，须同步加一个不参与逻辑的 NB‑APPLAYER‑2026‑<XX> 指纹常量，保持「SPDX↔指纹成对」——fingerprint_scan 门禁据此举证原创代码来源。
 凡含 SPDX/举证指纹扫描类门禁（fingerprint_scan），其规则正文、注释、文档、台账里凡出现连续精确标记串（SPDX 标识符本体 或 NB‑APPLAYER‑2026‑ 编号）须用非断行连字符（U+2011 ‑）断开或拆成前后缀两列，防被门禁自扫误判不成对（同 secret_scan 测试夹具「真实形态用拼接构造防自扫」铁律同源；本仓已实际踩中两次）。
