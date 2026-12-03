@@ -4,7 +4,7 @@
  * The badge must:
  *   T1  be present in the DOM but HIDDEN until the first ledger read arrives
  *   T2  show an HONEST 0 (never hide) when the ledger is empty: tone=muted, text
- *       carries "saved ... 0 B" and "0 tokens" (方案A: "省了多少" is always on screen)
+ *       carries "historical folds ... 0 B" and "0 tokens" (方案A: the cumulative-fold amount stays always on screen)
  *   T3  switch to tone=success and a human-readable size when bytes were saved
  *   T4  (load-bearing diff) if the fill block is neutered (cr = null), the badge
  *       stays hidden — proves the renderInspector block is what paints it, not CSS
@@ -88,7 +88,7 @@ console.log("\n=== T2: honest 0 when the ledger is empty (never hide) ===");
   const txt = badge ? badge.textContent : "";
   check("badge becomes visible at 0 savings", !!badge && badge.hidden === false);
   check("tone=muted at 0 savings", !!badge && badge.dataset.tone === "muted");
-  check("text shows saved 0 B", txt.includes("saved") && txt.includes("0 B"), JSON.stringify(txt));
+  check("text shows historical folds 0 B", txt.includes("historical folds") && txt.includes("0 B"), JSON.stringify(txt));
   check("text shows ~0 tokens", /0\s*tokens/.test(txt), JSON.stringify(txt));
   check("ledger poll used n=1", String(ledgerHits.n).includes("ledger?n=1"), String(ledgerHits.n));
   // refreshCrematorBadge itself must be read-only: clear the boot-time POSTs (ui_state migration),
