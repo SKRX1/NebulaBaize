@@ -8,7 +8,8 @@
 按下方命令即可重建。旧 bundle（E/F 盘各保留最新 14 份）亦含这些 tag，clone 旧 bundle 同样可恢复。
 
 ## 当前回滚点（速览 · 以本节为准）
-> 当前最新回滚点 = `v-baseline-2026-12-08-q`（commit `a815733a00478c11909f418a52a2208a932f85b0` = `a815733`，固化本轮「DEFAULTS.persona 出厂默认升级为星云完整人格 + persona-lock 测试 token 更新」两笔功能 commit `804d016`→`a815733`；实测：node --check 语法绿、persona lock/height/migrate 三门禁绿、全套 quick 313 suites ALL GREEN；baseline tag -q 按主人拍板仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-08-r`（commit `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` = `fb2ab6f`，登记账本 commit 本身命名作回滚点（仿 -c/-g/-i/-o/-p 惯例）：本登记 commit 由「逐技能开关 read-path 规范化+透传 / 原子单字段写 + 诚实 not_found 三项功能 commit（5e228ed + fb2ab6f）」+ config 运行态落账 + RULES 记忆落账三段链组成，HEAD=fb2ab6f 已 push 与 origin/main 一致；实测：全套 quick 含 test_per_skill_toggle + jsdom decoy ALL GREEN，numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -r 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-08-q`（commit `a815733a00478c11909f418a52a2208a932f85b0` = `a815733`，固化本轮「DEFAULTS.persona 出厂默认升级为星云完整人格 + persona-lock 测试 token 更新」两笔功能 commit `804d016`→`a815733`；实测：node --check 语法绿、persona lock/height/migrate 三门禁绿、全套 quick 313 suites ALL GREEN；baseline tag -q 按主人拍板仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-p`（commit `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` = `14b2be7`，登记账本 commit `14b2be7` 本身命名作回滚点（仿 -c/-g/-i/-o 惯例）：含 README 安全提醒 `9f4bcab` + migrate DATA_KEEP 补 private_recovery.json `440d6ad` + 账本登记 `-o` `14b2be7`；实测：完整 migrate（含 semantic.db）端到端读回 private.md + private_recovery.json + README 安全提醒三件齐、全套 --full 含 post-green ALL GREEN 且 TAG IS A WORKING ROLLBACK POINT；baseline tag -p 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-o`（commit `776d320e7184ea2f5cb61d284be3dd991f87d0a1` = `776d320`，登记 commit `776d320` 本身命名作回滚点（仿 -c/-g/-i 惯例）：登记 `-n` 的那笔账本 commit 776d320 被命名为 `-o`；含 migrate_export DATA_KEEP 补 private_recovery.json（恢复码/问答哈希设置随私密库迁移）的 440d6ad 是其下一代；实测：migrate --no-db 端到端读回包内 private.md + private_recovery.json + README 安全提醒三件齐、全套 quick 含本门禁 ALL GREEN；baseline tag -o 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-n`（commit `e5997ad1c5de035e91aeb25e44aa8ba1951e437f` = `e5997ad`，固化本轮「前后端恢复码通用（方案A）端到端实测」：重启 8099 后真 POST verify-code 错误码 -> {ok:false}（load-bearing 比对 PASS，证 endpoint 在重启后真实网关进程活着）；认回腿 {ok:true} 由契约测试坐实（本机只存哈希、明文未实测，明文腿留主人）；常驻工具 _e2e_verify_restart.ps1 已升级为可传明文 env(E2E_RECOV_PLAIN) 跑全两条腿 + 错误码差分锁 + DryRun；baseline tag -n 按惯例仅本地不推、E/F 双盘 bundle 兜底）
@@ -2259,4 +2260,20 @@ git tag -a v-baseline-2026-12-08-o 776d320e7184ea2f5cb61d284be3dd991f87d0a1 -F <
 
 ```bash
 git tag -a v-baseline-2026-12-08-p 14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab -F <msg-file>
+```
+
+## 2026-12-08 系列（续）：补登 r（本轮实测坐实的回滚点，中英对称补登，时间序排在 q 之后）
+
+登记账本 commit 本身命名作回滚点（仿 -c/-g/-i/-o/-p 惯例）：含三项功能 commit —— `5e228ed`（registry 显式 enabled:false 压过技能重注入，任意技能可开关+热重载恢复） + `fb2ab6f`（逐技能开关：read-path _describe 规范化 enabled + registry_server._server_summary 透传 enabled + _set_servers_enabled 原子单字段写 + 诚实 not_found）；外加 config 运行态落账（lean enabled:false + selected 切换）与 RULES 记忆落账两段 chore。实测：全套 quick 含 test_per_skill_toggle（E/F 行为 + G 契约 + H decoy）+ test_mcp_toggle_jsdom 全绿；origin/main...HEAD=0/0 已同步；numstat==--ignore-cr-at-eol 零行尾污染。
+
+|当前回滚点 tag | 指向 commit | 当日语义 |
+|--|--|--|
+| v-baseline-2026-12-08-r | `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` | 逐技能开关：read-path 规范化 enabled+透传、原子单字段写 + 诚实 not_found（含 5e228ed+fb2ab6f）|
+
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-r 实测为空）；由 E/F 双盘 bundle 兜底。
+
+### 重建命令（精确还原当前回滚点 r）
+
+```bash
+git tag -a v-baseline-2026-12-08-r fb2ab6fa7356809ab94f3a79f5f0957ff7579097 -F <msg-file>
 ```

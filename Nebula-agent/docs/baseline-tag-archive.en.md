@@ -11,7 +11,8 @@ below. The old bundles (keeping the newest 14 each on the E/F drives) also conta
 cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
-> Current latest rollback point = `v-baseline-2026-12-08-q` (commit `a815733a00478c11909f418a52a2208a932f85b0` = `a815733`, locking this round's two feature commits `804d016`->`a815733`: DEFAULTS.persona factory default upgraded to the full Nebula persona + persona-lock test token update; verified: node --check syntax green, persona lock/height/migrate gates green, full quick 313 suites ALL GREEN; baseline tag -q kept local-only per the owner's ruling, E/F dual-disk bundle as backstop)
+> Current latest rollback point = `v-baseline-2026-12-08-r` (commit `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` = `fb2ab6f`, naming the ledger-register commit itself as a rollback point, per the -c/-g/-i/-o/-p convention: this register commit chains three feature commits (5e228ed: registry honours explicit enabled:false over skill re-injection; fb2ab6f: per-skill toggle read-path normalisation+propagation, atomic single-field write + honest not_found) plus config runtime-state and RULES-memory chore landings; HEAD=fb2ab6f pushed and consistent with origin/main; verified: full quick suite incl. test_per_skill_toggle + jsdom decoy ALL GREEN, numstat==--ignore-cr-at-eol zero line-ending churn; baseline tag -r kept local-only per convention, E/F dual-disk bundle as backstop)
+> Current latest rollback point (previous) = `v-baseline-2026-12-08-q` (commit `a815733a00478c11909f418a52a2208a932f85b0` = `a815733`, locking this round's two feature commits `804d016`->`a815733`: DEFAULTS.persona factory default upgraded to the full Nebula persona + persona-lock test token update; verified: node --check syntax green, persona lock/height/migrate gates green, full quick 313 suites ALL GREEN; baseline tag -q kept local-only per the owner's ruling, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-p` (commit `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` = `14b2be7`, naming the ledger-register commit 14b2be7 itself as a rollback point, per the -c/-g/-i/-o convention: it contains the README security note 9f4bcab + migrate DATA_KEEP adding private_recovery.json 440d6ad + the ledger registration -o 14b2be7; verified: the full migrate pack (with semantic.db) read-back confirms private.md + private_recovery.json + the README security note all present, full --full suite incl. post-green ALL GREEN and TAG IS A WORKING ROLLBACK POINT; baseline tag -p kept local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-o` (commit `776d320e7184ea2f5cb61d284be3dd991f87d0a1` = `776d320`, naming the ledger-register commit 776d320 itself as a rollback point, per the -c/-g/-i convention: the ledger commit 776d320 that registered `-n` is named `-o`; its child 440d6ad adds private_recovery.json to migrate_export DATA_KEEP (the recovery-code/QA-hash settings ride with the private library); verified: migrate --no-db read-back confirms private.md + private_recovery.json + the README security note all in-pack, full quick suite incl. this gate ALL GREEN; baseline tag -o kept local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-n` (commit `e5997ad1c5de035e91aeb25e44aa8ba1951e437f` = `e5997ad`, locking this round's "shared recovery-code front+back (Plan A) end-to-end test": after restarting 8099, a real POST to verify-code with a WRONG code -> {ok:false} (load-bearing comparison PASS, proving the endpoint is live on the relaunched gateway process); the recognise leg {ok:true} is proven by contract tests (the local store keeps only a hash, plaintext untested, that leg left to the owner); the persistent tool _e2e_verify_restart.ps1 is upgraded to run both legs via a plaintext env (E2E_RECOV_PLAIN) + wrong-code differential + DryRun; baseline tag -n kept local-only per convention, E/F dual-disk bundle as backstop)
@@ -2059,4 +2060,20 @@ naming the ledger-register commit 14b2be7 itself as a rollback point, per the -c
 
 ```bash
 git tag -a v-baseline-2026-12-08-p 14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab -F <msg-file>
+```
+
+## 2026-12-08 series (cont.): back-register r (this round's verified rollback point, zh/en symmetric back-fill, time-ordered after q)
+
+Naming the ledger-register commit itself as a rollback point, per the -c/-g/-i/-o/-p convention: it contains three feature commits — `5e228ed` (registry honours explicit enabled:false over skill re-injection, any skill toggleable + hot-reload restore) + `fb2ab6f` (per-skill toggle: read-path _describe normalises enabled + registry_server._server_summary propagates it + _set_servers_enabled atomic single-field write + honest not_found); plus config runtime-state landing (lean enabled:false + selected switch) and RULES-memory landing as two chores. Verified: full quick suite incl. test_per_skill_toggle (E/F behaviour + G contract + H decoy) + test_mcp_toggle_jsdom all green; origin/main...HEAD=0/0 synced; numstat==--ignore-cr-at-eol zero line-ending churn.
+
+| Current rollback point tag | points to commit | the day's meaning |
+|--|--|--|
+| v-baseline-2026-12-08-r | `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` | per-skill toggle: read-path enabled normalisation+propagation, atomic single-field write + honest not_found (contains 5e228ed+fb2ab6f)|
+
+**Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-r confirmed empty); backstopped by the E/F dual-disk bundle.
+
+### Rebuild command (to precisely restore the current rollback point r)
+
+```bash
+git tag -a v-baseline-2026-12-08-r fb2ab6fa7356809ab94f3a79f5f0957ff7579097 -F <msg-file>
 ```
