@@ -178,6 +178,10 @@ class RegistryServer(McpServerBase):
                 "command": s.get("command", "") or "",
                 "origin": s.get("origin", ""),
                 "skill": s.get("skill"),
+                # Forward the normalised on/off flag (see _describe) so the Tools tab can
+                # render the per-server enable switch in its real state. A field-reassembly
+                # whitelist drops unlisted keys, so a toggle would otherwise never be visible.
+                "enabled": s.get("enabled", True),
                 "n_args": len(s.get("args") or [])}
 
     @staticmethod

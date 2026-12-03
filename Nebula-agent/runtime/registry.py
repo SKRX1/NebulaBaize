@@ -220,7 +220,11 @@ class Registry:
                 "cwd": spec.get("cwd") or "",
                 "env": dict(spec.get("env") or {}),
                 "origin": self._origin(spec),
-                "skill": spec.get(SKILL_TAG)}
+                "skill": spec.get(SKILL_TAG),
+                # Surfaced so the Tools tab can show the real toggle state and bring
+                # a disabled server (or a skill-declared one) back. Absent / True means
+                # "on"; only an explicit False means disabled -- matching resolve_servers.
+                "enabled": spec.get("enabled", True) is not False}
 
     @staticmethod
     def _clean_spec(spec: dict) -> dict:

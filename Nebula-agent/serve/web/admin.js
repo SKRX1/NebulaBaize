@@ -299,6 +299,10 @@
         <button class="st-btn st-btn--secondary" id="f-test"${dis(ro)}>${esc(t("adm.test"))}</button>
         ${sel.isNew ? "" : `<button class="st-btn st-btn--danger" id="f-del"
           ${locked ? `disabled title="${esc(t("adm.del.skill.hint"))}"` : dis(ro)}>${esc(t("adm.delete"))}</button>`}
+        ${sel.isNew ? "" : `<button class="st-btn st-btn--secondary" id="f-toggle"
+          ${dis(ro)} title="${esc(t("adm.toggle.tip"))}"
+          data-on="${s.enabled === false ? "0" : "1"}">
+          ${esc(s.enabled === false ? t("adm.toggle.enable") : t("adm.toggle.disable"))}</button>`}
       </div>
       <div id="f-result" class="adm-result"></div>
     </div>`;
@@ -352,6 +356,8 @@
     if (del) del.onclick = sel.kind === "server" ? deleteServer : deleteSkill;
     const test = $("f-test");
     if (test) test.onclick = testServer;
+    const toggle = $("f-toggle");
+    if (toggle) toggle.onclick = toggleServer;
     const addTool = $("f-add-tool");
     if (addTool) addTool.onclick = () => {
       $("f-tools").insertAdjacentHTML("beforeend", toolRow({}));
@@ -443,6 +449,35 @@
         : `<div class="adm-note adm-note--err">${esc(r.error || t("adm.test.failed"))}</div>`;
     } catch (e) {
       box.innerHTML = `<div class="adm-note adm-note--err">${esc(e.message)}</div>`;
+    }
+  }
+
+  // Per-server / per-skill enable switch. Unlike saveServer (a registry MCP write that
+  // rewrites the whole spec), this only flips the single "enabled" flag through the REST
+  // /api/servers/toggle channel -- the same path lean mode uses -- so it works even for a
+  // skill-declared server whose spec fields are locked. The backend rebuilds the executor,
+  // so we just re-read the list afterwards to reflect the new state. A not_found reply means
+  // the config has no such entry (typo / skill not installed): say so, do not pretend.
+  async function toggleServer() {
+    const ro = !canWrite;
+    if (ro || sel.isNew) return;
+    const name = sel.name;
+    const turningOn = ($("f-toggle") || {}).dataset && $("f-toggle").dataset.on === "0";
+    const btn = $("f-toggle");
+    if (btn) { btn.disabled = true; btn.dataset.busy = "1"; }
+    try {
+      const r = await fetch("api/servers/toggle", {
+        method: "POST", headers: hdrs(true),
+        body: JSON.stringify({ name, enabled: !!turningOn }) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || data.error) throw new Error(data.error || ("HTTP " + r.status));
+      if (data.not_found) { setNotice("err", t("adm.toggle.notFound", { name })); }
+      else { setNotice("ok", turningOn ? t("adm.toggle.doneOn", { name })
+                                          : t("adm.toggle.doneOff", { name })); }
+      await refresh();          // re-pull list/skills: the enabled flag changed on disk
+    } catch (e) {
+      setNotice("err", t("adm.toggle.fail", { msg: e.message }));
+      if (btn) { btn.disabled = false; delete btn.dataset.busy; }
     }
   }
 

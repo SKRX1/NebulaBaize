@@ -3839,6 +3839,18 @@ class GatewayHandler(BaseHTTPRequestHandler):
             body = self._read_json() or {}
             self._json(200, self._api_servers_lean(bool(body.get("lean"))))
             return
+        # [per-skill toggle 2026-12] one switch per server / skill. Body: {"name": ...,
+        # "enabled": true|false}. This generalises lean mode to ANY entry, including a
+        # skill-declared server (whose expanded entry carries a _skill tag and already
+        # lives in the config once the skill is installed): off writes "enabled": false,
+        # on clears it -- exactly the field resolve_servers reads. The executor is rebuilt
+        # so the change is live without a gateway restart. Not_found is reported honestly
+        # so the UI cannot silently no-op a typo or an uninstalled skill.
+        if rest[0] == "toggle" and method == "POST":
+            body = self._read_json() or {}
+            self._json(200, self._api_servers_toggle(body.get("name"),
+                                                bool(body.get("enabled"))))
+            return
         if rest[0] == "reload" and method == "POST":
             self._json(200, self._reload_executor())
             return
@@ -3886,38 +3898,78 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if not path:
             return {"ok": False, "error": "no config path configured"}
         try:
-            from config_loader import load_config
-            cfg = load_config(path) or {}
-            key = "mcpServers" if "mcpServers" in cfg else ("mcp_servers" if "mcp_servers" in cfg else "mcpServers")
-            servers = cfg.get(key) or {}
-            changed = []
-            for name in self.LEAN_SERVERS:
-                entry = servers.get(name)
-                if not isinstance(entry, dict):
-                    continue                      # server absent: nothing to toggle
-                if lean:
-                    if entry.get("enabled") is not False:
-                        entry["enabled"] = False
-                        changed.append(name)
-                else:
-                    if "enabled" in entry:
-                        del entry["enabled"]
-                        changed.append(name)
-            if changed:
-                cfg[key] = servers
-                backup = f"{path}.bak-lean"
-                try:
-                    shutil.copy2(path, backup)
-                except Exception as e:
-                    print("[lean] backup skipped: %s" % e, file=sys.stderr)
-                with open(path, "w", encoding="utf-8") as f:
-                    json.dump(cfg, f, ensure_ascii=False, indent=2)
+            changed = self._set_servers_enabled(self.LEAN_SERVERS,
+                                                enable=not lean)  # lean on = disable them
             # Rebuild the executor regardless: if nothing changed the reload is a harmless
             # no-op re-spawn, and it guarantees the live tool surface matches the file.
             reload_res = self._reload_executor()
             return {"ok": bool(reload_res.get("ok")), "lean": lean,
                     "changed": changed, "servers": reload_res.get("servers"),
                     "tools": reload_res.get("tools"), "file": path}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def _set_servers_enabled(self, names, enable: bool) -> list:
+        """Atomically write the single "enabled" flag on the named config entries, then
+        return the names whose flag actually changed. enable=True clears the field (the
+        server starts); enable=False writes "enabled": false (it is dropped by
+        resolve_servers). Shared by lean mode and the per-server toggle so both honour the
+        identical contract: only an explicit false disables, an absent field never hides a
+        server, and every OTHER field of every entry is preserved (a JSON round-trip keeps
+        unknown keys, including a skill entry's _skill tag). The caller rebuilds the
+        executor separately so the tool surface matches the file without a restart.
+        """
+        path = self.state.config_path
+        from config_loader import load_config
+        cfg = load_config(path) or {}
+        key = "mcpServers" if "mcpServers" in cfg else ("mcp_servers" if "mcp_servers" in cfg else "mcpServers")
+        servers = cfg.get(key) or {}
+        changed = []
+        for name in names:
+            entry = servers.get(name)
+            if not isinstance(entry, dict):
+                continue                      # server absent: nothing to toggle
+            if enable:
+                if "enabled" in entry:
+                    del entry["enabled"]
+                    changed.append(name)
+            else:
+                if entry.get("enabled") is not False:
+                    entry["enabled"] = False
+                    changed.append(name)
+        if changed:
+            cfg[key] = servers
+            backup = f"{path}.bak-toggle"
+            try:
+                shutil.copy2(path, backup)
+            except Exception as e:
+                print("[toggle] backup skipped: %s" % e, file=sys.stderr)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(cfg, f, ensure_ascii=False, indent=2)
+        return changed
+
+    def _api_servers_toggle(self, name, enable: bool) -> dict:
+        """Toggle ONE server / skill by name, then rebuild the executor. Returns
+        not_found=True (ok stays true) when the config has no such entry -- a typo, or a
+        skill that is not installed yet -- so the UI can say so instead of pretending it
+        worked. Otherwise it mirrors the lean response shape (changed/servers/tools).
+        """
+        if not self.state.config_path:
+            return {"ok": False, "error": "no config path configured"}
+        if not name:
+            return {"ok": False, "error": "name is required"}
+        try:
+            from config_loader import load_config
+            cfg = load_config(self.state.config_path) or {}
+            servers = cfg.get("mcpServers") or cfg.get("mcp_servers") or {}
+            if not isinstance(servers.get(name), dict):
+                return {"ok": True, "enabled": enable, "not_found": True, "name": name}
+            changed = self._set_servers_enabled([name], enable=enable)
+            reload_res = self._reload_executor()
+            return {"ok": bool(reload_res.get("ok")), "enabled": enable,
+                    "changed": changed, "name": name, "not_found": False,
+                    "servers": reload_res.get("servers"),
+                    "tools": reload_res.get("tools")}
         except Exception as e:
             return {"ok": False, "error": str(e)}
 
