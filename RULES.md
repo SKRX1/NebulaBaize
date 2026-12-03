@@ -4,15 +4,12 @@
 部署脚本用 GBK 编码保存，勿用 UTF-8 编辑器另存覆盖，否则中文路径乱码
 前端所有非对话视图(.view)统一由一个内容容器负责滚动，新增视图不要逐名加 overflow-y，避免遗漏
 记忆页等含长内容的标签页：统一「整页滚」或「卡内滚」一种滚动归属，避免双层滚动条
-前端 serve/web 改动并验证通过后，默认由我主动执行 cp+逐文件MD5校验 同步到 Strata-main 寄生副本（中文路径禁用 robocopy 命令行直调）
 仅前端需同步部署；后端/skills/mcp_servers.json 改动只需重启进程，不需部署
 shell MCP server 执行命令必须 stdin=subprocess.DEVNULL 且 try/except subprocess.TimeoutExpired 返回字符串：否则未闭合引号的命令会挂在继承来的 JSON-RPC stdin 上死等，且超时异常冲垮 MCP 响应链会污染该 server 后续所有请求（连简单 echo 都超时）
 写命令路径不要带尾部反斜杠紧贴闭合引号（...\）——反斜杠会转义引号导致未闭合；PowerShell 用 ; 而非 && 分隔
 shell_server.py 等 servers/ 下脚本改动需重启该 MCP server 才生效；重启会切断经由它执行工具的当前会话（自重启），需用户决定时机
 读写编码必须对称：凡按代码页(GBK)写出的文件，读取侧也要镜像(读字节→试utf-8→回退gbk)，否则幂等/二次读取会 UnicodeDecodeError 崩溃
-部署铁律：星云工作区 serve/web/ 是唯一真相源，任何 Strata 实例的 serve/web/ 都是它的镜像，方向永不逆转
 单点风险防护：建议定期将 serve/web/ 打包 zip 存到云盘或 Git（工作区本身丢失则 BAT 无法恢复）
-部署镜像（deploy_to_strata.bat 时代）：deploy_to_strata.bat [目标路径]（无参=默认写死目标 E:\Program Files\Strata-main\serve\web，有参=任意目标）曾用 Python shutil.copy 逐文件 MD5 校验同步到 Strata-main 寄生副本、重启生效——该部署机制现已退役（见「前端唯一权威源=工作区 serve/web、已不需 deploy 到 Strata-main」相关条
 速度/性能对比问题：先确认两种模式连的是否同一上游模型——同模型则速度相同，模式只影响前端服务与工具执行归属，不影响推理本身
 模式选择默认：日常用寄生（功能最全）；需接非 Strata 上游或避免升级冲补丁时用独立；两者前端同源只维护一份
 验证脚本统一纯 ASCII 输出：含中文字符串的 print 经管道/代码页会被吞，只打印命中行号与计数，不打印中文本体
@@ -363,3 +360,5 @@ privaterecovery_set 无单条删除只有 clear(清空全部含恢复码)，改�
 rules 全文注入无冷热分层保护：rules.maxLines=500 的未来天花板≈35K tokens≈窗口27%，远大于 knowledge/experience（它们超 3000 字符走摘要行）。建议 rules 硬墙不超过 400（28K≈21%），超出时先做语义压缩减行再扩墙。
 改出厂默认值撞红"pin 旧默认数字的 jsdom 契约测试"（如 test_mem_store_maxlines 的 factory==150/NaN→table/decoy 三处）属"前端契约被主人正当拍板推翻"：按既有约定更新断言锁住新事实（含其描述注释里的旧值一并同步），不锁旧形态、不回退默认；更新后必复跑该测试+全套坐实。
 记忆页卡片显示顺序由 index.html 的物理 DOM 顺序决定（app.js applyMemSubTab 只恢复折叠态、不排序）；调换卡片顺序=交换对应 data-mem 卡片块，且须同步交换顶部 .mem-subtab 按钮里同名 data-mem 两段以保持标签列表与卡片顺序自洽。
+排查「压缩后上下文仍占很大」先按能否被 compact 分层归因：实测大头是常驻注入(RULES.md全文+工具schema+热点记忆+固定模板)，压缩压不到；真正可动的杠杆是调大 memTierWindow 降热点注入、精简 RULES.md、lean 减工具，而非调「压缩保留%」
+改出厂默认值若真源在 MEM_FIELD_SPECS.def，运行期默认走 settings 下发值、app_utils 算法层兜底常量保持不动——两层是不同的"默认"，改前者不碰后者，对应 pin 测试也只应更新 def 那层(如 test_mem_field_specs_parity)，算法层兜底 pin(test_mem_shingle_window D5/D7)不改
