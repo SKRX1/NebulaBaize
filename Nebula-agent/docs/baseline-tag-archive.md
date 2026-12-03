@@ -8,7 +8,8 @@
 按下方命令即可重建。旧 bundle（E/F 盘各保留最新 14 份）亦含这些 tag，clone 旧 bundle 同样可恢复。
 
 ## 当前回滚点（速览 · 以本节为准）
-> 当前最新回滚点 = `v-baseline-2026-12-08-r`（commit `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` = `fb2ab6f`，登记账本 commit 本身命名作回滚点（仿 -c/-g/-i/-o/-p 惯例）：本登记 commit 由「逐技能开关 read-path 规范化+透传 / 原子单字段写 + 诚实 not_found 三项功能 commit（5e228ed + fb2ab6f）」+ config 运行态落账 + RULES 记忆落账三段链组成，HEAD=fb2ab6f 已 push 与 origin/main 一致；实测：全套 quick 含 test_per_skill_toggle + jsdom decoy ALL GREEN，numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -r 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-08-s`（commit `db38fadf35b0b6de737d78e429da5f8f027e326c` = `db38fad`，固化本轮两笔功能 commit「`6735868` 纯思考空轮独立预算出厂默认 2→12」+「`db38fad` 压缩保留滑条 `#s-targetpct` 下限 5%→1%（min/step 改 1）」。实测：两笔均已 commit、push origin/main 快进 `5920d23..db38fad` 后 refetch 坐实 ahead/behind=0 0；test_compact_target（锁 50/25/5 单调与零值回落 25，不受 min 影响）+ test_autoresume_floor 绿；全套 quick 除 test_shell_timeout（flaky，单跑 rc=0）外全绿。baseline tag -s 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-08-r`（commit `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` = `fb2ab6f`，登记账本 commit 本身命名作回滚点（仿 -c/-g/-i/-o/-p 惯例）：本登记 commit 由「逐技能开关 read-path 规范化+透传 / 原子单字段写 + 诚实 not_found 三项功能 commit（5e228ed + fb2ab6f）」+ config 运行态落账 + RULES 记忆落账三段链组成，HEAD=fb2ab6f 已 push 与 origin/main 一致；实测：全套 quick 含 test_per_skill_toggle + jsdom decoy ALL GREEN，numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -r 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-q`（commit `a815733a00478c11909f418a52a2208a932f85b0` = `a815733`，固化本轮「DEFAULTS.persona 出厂默认升级为星云完整人格 + persona-lock 测试 token 更新」两笔功能 commit `804d016`→`a815733`；实测：node --check 语法绿、persona lock/height/migrate 三门禁绿、全套 quick 313 suites ALL GREEN；baseline tag -q 按主人拍板仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-p`（commit `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` = `14b2be7`，登记账本 commit `14b2be7` 本身命名作回滚点（仿 -c/-g/-i/-o 惯例）：含 README 安全提醒 `9f4bcab` + migrate DATA_KEEP 补 private_recovery.json `440d6ad` + 账本登记 `-o` `14b2be7`；实测：完整 migrate（含 semantic.db）端到端读回 private.md + private_recovery.json + README 安全提醒三件齐、全套 --full 含 post-green ALL GREEN 且 TAG IS A WORKING ROLLBACK POINT；baseline tag -p 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点（上一） = `v-baseline-2026-12-08-o`（commit `776d320e7184ea2f5cb61d284be3dd991f87d0a1` = `776d320`，登记 commit `776d320` 本身命名作回滚点（仿 -c/-g/-i 惯例）：登记 `-n` 的那笔账本 commit 776d320 被命名为 `-o`；含 migrate_export DATA_KEEP 补 private_recovery.json（恢复码/问答哈希设置随私密库迁移）的 440d6ad 是其下一代；实测：migrate --no-db 端到端读回包内 private.md + private_recovery.json + README 安全提醒三件齐、全套 quick 含本门禁 ALL GREEN；baseline tag -o 按惯例仅本地不推、E/F 双盘 bundle 兜底）
@@ -2276,4 +2277,27 @@ git tag -a v-baseline-2026-12-08-p 14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab -F <
 
 ```bash
 git tag -a v-baseline-2026-12-08-r fb2ab6fa7356809ab94f3a79f5f0957ff7579097 -F <msg-file>
+```
+
+## 2026-12-08 系列（续）：补登 s（本轮实测坐实的回滚点，中英对称补登，时间序排在 r 之后）
+
+本轮命名回滚点 `v-baseline-2026-12-08-s` 落在 commit `db38fadf35b0b6de737d78e429da5f8f027e326c` = `db38fad`（HEAD，已 push 与 origin/main 一致），固化本轮两笔功能 commit：
+
+- `6735868` — 纯思考空轮独立预算（emptyRoundMax）出厂默认 2→12，同步 DEFAULTS + 运行时兜底 + loadDrawer 回填 + collectSettings 保存兜底 + index.html + i18n 中英 .ph/.tip，并更新 test_autoresume_floor 锁新默认；
+- `db38fad` — 「压缩保留·近期原文占比」滑条 `#s-targetpct` 的 `min` 从 5 改为 1、`step` 从 5 改为 1，让该滑条可精确落到 1%（app.js 读取/保存路径无 clamp，滑条 min 即下界无需改动）；契约测试 test_compact_target 锁 50/25/5 单调与零值回落 25，不受 min 调整影响。
+
+实测：两笔均已 commit、push origin/main 快进 `5920d23..db38fad` 后 refetch 坐实 ahead/behind=`0 0`；test_compact_target + test_autoresume_floor 绿；全套 quick 除 test_shell_timeout（flaky，单跑 rc=0 PASS）外 ALL GREEN。baseline tag -s 仅本地保留不推远端；由 E/F 双盘 bundle 兜底（本登记 commit 落账后再跑一次 bundle 固化含本补登的最终权威 HEAD）。
+
+**当前回滚点（速览 · 本轮升级为 s）**
+
+|当前回滚点 tag | 指向 commit | 当日语义 |
+|--|--|--|
+| v-baseline-2026-12-08-s | `db38fadf35b0b6de737d78e429da5f8f027e326c` | 纯思考空轮默认 2→12 + 压缩保留滑条下限扩到 1%（含 6735868+db38fad）|
+
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-s 实测为空）；由 E/F 双盘 bundle 兜底。
+
+### 重建命令（精确还原当前回滚点 s）
+
+```bash
+git tag -a v-baseline-2026-12-08-s db38fadf35b0b6de737d78e429da5f8f027e326c -F <msg-file>
 ```

@@ -11,7 +11,8 @@ below. The old bundles (keeping the newest 14 each on the E/F drives) also conta
 cloning an old bundle can also restore them.
 
 ## Current rollback point (overview · this section is authoritative)
-> Current latest rollback point = `v-baseline-2026-12-08-r` (commit `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` = `fb2ab6f`, naming the ledger-register commit itself as a rollback point, per the -c/-g/-i/-o/-p convention: this register commit chains three feature commits (5e228ed: registry honours explicit enabled:false over skill re-injection; fb2ab6f: per-skill toggle read-path normalisation+propagation, atomic single-field write + honest not_found) plus config runtime-state and RULES-memory chore landings; HEAD=fb2ab6f pushed and consistent with origin/main; verified: full quick suite incl. test_per_skill_toggle + jsdom decoy ALL GREEN, numstat==--ignore-cr-at-eol zero line-ending churn; baseline tag -r kept local-only per convention, E/F dual-disk bundle as backstop)
+> Current latest rollback point = `v-baseline-2026-12-08-s` (commit `db38fadf35b0b6de737d78e429da5f8f027e326c` = `db38fad`, locking this round's two feature commits: `6735868` raise the pure-thinking empty-round independent budget (emptyRoundMax) factory default 2->12, in lockstep DEFAULTS + runtime fallback + loadDrawer refill + collectSettings save fallback + index.html + i18n zh/en .ph/.tip, and updating test_autoresume_floor to the new default; and `db38fad` widen the compact-retention slider `#s-targetpct` lower bound 5%->1% (min/step changed to 1). Verified: both committed, after push origin/main fast-forward `5920d23..db38fad` a refetch confirms ahead/behind=0 0; test_compact_target (locks 50/25/5 monotonic + zero-value falls back to 25, unaffected by the min change) + test_autoresume_floor green; full quick suite ALL GREEN except test_shell_timeout (flaky, single-run rc=0). baseline tag -s kept local-only per convention, E/F dual-disk bundle as backstop)
+> Current latest rollback point (previous) = `v-baseline-2026-12-08-r` (commit `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` = `fb2ab6f`, naming the ledger-register commit itself as a rollback point, per the -c/-g/-i/-o/-p convention: this register commit chains three feature commits (5e228ed: registry honours explicit enabled:false over skill re-injection; fb2ab6f: per-skill toggle read-path normalisation+propagation, atomic single-field write + honest not_found) plus config runtime-state and RULES-memory chore landings; HEAD=fb2ab6f pushed and consistent with origin/main; verified: full quick suite incl. test_per_skill_toggle + jsdom decoy ALL GREEN, numstat==--ignore-cr-at-eol zero line-ending churn; baseline tag -r kept local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-q` (commit `a815733a00478c11909f418a52a2208a932f85b0` = `a815733`, locking this round's two feature commits `804d016`->`a815733`: DEFAULTS.persona factory default upgraded to the full Nebula persona + persona-lock test token update; verified: node --check syntax green, persona lock/height/migrate gates green, full quick 313 suites ALL GREEN; baseline tag -q kept local-only per the owner's ruling, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-p` (commit `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` = `14b2be7`, naming the ledger-register commit 14b2be7 itself as a rollback point, per the -c/-g/-i/-o convention: it contains the README security note 9f4bcab + migrate DATA_KEEP adding private_recovery.json 440d6ad + the ledger registration -o 14b2be7; verified: the full migrate pack (with semantic.db) read-back confirms private.md + private_recovery.json + the README security note all present, full --full suite incl. post-green ALL GREEN and TAG IS A WORKING ROLLBACK POINT; baseline tag -p kept local-only per convention, E/F dual-disk bundle as backstop)
 > Current latest rollback point (previous) = `v-baseline-2026-12-08-o` (commit `776d320e7184ea2f5cb61d284be3dd991f87d0a1` = `776d320`, naming the ledger-register commit 776d320 itself as a rollback point, per the -c/-g/-i convention: the ledger commit 776d320 that registered `-n` is named `-o`; its child 440d6ad adds private_recovery.json to migrate_export DATA_KEEP (the recovery-code/QA-hash settings ride with the private library); verified: migrate --no-db read-back confirms private.md + private_recovery.json + the README security note all in-pack, full quick suite incl. this gate ALL GREEN; baseline tag -o kept local-only per convention, E/F dual-disk bundle as backstop)
@@ -2076,4 +2077,27 @@ Naming the ledger-register commit itself as a rollback point, per the -c/-g/-i/-
 
 ```bash
 git tag -a v-baseline-2026-12-08-r fb2ab6fa7356809ab94f3a79f5f0957ff7579097 -F <msg-file>
+```
+
+## 2026-12-08 series (cont.): back-register s (this round's verified rollback point, bilingual symmetric register, time order after r)
+
+This round names the rollback point `v-baseline-2026-12-08-s` at commit `db38fadf35b0b6de737d78e429da5f8f027e326c` = `db38fad` (HEAD, pushed and consistent with origin/main), locking this round's two feature commits:
+
+- `6735868` -- raise the pure-thinking empty-round independent budget (emptyRoundMax) factory default 2->12, in lockstep DEFAULTS + runtime fallback + loadDrawer refill + collectSettings save fallback + index.html + i18n zh/en .ph/.tip, and updating test_autoresume_floor to the new default;
+- `db38fad` -- change the compact-retention slider `#s-targetpct` `min` from 5 to 1 and `step` from 5 to 1 so it can land precisely on 1% (app.js read/save paths have no clamp, the slider min IS the lower bound, no change needed); the contract test test_compact_target locks 50/25/5 monotonic + zero-value falls back to 25, unaffected by the min change.
+
+Verified: both committed, after push origin/main fast-forward `5920d23..db38fad` a refetch confirms ahead/behind=`0 0`; test_compact_target + test_autoresume_floor green; full quick suite ALL GREEN except test_shell_timeout (flaky, single-run rc=0 PASS). baseline tag -s kept local-only (not pushed); backed by the E/F dual-disk bundle (after this register commit lands, run one more bundle to lock the final authoritative HEAD that includes this back-register).
+
+**Current rollback point (overview -- upgraded to s this round)**
+
+|Current rollback point tag | points to commit | the day's meaning |
+|--|--|--|
+| v-baseline-2026-12-08-s | `db38fadf35b0b6de737d78e429da5f8f027e326c` | empty-round default 2->12 + compact-retention slider lower bound to 1% (incl. 6735868+db38fad) |
+
+**Already on remote?**: local tag, not pushed per baseline convention (ls-remote origin refs/tags/v-baseline-2026-12-08-s measured empty); backed by the E/F dual-disk bundle.
+
+### Rebuild command (to precisely restore the current rollback point s)
+
+```bash
+git tag -a v-baseline-2026-12-08-s db38fadf35b0b6de737d78e429da5f8f027e326c -F <msg-file>
 ```
