@@ -161,7 +161,7 @@ function bootLean(opts = {}) {
   win.cancelAnimationFrame = (id) => clearTimeout(id);
   const calls = [];
   const world = { managementRunning: opts.initiallyRunning !== false };   // initial: all management servers up
-  const MANAGEMENT = ["registry", "schedule", "skillhub", "example-server"];
+  const MANAGEMENT = ["registry", "schedule", "skillhub"];
   win.fetch = async (url, o) => {
     const u = String(url);
     const method = (o && o.method) || "GET";

@@ -977,7 +977,7 @@ async function reloadMcpServers(btn) {
 // restoring every server; the default (no field) keeps them all, so this never silently
 // hides a core tool. Background scheduling is unaffected: jobs run via the in-process
 // SchedulerHost, not via the MCP schedule server.
-const MCP_MANAGEMENT_SERVERS = ["registry", "schedule", "skillhub", "example-server"];   // must match the backend LEAN_SERVERS allowlist (management + example-tool; all low-frequency, zero cross-server dependency)
+const MCP_MANAGEMENT_SERVERS = ["registry", "schedule", "skillhub"];   // must match the backend LEAN_SERVERS allowlist (management servers; all low-frequency, zero cross-server dependency)
 function leanModeOn() {
   // A management server that was disabled never reaches the running executor, so its absence
   // from the live list is the ground truth for "lean mode is on". All-present => off.

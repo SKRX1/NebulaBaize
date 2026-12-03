@@ -3875,7 +3875,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
     # without affecting any core capability. Kept as an explicit allowlist so the switch can
     # never touch the always-needed core (filesystem / shell / memory / browser / websearch).
     # Order is stable so the response list is deterministic for tests + UI.
-    LEAN_SERVERS = ("registry", "schedule", "skillhub", "example-server")
+    LEAN_SERVERS = ("registry", "schedule", "skillhub")
 
     def _api_servers_lean(self, lean: bool) -> dict:
         """Toggle "lean mode": set "enabled": false on the LEAN_SERVERS entries in
