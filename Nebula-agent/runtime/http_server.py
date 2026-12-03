@@ -2242,6 +2242,32 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 ver = None   # VERSION unreadable -> keep the static badge text
             sha = date = tag = None
             git = shutil.which("git")
+            if git is None:
+                # A detached gateway worker can inherit a PATH that omits the
+                # Git-for-Windows bin dir, so PATH lookup alone silently drops the
+                # commit/tag info. Fall back to the install path the Git installer
+                # always registers (HKLM/HKCU Software\GitForWindows InstallPath) --
+                # read, never hardcoded, so it works regardless of which drive Git
+                # sits on (git here lives on E:, ProgramFiles points at C:).
+                try:
+                    import winreg
+                    for _hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+                        try:
+                            with winreg.OpenKey(_hive, r"Software\GitForWindows") as _k:
+                                _ip, _ = winreg.QueryValueEx(_k, "InstallPath")
+                        except OSError:
+                            _ip = None   # this hive registers no Git install key; try the next
+                            continue
+                        for _sub in (os.path.join("cmd", "git.exe"),
+                                     os.path.join("bin", "git.exe")):
+                            _cand = os.path.join(_ip, _sub)
+                            if os.path.isfile(_cand):
+                                git = _cand
+                                break
+                        if git:
+                            break
+                except ImportError:
+                    git = None   # non-Windows: PATH lookup is the only available path
             if git:
                 try:
                     out = subprocess.run([git, "log", "-1", "--format=%h|%ci"],
