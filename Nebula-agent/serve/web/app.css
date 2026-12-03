@@ -1779,3 +1779,5 @@ audio.md-media { height: 38px; }
           word-break: break-all; }
 .st-url:hover { color: var(--st-focus, var(--st-info-text, var(--st-accent))); }
 a.st-url[contenteditable="false"] { display: inline; padding: 0 1px; border-radius: 3px; }
+/* 2026-12: 上下文构成行整行统一 info 蓝——属中性读数(固定开销+对话历史=上下文占用)的分解、非告警; info 语义与读数用途一致。实测 tokens.css: info 蓝深底 9.3:1 AAA/浅底 4.2:1 达标。用 id 特异性覆盖 .muted, 不建全局类; 不选 warn 黄——那会把中性读数误读成告警、并与面板既有'接近上限'暖色告警撞色。 */
+#ins-ctx-split { color: var(--st-info-text); }

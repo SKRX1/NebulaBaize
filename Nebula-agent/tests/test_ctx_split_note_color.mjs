@@ -133,5 +133,22 @@ ok("C4 decoy load-bearing: re-introducing a wrapper DOES produce a span (so C1b/
   ok("C6d no model (ctx=0) stays hidden", r2.hidden === true && r2.innerHTML === "");
 }
 
+// D: visual decision (2026-12, owner-confirmed) -- the whole ctx line is uniformly INFO-BLUE
+// because it is a neutral readout decomposition (fixed-overhead + chat-history = context-usage),
+// NOT an alarm. The bare id #ins-ctx-split beats class .muted on specificity and is the
+// single-source colour override. warn-yellow is explicitly rejected (it would read as a warning
+// and clash with the panel's existing near-limit warm alert). Decoy proves the locks bind.
+ok("D1 css sets the bare id #ins-ctx-split to var(--st-info-text) (uniform info-blue override)",
+   /#ins-ctx-split\s*\{\s*color:\s*var\(--st-info-text\);?\s*\}/.test(cssLF));
+ok("D2 the line is NOT tinted warn -- no --st-warn-text anywhere on #ins-ctx-split",
+   !/#ins-ctx-split[^}]*--st-warn-text/.test(cssLF));
+{
+  const decoy = cssLF.replace(/#ins-ctx-split\s*\{\s*color:\s*var\(--st-info-text\)/,
+    "#ins-ctx-split { color: var(--st-warn-text)");
+  ok("D3 decoy load-bearing: swapping the token to warn makes D1's match false (the regex binds info)",
+     /#ins-ctx-split\s*\{\s*color:\s*var\(--st-info-text\)/.test(cssLF) &&
+     !/#ins-ctx-split\s*\{\s*color:\s*var\(--st-info-text\)/.test(decoy));
+}
+
 console.log("\nCTX-SPLIT UNIFIED-LINE TESTS:", pass, "passed", fail, "failed");
 process.exit(fail === 0 ? 0 : 1);
