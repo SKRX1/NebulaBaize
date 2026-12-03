@@ -1417,7 +1417,7 @@ function patchSteps(node, group, m, streaming, liveSlot) {
 const MEM_FIELD_SPECS = {
   memCompactIdleSec:   { inputId: "s-memidle",  warnId: "s-memidle-warn",  min: 0, max: 600, def: 30, floor: 0, rangeKey: "drawer.memidle.range" },
   memActivityGraceSec: { inputId: "s-memidle2", warnId: "s-memidle2-warn", min: 1, max: 600, def: 30, floor: 1, rangeKey: "drawer.memidle2.range" },
-  memRulesMaxLines: { inputId: "s-rulesmax", warnId: "s-rulesmax-warn", min: 10, max: 5000, def: 150, floor: 10, rangeKey: "drawer.memrulesmax.range" },
+  memRulesMaxLines: { inputId: "s-rulesmax", warnId: "s-rulesmax-warn", min: 10, max: 5000, def: 400, floor: 10, rangeKey: "drawer.memrulesmax.range" },
   memKbMaxLines:    { inputId: "s-kbmax",    warnId: "s-kbmax-warn",    min: 10, max: 5000, def: 500, floor: 10, rangeKey: "drawer.memkbmax.range" },
   memExpMaxLines:   { inputId: "s-expmax",   warnId: "s-expmax-warn",   min: 10, max: 5000, def: 500, floor: 10, rangeKey: "drawer.memexpmax.range" } ,
   memTierWindow:    { inputId: "s-memtierwindow", warnId: "s-memtierwindow-warn", min: 6,  max: 24,   def: 12,  floor: 6,  rangeKey: "drawer.memtierwindow.range" }
@@ -5161,7 +5161,7 @@ async function recallKnowledge(query) {
 // global scope directly (that is the safeguard against over-generalising a workspace quirk).
 const GLOBAL_ROOT = "E:/Nebula/NebulaBaize/.Nebula-memory";   // inside FS_ALLOW (E:/Nebula); auto-created on first write
 const MEMORY_STORES = {
-  rules:      {key: "rules",      title: "rules",      file: "RULES.md",                    gfile: "RULES.md",        re: /```propose-rules\s*\n([\s\S]*?)```/i,      audit: ".Nebula-memory/auto-rules.md",      maxPerTurn: 5, maxChars: 200, maxLines: 150,  grounding: true},
+  rules:      {key: "rules",      title: "rules",      file: "RULES.md",                    gfile: "RULES.md",        re: /```propose-rules\s*\n([\s\S]*?)```/i,      audit: ".Nebula-memory/auto-rules.md",      maxPerTurn: 5, maxChars: 200, maxLines: 400,  grounding: true},
   knowledge:  {key: "knowledge",  title: "knowledge",  file: ".Nebula-memory/knowledge.md",  gfile: "knowledge.md",    re: /```propose-knowledge\s*\n([\s\S]*?)```/i,  audit: ".Nebula-memory/auto-knowledge.md",  maxPerTurn: 8, maxChars: 300, maxLines: 500, grounding: false},
   experience: {key: "experience", title: "experience", file: ".Nebula-memory/experience.md", gfile: "experience.md",  re: /```propose-experience\s*\n([\s\S]*?)```/i, audit: ".Nebula-memory/auto-experience.md", maxPerTurn: 8, maxChars: 400, maxLines: 500, grounding: false},
 };
