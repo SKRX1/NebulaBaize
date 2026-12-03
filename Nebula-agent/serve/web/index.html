@@ -1350,6 +1350,9 @@
         <input class="st-slider" type="range" id="s-pwarn" min="100" max="2000" step="50" value="600">
         <div class="muted small" data-i18n="drawer.pwarn.hint">默认人设估算 token 超过此值则计数变红提示稀释上下文。默认 600</div></div>
     </div>
+    <div class="toggle-row" id="s-port-row" style="margin-top:10px"><label class="st-label" for="s-port"><span data-i18n="drawer.port">服务器端口</span> <input class="st-input" id="s-port" type="number" min="1024" max="65535" step="1" placeholder="8099" style="width:96px"> <span class="muted small">当前：<span id="s-port-current">8099</span></span></label>
+      <div class="muted small" data-i18n="drawer.port.desc">网关监听的端口。修改后需重启网关才生效，且本页会自动迁移到新地址。保持 8099 即不变。</div><span class="muted small" id="s-port-warn" data-i18n="drawer.port.range" style="display:block" hidden></span></div>
+    <p style="margin:6px 0 0"><button class="st-btn st-btn--secondary" id="s-port-save" type="button" data-i18n="drawer.port.apply" data-i18n-attr="title:drawer.port.tip">改端口并重启</button> <span class="muted small" id="s-port-status"></span></p>
     <div class="drawer-actions">
       <button class="st-btn st-btn--primary" id="s-apply" type="button" data-i18n="drawer.apply" data-i18n-attr="title:drawer.apply.tip">Apply</button>
       <button class="st-btn st-btn--secondary" id="s-setdefault" type="button" data-i18n="drawer.setdefault" data-i18n-attr="title:drawer.setdefault.tip">Set to default</button>

@@ -2206,6 +2206,16 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path.rstrip("/") == "/api/sampling-defaults":
             self._api_sampling_defaults(method)   # [方案A 2026-11-28] 默认采样方法/调度器落盘
             return True
+
+        if path.rstrip("/") == "/api/gateway-port":
+            self._api_gateway_port(method)   # [服务器端口 2026-12] listen-port source of truth read/write
+            return True
+        if path.rstrip("/") == "/api/port-check":
+            self._api_port_check()   # [服务器端口 2026-12] probe whether a port is free
+            return True
+        if path.rstrip("/") == "/api/gateway-restart":
+            self._api_gateway_restart()   # [服务器端口 2026-12] detached relaunch onto the new port
+            return True
         if path.rstrip("/") == "/api/mem-usage":
             self._api_mem_usage(method)   # [C hot/cold step-2 2026-12] read the recall hit ledger for frontend line scoring
             return True
@@ -3337,6 +3347,65 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 return
             UI_STATE = new_path                            # hot-swap: _api_store reads the global per call
         self._json(200, {"ok": True, "path": new_path, "moved": True, "old_path": old_path})
+
+    def _api_gateway_port(self, method: str):
+        """GET -> the effective listen port + allowed range (frontend hydrate).
+        POST {port} -> validate + persist to data/gateway_port.json. This does NOT rebind
+        the running process (a port binds once at startup); the caller restarts via
+        /api/gateway-restart. Mirrors the sampling-defaults pattern (single gitignored file)."""
+        import gateway_port as gp
+        if method == "GET":
+            self._json(200, {"port": gp.effective_port(), "default_port": gp.DEFAULT_PORT,
+                             "min": gp.PORT_MIN, "max": gp.PORT_MAX})
+            return
+        if method == "POST":
+            body = self._read_json() or {}
+            ok, p, msg = gp.save_port(body.get("port"))
+            if not ok:
+                self._json(400, {"error": {"type": "invalid_request", "message": msg}})
+                return
+            self._json(200, {"ok": True, "port": p, "applied": False,
+                             "note": "restart required to take effect"})
+            return
+        self._json(405, {"error": {"type": "method_not_allowed", "message": f"{method} not allowed"}})
+
+    def _api_port_check(self):
+        """GET /api/port-check?port=N -> {port, free}. Free = nothing currently serving there
+        (connect-probe in gateway_port.port_is_free). The CURRENT effective port is always
+        reported free: restarting onto the same port is a normal, valid operation."""
+        import gateway_port as gp
+        from urllib.parse import parse_qs
+        raw = (parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "").get("port") or [""])[0]
+        p = gp.clamp_port(raw)
+        if p is None:
+            self._json(400, {"error": {"type": "invalid_request",
+                                       "message": f"port must be an integer in [{gp.PORT_MIN}, {gp.PORT_MAX}]"}})
+            return
+        free = True if p == gp.effective_port() else gp.port_is_free(p)
+        self._json(200, {"port": p, "free": free})
+
+    def _api_gateway_restart(self):
+        """POST -> relaunch the gateway onto its (possibly newly-saved) listen port, via a
+        DETACHED helper (_restart_gateway.ps1). A restart is inherently self-killing (this
+        very process is the listener), so we fire-and-forget the helper, answer 200 first,
+        and the browser follows up to http://host:newPort. Reuses the proven runtime-discovery
+        pattern of tools/_restart_8099.ps1 but reads the new port from the port file."""
+        import subprocess
+        script = os.path.join(ROOT, "tools", "_restart_gateway.ps1")
+        if not os.path.isfile(script):
+            self._json(500, {"error": {"type": "server_error", "message": "restart helper missing"}})
+            return
+        try:
+            subprocess.Popen(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script],
+                cwd=os.path.join(ROOT, "tools"), stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                creationflags=(0x00000008 | 0x00000200) if hasattr(subprocess, "DETACHED_PROCESS") else 0,
+            )
+        except OSError as e:
+            self._json(500, {"error": {"type": "server_error", "message": f"restart launch failed: {e}"}})
+            return
+        self._json(200, {"ok": True, "restarting": True})
 
     def _api_sampling_defaults(self, method: str):
         """方案A：GET 读生图默认采样方法/调度器（缺字段填兜底）；POST 写用户「设为默认」。
@@ -5384,8 +5453,19 @@ class GatewayHandler(BaseHTTPRequestHandler):
             code, obj = 400, {"error": {"message": "unknown action"}}
         self._json(code, obj)
 def run_server(state: GatewayState, host: str = "127.0.0.1", port: int = 8099):
-    """Start the gateway HTTP server. Blocking."""
+    """Start the gateway HTTP server. Blocking.
+
+    The ACTUAL bind port is resolved as env STRATA_PORT > data/gateway_port.json > the
+    passed-in `port` (the --port arg / 8099 default). This is what lets a port change made
+    in the UI survive a self-healing relaunch WITHOUT editing run_standalone.bat: the
+    launcher still passes --port 8099, but the file (once written) overrides it here.
+    """
     GatewayHandler.state = state
+    try:
+        import gateway_port as _gp
+        port = _gp.effective_port(default_port=port)
+    except Exception as _pe:   # a missing/corrupt source never blocks startup; fall back to --port
+        print(f"[gateway-http] port source unavailable ({_pe}); using --port {port}", file=sys.stderr)
     # Build the management registry here rather than in GatewayState: it needs an audit
     # log, and this is the one place both the config paths and the log location are known.
     if state.config_path:

@@ -10699,7 +10699,7 @@ function openDrawer(open) {
   $("drawer").dataset.open = String(open);
   $("drawer").setAttribute("aria-hidden", String(!open));
   $("scrim").hidden = !open;
-  if (open) { loadDrawer(); loadShared(); loadMcp(); }
+  if (open) { loadDrawer(); loadShared(); loadMcp(); loadGatewayPort(); }
 }
 function loadDrawer(s = settings) {
   // Per-task: show the ACTIVE task's level, not the global one, so the drawer reflects reality.
@@ -10988,6 +10988,7 @@ if ($("persona-preset")) $("persona-preset").onchange = function () {
   const del = $("persona-del-preset"); if (del) del.disabled = (v === "__factory__");
 };
 $("s-reset").onclick = () => { const d = store.get("sampling.default", null); loadDrawer(d ? {...DEFAULTS, ...d} : DEFAULTS); };  // 方案A: 重置回到「设为默认值」存的基线 sampling.default，没设过则回落出厂 DEFAULTS（只刷界面，仍需点「应用」才写盘）
+$("s-port-save").onclick = () => saveGatewayPort();
 $("s-setdefault").onclick = async () => { if (!(await askConfirm(t("drawer.setdefault.confirm")))) return; await $("s-apply").onclick(); try { store.set("sampling.default", JSON.parse(JSON.stringify(settings))); } catch (e) {} };  // 方案A: 先把当前界面值 apply（写 sampling 立即生效），再把它固化成「重置时回到的默认值」sampling.default
 // "Pin this seed": one click turns the last random seed into the fixed one (field + saved settings),
 // so the next turn replays the same sampling. Clearing the field afterwards goes back to random.
@@ -11009,6 +11010,68 @@ function reportSampling() {
   } catch (e) { /* fetch/JSON 异常：best-effort，忽略 */ }
 }
 reportSampling();   // boot: 页面加载即上报当前生效的采样设置
+// [服务器端口 2026-12] The listen port is decided at gateway START, not hot-reloadable.
+// This section is deliberately SEPARATE from the sampling store (localStorage) -- it talks
+// to the backend (/api/gateway-port), probes a candidate port's availability, and on a real
+// change asks for confirmation, persists the new port, restarts the gateway, and migrates
+// this page to the new address. It must NOT ride the s-apply / collectSettings path.
+let gwPortRange = {min: 1024, max: 65535, port: 8099, defaultPort: 8099};
+async function loadGatewayPort() {
+  const el = $("s-port"); if (!el) return;
+  try {
+    const r = await fetch("api/gateway-port", {headers: headers()});
+    if (!r.ok) return;
+    const j = await r.json();
+    gwPortRange = {min: j.min || 1024, max: j.max || 65535, port: j.port, defaultPort: j.default_port || 8099};
+    el.value = String(j.port);
+    el.min = String(gwPortRange.min); el.max = String(gwPortRange.max);
+    const cur = $("s-port-current"); if (cur) cur.textContent = String(j.port);
+    const st = $("s-port-status"); if (st) st.textContent = "";
+  } catch (e) { /* offline / old server: leave the static fallback in place */ }
+}
+function portWarn(msg) {
+  const w = $("s-port-warn"); if (!w) return;
+  w.hidden = !msg; if (msg) w.textContent = msg;
+}
+async function saveGatewayPort() {
+  const el = $("s-port"); const st = $("s-port-status");
+  if (!el) return;
+  const raw = String(el.value || "").trim();
+  const n = /^\d+$/.test(raw) ? parseInt(raw, 10) : NaN;
+  if (!(n >= gwPortRange.min && n <= gwPortRange.max)) {
+    portWarn(t("drawer.port.invalid", {min: gwPortRange.min, max: gwPortRange.max})); return;
+  }
+  portWarn("");
+  if (n === gwPortRange.port) {                       // same as current: a valid no-op, just tell them
+    if (st) st.textContent = t("drawer.port.same");
+    return;
+  }
+  // Occupancy probe -- the exact "another instance already took this port" case. The current
+  // port is always treated free (restarting onto the same port is fine), so only check others.
+  try {
+    const pr = await fetch("api/port-check?port=" + encodeURIComponent(String(n)), {headers: headers()});
+    if (pr.ok) {
+      const pj = await pr.json();
+      if (!pj.free) { portWarn(t("drawer.port.busy", {port: n})); if (st) st.textContent = ""; return; }
+    }
+  } catch (e) { /* probe endpoint missing: proceed to confirm, the restart will surface a real error */ }
+  const ok = await askConfirm(t("drawer.port.confirm", {port: n}), {title: t("drawer.port.title")});
+  if (!ok) return;
+  if (st) st.textContent = t("drawer.port.saving");
+  try {
+    const r = await fetch("api/gateway-port", {method: "POST", headers: headers(true),
+      body: JSON.stringify({port: n})});
+    if (!r.ok) { const j = await r.json().catch(() => ({})); if (st) st.textContent = (j.error && j.error.message) || t("drawer.port.fail"); return; }
+  } catch (e) { if (st) st.textContent = t("drawer.port.fail"); return; }
+  // Persisted. Now restart the gateway onto it; this page will then migrate to the new URL.
+  if (st) st.textContent = t("drawer.port.restarting", {url: location.protocol + "//" + (location.hostname || "127.0.0.1") + ":" + n});
+  try { await fetch("api/gateway-restart", {method: "POST", headers: headers(true), body: "{}"}); }
+  catch (e) { /* the restart is self-killing: this very request may drop as the listener dies -- expected */ }
+  // Give the gateway a moment to die, then hop to the new address (it retries there; a fresh
+  // tab may briefly show "connection refused" while the relaunch boots -- the text says to wait).
+  setTimeout(() => { location.href = location.protocol + "//" + (location.hostname || "127.0.0.1") + ":" + n + "/"; }, 3500);
+}
+
 $("s-apply").onclick = async () => {
   const sel = [...$("s-thinking").children].find((b) => b.getAttribute("aria-checked") === "true");
   // Per-task: pin it on the ACTIVE task (so this task keeps it) AND keep it as the global default,
