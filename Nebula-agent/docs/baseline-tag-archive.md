@@ -9,26 +9,26 @@
 
 ## 当前回滚点（速览 · 以本节为准）
 > 当前最新回滚点 = `v-baseline-2026-12-04-a`（commit `3c3a558a944846e5fe13ab5b7bbed9bce57bb1ce` = `3c3a558`，固化这条「上下文面板配色/文案任务链」三笔 commit：3816886 徽标文案改名（zh「本对话已省」→「惜字炉已省」/ en「Saved in this conversation」→「CREMATOR saved」，key 不变只改 value，test_i18n 1601×2 PASSED，两个用真实 t() 的 jsdom 测试 test_cremator_badge_jsdom / test_ins_cremator_dual_jsdom 同步新文案后绿）；d809be2 config 启用 schedule / skillhub / registry / example-server（去 enabled:false 恢复默认启用）；3c3a558 上下文占用主读数 #ins-ctx-sub 与构成行 #ins-ctx-split 均改用同款 --st-info 蓝。实测：真实浏览器(_ctx_probe.html 忠实复刻 index.html 三份 link + data-theme=dark)读 getComputedStyle().color，两元素均 = rgb(58,169,255) == --st-info 真值 #3aa9ff；test_ctx_split_note_color 21 passed（含 D1/D4 各 DECOY）；全套 run_tests REGRESSION: ALL GREEN；打 tag 时 origin/main 已同步 0 0。baseline tag -a 仅本地不推，由 E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-u`（commit `f4991c08d4db78eca2eb87545610d14c6032e6e6` = `f4991c0`，固化本轮「消陈第四层 foldStaleToolResults + s-stalebar 设置抽屉可视化阈值（f4991c0）」；登记时 origin/main 已同步 0 0，baseline 仅本地不推，由 E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-t`（commit `d2197f6366e8b8851b531a8a82cd4ebec276605e` = `d2197f6`，固化本轮已完成并 push 的功能 HEAD `d2197f6`「perf(memory): 降上下文常驻注入 + 清理重复规则」（memTierWindow 出厂默认 12→20 实测净省 ~14.3K + difflib 去重合并 RULES 重复条目 L24/L28 + 落账别线一条记忆）。本轮在此 HEAD 上打 baseline tag `-t` 并 push origin/main 快进 `f1cc2e9..d2197f6` 后 refetch 坐实 ahead/behind=`0 0`；baseline tag `-t` 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-s`（commit `db38fadf35b0b6de737d78e429da5f8f027e326c` = `db38fad`，固化本轮两笔功能 commit「`6735868` 纯思考空轮独立预算出厂默认 2→12」+「`db38fad` 压缩保留滑条 `#s-targetpct` 下限 5%→1%（min/step 改 1）」。实测：两笔均已 commit、push origin/main 快进 `5920d23..db38fad` 后 refetch 坐实 ahead/behind=0 0；test_compact_target（锁 50/25/5 单调与零值回落 25，不受 min 影响）+ test_autoresume_floor 绿；全套 quick 除 test_shell_timeout（flaky，单跑 rc=0）外全绿。baseline tag -s 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-r`（commit `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` = `fb2ab6f`，登记账本 commit 本身命名作回滚点（仿 -c/-g/-i/-o/-p 惯例）：本登记 commit 由「逐技能开关 read-path 规范化+透传 / 原子单字段写 + 诚实 not_found 三项功能 commit（5e228ed + fb2ab6f）」+ config 运行态落账 + RULES 记忆落账三段链组成，HEAD=fb2ab6f 已 push 与 origin/main 一致；实测：全套 quick 含 test_per_skill_toggle + jsdom decoy ALL GREEN，numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -r 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-q`（commit `a815733a00478c11909f418a52a2208a932f85b0` = `a815733`，固化本轮「DEFAULTS.persona 出厂默认升级为星云完整人格 + persona-lock 测试 token 更新」两笔功能 commit `804d016`→`a815733`；实测：node --check 语法绿、persona lock/height/migrate 三门禁绿、全套 quick 313 suites ALL GREEN；baseline tag -q 按主人拍板仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-p`（commit `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` = `14b2be7`，登记账本 commit `14b2be7` 本身命名作回滚点（仿 -c/-g/-i/-o 惯例）：含 README 安全提醒 `9f4bcab` + migrate DATA_KEEP 补 private_recovery.json `440d6ad` + 账本登记 `-o` `14b2be7`；实测：完整 migrate（含 semantic.db）端到端读回 private.md + private_recovery.json + README 安全提醒三件齐、全套 --full 含 post-green ALL GREEN 且 TAG IS A WORKING ROLLBACK POINT；baseline tag -p 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-o`（commit `776d320e7184ea2f5cb61d284be3dd991f87d0a1` = `776d320`，登记 commit `776d320` 本身命名作回滚点（仿 -c/-g/-i 惯例）：登记 `-n` 的那笔账本 commit 776d320 被命名为 `-o`；含 migrate_export DATA_KEEP 补 private_recovery.json（恢复码/问答哈希设置随私密库迁移）的 440d6ad 是其下一代；实测：migrate --no-db 端到端读回包内 private.md + private_recovery.json + README 安全提醒三件齐、全套 quick 含本门禁 ALL GREEN；baseline tag -o 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-n`（commit `e5997ad1c5de035e91aeb25e44aa8ba1951e437f` = `e5997ad`，固化本轮「前后端恢复码通用（方案A）端到端实测」：重启 8099 后真 POST verify-code 错误码 -> {ok:false}（load-bearing 比对 PASS，证 endpoint 在重启后真实网关进程活着）；认回腿 {ok:true} 由契约测试坐实（本机只存哈希、明文未实测，明文腿留主人）；常驻工具 _e2e_verify_restart.ps1 已升级为可传明文 env(E2E_RECOV_PLAIN) 跑全两条腿 + 错误码差分锁 + DryRun；baseline tag -n 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-m`（commit `c0714b05b343625d21861dc7c8012a532de12314` = `c0714b0`，固化本轮「前后端恢复码通用（方案A）+ 全 AND 组合闸」：后端新增 POST /api/private-recovery/verify-code 端点读 recovery_code_sha 用 strip+lower SHA-256 比对，前端 unlockPrivate 本地比对失败后 fetch 后端 fallback（WebCrypto 可用时本地直过 fast-path，混合大小写/空格的码本地比不中正靠后端认回），fetch 失败 fail-closed；现有 4 道问答迁移补 role（anchor×1 出生时间 + name×3 父/爷/奶），check 升级为全 AND 会话内累计凑齐才解锁、恢复码保留独立 OR 逃生。实测：test_private_recovery_bridge B1-B4（后端 ok->解锁 / not-ok->不解锁 decoy / 本地命中 fast-path / 网络失败 fail-closed）+ test_private_recovery T16-T20（组合 AND 累计）全绿。baseline tag -m 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点 = `v-baseline-2026-12-08-l`（commit `e6c1333afa85191017ec30d2adff4208aee3bc4e` = `e6c1333`，固化本轮「私密找回后端工具路径硬闸 + 持久解锁（单一真源）」：memory_server 新增单一真源解锁态（答对即持久写 data/private_recovery.json unlocked、重启不丢，clear 收回）；锁定态下 recall/read_source 过滤显式标私密的条目（meta.private 或 [sensitive] 前缀），普通条目照常返回纯增量不扰旧；前端浏览器口令锁保持独立（三条独立锁纵深防御）；实测：test_private_recovery 15 项全绿（含新增 T12-T15 行为门禁，解锁为唯一承重变量单变量差分）；全套回归 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -l 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-k`（commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`，固化「商业法务全闭环」：全局中英+门禁+README入口、CLA双语、speedview门禁落账、商业意图 gitignore 回退改本机专属 info/exclude 守护）
-> 当前最新回滚点 = `v-baseline-2026-12-08-i`（commit `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` = `d86c5ed`，固化本轮「远端只见法律、本地含商业意图」：CLA 填空签署条+CLA.en 纯英文版上远端、商业意图 gitignore 留本地，CLA=贡献者签给维护者，CLA.en CJK=0，全套 ALL GREEN）：本登记 commit 是 -i 的下一代、按主人指示仅本地不推、bundle 已兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-h`（commit `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` = `7d153f1`，固化本轮「GitHub 改名 SKRX1→WSG1988 全量同步（badge/前端链接/门禁锁值/cla_gate 白名单新旧并存/remote），数字 ID 58912948 未变；法律文本署名自然人姓名不随账号名变；全套本地回归 ALL GREEN）：本登记 commit 是 -h 的下一代、按惯例未命名、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-g`（commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` = `d1aad74`，固化本轮「修 paint() RAF 回调读全局 busy 的 null 竞态（自动 bug Cannot read properties of null reading sessionId）：给 paint 的 scrollDown 判定补 busy && 守卫」：含代码+运行实测门禁 test_paint_busy_guard.mjs（grab-closure DECOY 证 load-bearing）+ 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 主人拍板单推已在远端、历史 baseline 仅本地 E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-f`（commit `55bf883f26d36cccfb960fb16cdd84f29db78a08` = `55bf883`，固化本轮「memTierWindow 做成设置抽屉可调项（默认 12，范围 6–24）」：本 `-f` 命名功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（已 push、与 origin/main 一致）；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -f 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-e`（commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`，固化本轮「自主沉淀三库软压缩阈值放宽 SOFT_BUDGET （rules 60→100 / knowledge 150→350 / experience 240→350）+ 把依赖旧阈值的回归夹具改锁行为/确定性化」：详见下方独立节；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -e 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-d`（commit `41a07a338e26f035014b446e936bb2b10380f355` = `41a07a3`，固化「继续按钮放宽到末条非流式助手消息(方案A)+门禁」：该 tag 由上一会话打（deref=`41a07a3`、message 对应方案A成果）但当时漏登本账本，本轮据「续做先补齐未落账登记」一并补登（速览行 + 独立节，中英对称）；baseline tag -d 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点 = `v-baseline-2026-12-08-c`（commit `b588ea1ba2980250dade454f6950ae3938596465` = `b588ea1`，固化本轮「mem 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）」：本轮权威 commit `b588ea1` 的 baseline tag `-c` 已在上一轮（被打断轮）靠 deref+message 核对识别并打好，本轮据此未重复打 tag、仅补登账本。baseline tag -c 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一） = `v-baseline-2026-12-08-b`（commit `4ae085b0751a18fe98882dd2c857ad9394e5c361` = `4ae085b`，固化本轮「回春账(折叠账本)默认隐藏卡片 + 一键删除 + reject 分支门禁」：逐行卡片默认设为隐藏（`settings.ledgerShowCards` 默认 OFF，开关 `s-ledgershow`），累计节省 banner 在 OFF 态/空账本仍恒可见（空=0 B≈0 tokens，徽标同步不丢），新增一键删除按钮走 `askConfirm`（仅点『确定』才发 DELETE，点『取消』绝不删以防误清）；实测：`tests/test_ledger_mgr_jsdom.mjs` 行为级 `LEDGER-MGR: ALL PASSED`（OFF 隐藏卡片/banner 仍显/点清理恰好一次 DELETE/点取消零 DELETE 且卡片未丢/s-ledgershow 默认 OFF 全部坐实）；baseline tag -b 按惯例仅本地不推、E/F 双盘 bundle 兜底）
-> 当前最新回滚点（上一）= `v-baseline-2026-12-08-a`（commit `82511b30ca8adc8197cd728e249c315e73832940` = `82511b3`，固化本轮「停止按钮运行时改实心橙 --st-warn」：主人 2026-12-08 拍板，先实算候选 token 双主题 WCAG（字对比 + vs 底亮眼）后为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 :root 即继承、零硬编码），用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 而不建全局类，使停止按钮运行时呈醒目实心橙；实测：真实像素经 8099 坐实橙实心醒目 + 深字 AA 对比双主题一致；全套 `run_tests.py --quick` 跑出 `REGRESSION: ALL GREEN`（含 CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK）；numstat==--ignore-cr-at-eol（app.css 7/0、tokens.css 2/0）零行尾污染；baseline tag `v-baseline-2026-12-08-a` 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-03-e`（commit `f4991c08d4db78eca2eb87545610d14c6032e6e6` = `f4991c0`，固化本轮「消陈第四层 foldStaleToolResults + s-stalebar 设置抽屉可视化阈值（f4991c0）」；登记时 origin/main 已同步 0 0，baseline 仅本地不推，由 E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-03-d`（commit `d2197f6366e8b8851b531a8a82cd4ebec276605e` = `d2197f6`，固化本轮已完成并 push 的功能 HEAD `d2197f6`「perf(memory): 降上下文常驻注入 + 清理重复规则」（memTierWindow 出厂默认 12→20 实测净省 ~14.3K + difflib 去重合并 RULES 重复条目 L24/L28 + 落账别线一条记忆）。本轮在此 HEAD 上打 baseline tag `-t` 并 push origin/main 快进 `f1cc2e9..d2197f6` 后 refetch 坐实 ahead/behind=`0 0`；baseline tag `-t` 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-03-c`（commit `db38fadf35b0b6de737d78e429da5f8f027e326c` = `db38fad`，固化本轮两笔功能 commit「`6735868` 纯思考空轮独立预算出厂默认 2→12」+「`db38fad` 压缩保留滑条 `#s-targetpct` 下限 5%→1%（min/step 改 1）」。实测：两笔均已 commit、push origin/main 快进 `5920d23..db38fad` 后 refetch 坐实 ahead/behind=0 0；test_compact_target（锁 50/25/5 单调与零值回落 25，不受 min 影响）+ test_autoresume_floor 绿；全套 quick 除 test_shell_timeout（flaky，单跑 rc=0）外全绿。baseline tag -s 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-03-b`（commit `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` = `fb2ab6f`，登记账本 commit 本身命名作回滚点（仿 -c/-g/-i/-o/-p 惯例）：本登记 commit 由「逐技能开关 read-path 规范化+透传 / 原子单字段写 + 诚实 not_found 三项功能 commit（5e228ed + fb2ab6f）」+ config 运行态落账 + RULES 记忆落账三段链组成，HEAD=fb2ab6f 已 push 与 origin/main 一致；实测：全套 quick 含 test_per_skill_toggle + jsdom decoy ALL GREEN，numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -r 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-03-a`（commit `a815733a00478c11909f418a52a2208a932f85b0` = `a815733`，固化本轮「DEFAULTS.persona 出厂默认升级为星云完整人格 + persona-lock 测试 token 更新」两笔功能 commit `804d016`→`a815733`；实测：node --check 语法绿、persona lock/height/migrate 三门禁绿、全套 quick 313 suites ALL GREEN；baseline tag -q 按主人拍板仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-02-r`（commit `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` = `14b2be7`，登记账本 commit `14b2be7` 本身命名作回滚点（仿 -c/-g/-i/-o 惯例）：含 README 安全提醒 `9f4bcab` + migrate DATA_KEEP 补 private_recovery.json `440d6ad` + 账本登记 `-o` `14b2be7`；实测：完整 migrate（含 semantic.db）端到端读回 private.md + private_recovery.json + README 安全提醒三件齐、全套 --full 含 post-green ALL GREEN 且 TAG IS A WORKING ROLLBACK POINT；baseline tag -p 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-02-q`（commit `776d320e7184ea2f5cb61d284be3dd991f87d0a1` = `776d320`，登记 commit `776d320` 本身命名作回滚点（仿 -c/-g/-i 惯例）：登记 `-n` 的那笔账本 commit 776d320 被命名为 `-o`；含 migrate_export DATA_KEEP 补 private_recovery.json（恢复码/问答哈希设置随私密库迁移）的 440d6ad 是其下一代；实测：migrate --no-db 端到端读回包内 private.md + private_recovery.json + README 安全提醒三件齐、全套 quick 含本门禁 ALL GREEN；baseline tag -o 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-02-p`（commit `e5997ad1c5de035e91aeb25e44aa8ba1951e437f` = `e5997ad`，固化本轮「前后端恢复码通用（方案A）端到端实测」：重启 8099 后真 POST verify-code 错误码 -> {ok:false}（load-bearing 比对 PASS，证 endpoint 在重启后真实网关进程活着）；认回腿 {ok:true} 由契约测试坐实（本机只存哈希、明文未实测，明文腿留主人）；常驻工具 _e2e_verify_restart.ps1 已升级为可传明文 env(E2E_RECOV_PLAIN) 跑全两条腿 + 错误码差分锁 + DryRun；baseline tag -n 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-02-o`（commit `c0714b05b343625d21861dc7c8012a532de12314` = `c0714b0`，固化本轮「前后端恢复码通用（方案A）+ 全 AND 组合闸」：后端新增 POST /api/private-recovery/verify-code 端点读 recovery_code_sha 用 strip+lower SHA-256 比对，前端 unlockPrivate 本地比对失败后 fetch 后端 fallback（WebCrypto 可用时本地直过 fast-path，混合大小写/空格的码本地比不中正靠后端认回），fetch 失败 fail-closed；现有 4 道问答迁移补 role（anchor×1 出生时间 + name×3 父/爷/奶），check 升级为全 AND 会话内累计凑齐才解锁、恢复码保留独立 OR 逃生。实测：test_private_recovery_bridge B1-B4（后端 ok->解锁 / not-ok->不解锁 decoy / 本地命中 fast-path / 网络失败 fail-closed）+ test_private_recovery T16-T20（组合 AND 累计）全绿。baseline tag -m 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-02-n`（commit `e6c1333afa85191017ec30d2adff4208aee3bc4e` = `e6c1333`，固化本轮「私密找回后端工具路径硬闸 + 持久解锁（单一真源）」：memory_server 新增单一真源解锁态（答对即持久写 data/private_recovery.json unlocked、重启不丢，clear 收回）；锁定态下 recall/read_source 过滤显式标私密的条目（meta.private 或 [sensitive] 前缀），普通条目照常返回纯增量不扰旧；前端浏览器口令锁保持独立（三条独立锁纵深防御）；实测：test_private_recovery 15 项全绿（含新增 T12-T15 行为门禁，解锁为唯一承重变量单变量差分）；全套回归 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -l 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-02-m`（commit `f4c33804105830eb4881cc9bfee873213220a5d1` = `f4c3380`，固化「商业法务全闭环」：全局中英+门禁+README入口、CLA双语、speedview门禁落账、商业意图 gitignore 回退改本机专属 info/exclude 守护）
+> 当前最新回滚点 = `v-baseline-2026-12-02-k`（commit `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` = `d86c5ed`，固化本轮「远端只见法律、本地含商业意图」：CLA 填空签署条+CLA.en 纯英文版上远端、商业意图 gitignore 留本地，CLA=贡献者签给维护者，CLA.en CJK=0，全套 ALL GREEN）：本登记 commit 是 -i 的下一代、按主人指示仅本地不推、bundle 已兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-02-j`（commit `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` = `7d153f1`，固化本轮「GitHub 改名 SKRX1→WSG1988 全量同步（badge/前端链接/门禁锁值/cla_gate 白名单新旧并存/remote），数字 ID 58912948 未变；法律文本署名自然人姓名不随账号名变；全套本地回归 ALL GREEN）：本登记 commit 是 -h 的下一代、按惯例未命名、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-02-i`（commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` = `d1aad74`，固化本轮「修 paint() RAF 回调读全局 busy 的 null 竞态（自动 bug Cannot read properties of null reading sessionId）：给 paint 的 scrollDown 判定补 busy && 守卫」：含代码+运行实测门禁 test_paint_busy_guard.mjs（grab-closure DECOY 证 load-bearing）+ 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -g 主人拍板单推已在远端、历史 baseline 仅本地 E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-02-h`（commit `55bf883f26d36cccfb960fb16cdd84f29db78a08` = `55bf883`，固化本轮「memTierWindow 做成设置抽屉可调项（默认 12，范围 6–24）」：本 `-f` 命名功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（已 push、与 origin/main 一致）；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -f 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-02-g`（commit `9d17c61edeb605130fbf8f835e91ecdaedf2736b` = `9d17c61`，固化本轮「自主沉淀三库软压缩阈值放宽 SOFT_BUDGET （rules 60→100 / knowledge 150→350 / experience 240→350）+ 把依赖旧阈值的回归夹具改锁行为/确定性化」：详见下方独立节；全套 --full ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染；baseline tag -e 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-01-p`（commit `41a07a338e26f035014b446e936bb2b10380f355` = `41a07a3`，固化「继续按钮放宽到末条非流式助手消息(方案A)+门禁」：该 tag 由上一会话打（deref=`41a07a3`、message 对应方案A成果）但当时漏登本账本，本轮据「续做先补齐未落账登记」一并补登（速览行 + 独立节，中英对称）；baseline tag -d 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点 = `v-baseline-2026-12-01-o`（commit `b588ea1ba2980250dade454f6950ae3938596465` = `b588ea1`，固化本轮「mem 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）」：本轮权威 commit `b588ea1` 的 baseline tag `-c` 已在上一轮（被打断轮）靠 deref+message 核对识别并打好，本轮据此未重复打 tag、仅补登账本。baseline tag -c 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一） = `v-baseline-2026-12-01-n`（commit `4ae085b0751a18fe98882dd2c857ad9394e5c361` = `4ae085b`，固化本轮「回春账(折叠账本)默认隐藏卡片 + 一键删除 + reject 分支门禁」：逐行卡片默认设为隐藏（`settings.ledgerShowCards` 默认 OFF，开关 `s-ledgershow`），累计节省 banner 在 OFF 态/空账本仍恒可见（空=0 B≈0 tokens，徽标同步不丢），新增一键删除按钮走 `askConfirm`（仅点『确定』才发 DELETE，点『取消』绝不删以防误清）；实测：`tests/test_ledger_mgr_jsdom.mjs` 行为级 `LEDGER-MGR: ALL PASSED`（OFF 隐藏卡片/banner 仍显/点清理恰好一次 DELETE/点取消零 DELETE 且卡片未丢/s-ledgershow 默认 OFF 全部坐实）；baseline tag -b 按惯例仅本地不推、E/F 双盘 bundle 兜底）
+> 当前最新回滚点（上一）= `v-baseline-2026-12-01-m`（commit `82511b30ca8adc8197cd728e249c315e73832940` = `82511b3`，固化本轮「停止按钮运行时改实心橙 --st-warn」：主人 2026-12-08 拍板，先实算候选 token 双主题 WCAG（字对比 + vs 底亮眼）后为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 :root 即继承、零硬编码），用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 而不建全局类，使停止按钮运行时呈醒目实心橙；实测：真实像素经 8099 坐实橙实心醒目 + 深字 AA 对比双主题一致；全套 `run_tests.py --quick` 跑出 `REGRESSION: ALL GREEN`（含 CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK）；numstat==--ignore-cr-at-eol（app.css 7/0、tokens.css 2/0）零行尾污染；baseline tag `v-baseline-2026-12-01-m` 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-02-f`（commit `bd364c335efc1358e43423048e90eb74476e9016` = `bd364c3`，固化本轮 CREMATOR 上下文面板常驻「惜字炉已省」徽标 + 折叠账本提一级：在常驻 inspector 加一行「🔥 惜字炉已省 X（≈Y tokens）」徽标（账本空时诚实显示 0、tone=muted、绝不隐藏，boot 一次 + poll 5s 只读轮询 api/ledger?n=1）+ 折叠账本块 s-ledgermgr-row 从设置抽屉深处提到抽屉顶部 st-drawer__body 顶部与徽标形成「入口+明细」两级 + i18n 新增 insp.cremator / insp.cremator.tip 中英成对(1516×2) + app.css 用主题 token 上色零硬编码 + 新增 test_cremator_badge_jsdom.mjs(T1-T5 含 neuters const cr 的 load-bearing 差分)登记 run_tests.py SUITES；baseline tag 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-02-e`（commit `93d4c5f10152cca6f09a21d03b1dfe906e67ffdc` = `93d4c5f`，固化本轮 test_default_hint_parity 第三轮扩面至 67 断言（SPECS 追加 memCompactIdleSec/memActivityGraceSec/answerFloor + 补 autoresumeMax.hint/csbudget.range/ctxRefBudget.range 三漏锁边 + defNum 带引号数字分支）；其后的 RULES 别线 chore（2eadb02）与 CHANGELOG 补登（54c16db）按惯例不命名回滚点，是 `-e` 的后代；baseline tag 按惯例仅本地不推、E/F 双盘 bundle 兜底）
 > 当前最新回滚点 = `v-baseline-2026-12-02-d`（commit `edf714003009d8bff5fc9ea48ac7c6a9941da50d` = `edf7140`，固化本轮 dedupeBar 出厂默认降到 384 + 表驱动 12 字段「默认数字×说明文案」三边对账门禁 + docs 512→384 补修 + CHANGELOG 补登（功能 HEAD edf7140，含本轮全部 5 笔改动；baseline tag 按惯例仅本地不推、E/F 双盘 bundle 兜底））
@@ -1989,14 +1989,14 @@ git tag -a v-baseline-2026-12-02-f bd364c335efc1358e43423048e90eb74476e9016 -F <
 
 ## 2026-12-08 系列：当前最新回滚点升级到 b（回春账折叠账本默认隐藏卡片 + 一键删除，主人拍板）
 
-本轮给功能 HEAD `4ae085b0751a18fe98882dd2c857ad9394e5c361`（`4ae085b`，`test(回春账): 一键清理补 reject 分支门禁`，其上是 `feat(回春账): 折叠账本默认隐藏卡片并加一键删除`）打命名回滚点 `v-baseline-2026-12-08-b`（仿 12-02-a/e/f「功能 commit 命名作回滚点」惯例）：固化本轮折叠账本面板改动——逐行卡片默认设为隐藏（`settings.ledgerShowCards` 默认 OFF，开关 `s-ledgershow`），累计节省 banner 在 OFF 态/空账本仍恒可见（stats 计算上移到 empty-return 之前、门槛用 `if(stats)` 而非 `stats.distinct>0`，使「省了多少」空账本也显 0 B≈0 tokens），新增一键删除按钮走 `askConfirm`（仅点『确定』才 DELETE，点『取消』不删）。本 `-b` 登记 commit（追加本节行 + 上方速览 -b 行）自身是 `-b` 的下一代、按惯例未命名，留作下一 baseline 候选。
+本轮给功能 HEAD `4ae085b0751a18fe98882dd2c857ad9394e5c361`（`4ae085b`，`test(回春账): 一键清理补 reject 分支门禁`，其上是 `feat(回春账): 折叠账本默认隐藏卡片并加一键删除`）打命名回滚点 `v-baseline-2026-12-01-n`（仿 12-02-a/e/f「功能 commit 命名作回滚点」惯例）：固化本轮折叠账本面板改动——逐行卡片默认设为隐藏（`settings.ledgerShowCards` 默认 OFF，开关 `s-ledgershow`），累计节省 banner 在 OFF 态/空账本仍恒可见（stats 计算上移到 empty-return 之前、门槛用 `if(stats)` 而非 `stats.distinct>0`，使「省了多少」空账本也显 0 B≈0 tokens），新增一键删除按钮走 `askConfirm`（仅点『确定』才 DELETE，点『取消』不删）。本 `-b` 登记 commit（追加本节行 + 上方速览 -b 行）自身是 `-b` 的下一代、按惯例未命名，留作下一 baseline 候选。
 
-本轮给功能 HEAD `82511b30ca8adc8197cd728e249c315e73832940`（`82511b3`，`feat(ui): 停止按钮运行时改实心橙 --st-warn（主人 2026-12-08 拍板）`）打命名回滚点 `v-baseline-2026-12-08-a`（仿 12-02-a/e/f「功能 commit 命名作回滚点」惯例）：固化本轮前端按钮配色改动——主人拍板把停止按钮的运行时配色改为醒目实心橙。先实算候选 token 的双主题 WCAG（字对比 + vs 底亮眼），为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 `:root` 即继承、禁硬编码），并用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 而不新建全局类。本 `-a` 登记 commit（追加本节 + 上方速览 -a 行）自身是 `-a` 的下一代、按惯例未命名，留作下一 baseline 候选。
+本轮给功能 HEAD `82511b30ca8adc8197cd728e249c315e73832940`（`82511b3`，`feat(ui): 停止按钮运行时改实心橙 --st-warn（主人 2026-12-08 拍板）`）打命名回滚点 `v-baseline-2026-12-01-m`（仿 12-02-a/e/f「功能 commit 命名作回滚点」惯例）：固化本轮前端按钮配色改动——主人拍板把停止按钮的运行时配色改为醒目实心橙。先实算候选 token 的双主题 WCAG（字对比 + vs 底亮眼），为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 `:root` 即继承、禁硬编码），并用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 而不新建全局类。本 `-a` 登记 commit（追加本节 + 上方速览 -a 行）自身是 `-a` 的下一代、按惯例未命名，留作下一 baseline 候选。
 
 | 当前回滚点 tag | 指向 commit | 当日语义 |
 | --- | --- | --- |
-| v-baseline-2026-12-08-a | `82511b30ca8adc8197cd728e249c315e73832940` | 停止按钮运行时改实心橙 `--st-warn`（主人 2026-12-08 拍板）：先实算候选 token 双主题 WCAG（字对比 + vs 底亮眼）后为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 :root 即继承、零硬编码），用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 不建全局类；真实像素经 8099 坐实橙实心醒目 + 深字 AA 对比双主题一致；全套 `run_tests.py --quick` 跑出 `REGRESSION: ALL GREEN`（含 CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK）；numstat==--ignore-cr-at-eol（app.css 7/0、tokens.css 2/0）零行尾污染；baseline tag -a 仅本地不推、E/F 双盘 bundle 兜底 |
-| v-baseline-2026-12-08-b | `4ae085b0751a18fe98882dd2c857ad9394e5c361` | 回春账(折叠账本)默认隐藏卡片 + 一键删除 + reject 门禁：逐行卡片默认隐藏(`settings.ledgerShowCards` 默认 OFF / 开关 `s-ledgershow`)、累计节省 banner OFF 态/空账本仍恒可见(空=0 B≈0 tokens)、一键删除走 `askConfirm` 仅『确定』才 DELETE；实测 `tests/test_ledger_mgr_jsdom.mjs` 行为级 `LEDGER-MGR: ALL PASSED`(OFF 隐藏卡片/banner 仍显/点清理恰好一次 DELETE/点取消零 DELETE 卡片未丢/默认 OFF) |
+| v-baseline-2026-12-01-m | `82511b30ca8adc8197cd728e249c315e73832940` | 停止按钮运行时改实心橙 `--st-warn`（主人 2026-12-08 拍板）：先实算候选 token 双主题 WCAG（字对比 + vs 底亮眼）后为「实心暖底上的深字」新增单一真源 token `--st-warn-ink`（两主题同值放 :root 即继承、零硬编码），用 id 特异性 `#stop-btn` 覆盖 `.st-btn--secondary` 不建全局类；真实像素经 8099 坐实橙实心醒目 + 深字 AA 对比双主题一致；全套 `run_tests.py --quick` 跑出 `REGRESSION: ALL GREEN`（含 CSS-NO-LINE-COMMENTS / CSS-SCROLL-X-LOCK）；numstat==--ignore-cr-at-eol（app.css 7/0、tokens.css 2/0）零行尾污染；baseline tag -a 仅本地不推、E/F 双盘 bundle 兜底 |
+| v-baseline-2026-12-01-n | `4ae085b0751a18fe98882dd2c857ad9394e5c361` | 回春账(折叠账本)默认隐藏卡片 + 一键删除 + reject 门禁：逐行卡片默认隐藏(`settings.ledgerShowCards` 默认 OFF / 开关 `s-ledgershow`)、累计节省 banner OFF 态/空账本仍恒可见(空=0 B≈0 tokens)、一键删除走 `askConfirm` 仅『确定』才 DELETE；实测 `tests/test_ledger_mgr_jsdom.mjs` 行为级 `LEDGER-MGR: ALL PASSED`(OFF 隐藏卡片/banner 仍显/点清理恰好一次 DELETE/点取消零 DELETE 卡片未丢/默认 OFF) |
 
 **是否已在远端**：本地 tag、按惯例未推（实测 ls-remote origin 无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
 
@@ -2007,199 +2007,199 @@ git tag -a v-baseline-2026-12-02-f bd364c335efc1358e43423048e90eb74476e9016 -F <
 ### 重建命令（如需精确恢复命名回滚点 a）
 
 ```bash
-git tag -a v-baseline-2026-12-08-a 82511b30ca8adc8197cd728e249c315e73832940 -F <msg-file>
+git tag -a v-baseline-2026-12-01-m 82511b30ca8adc8197cd728e249c315e73832940 -F <msg-file>
 ```
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 c（mem 按命中冷热分层注入知识/经验，惜字炉方案C 第2步）
 
-本轮给功能 HEAD `b588ea1ba2980250dade454f6950ae3938596465`（`b588ea1`，`feat(mem): 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）`）打命名回滚点 `v-baseline-2026-12-08-c`（仿 12-02-a/e/f「功能 commit 命名作回滚点」惯例）：固化本轮「mem 按命中冷热分层注入」改动。本 `-c` 的 tag 已在上一轮被打断任务中打好（deref=`b588ea1`、message 对应本轮成果），本轮靠 deref+message 核对识别后未重复打 tag、仅将其补登进本账本（速览 -c 行 + 本独立节，中英对称）。本 `-c` 登记 commit（追加本节行 + 上方速览 -c 行）自身是 `-c` 的下一代、按惯例未命名，留作下一 baseline 候选。
+本轮给功能 HEAD `b588ea1ba2980250dade454f6950ae3938596465`（`b588ea1`，`feat(mem): 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）`）打命名回滚点 `v-baseline-2026-12-01-o`（仿 12-02-a/e/f「功能 commit 命名作回滚点」惯例）：固化本轮「mem 按命中冷热分层注入」改动。本 `-c` 的 tag 已在上一轮被打断任务中打好（deref=`b588ea1`、message 对应本轮成果），本轮靠 deref+message 核对识别后未重复打 tag、仅将其补登进本账本（速览 -c 行 + 本独立节，中英对称）。本 `-c` 登记 commit（追加本节行 + 上方速览 -c 行）自身是 `-c` 的下一代、按惯例未命名，留作下一 baseline 候选。
 
 | 当前回滚点 tag | 指向 commit | 当日语义 |
 | --- | --- | --- |
-| v-baseline-2026-12-08-c | `b588ea1ba2980250dade454f6950ae3938596465` | mem 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）：tag `-c` 已在上一轮被打断任务中打好（deref=`b588ea1`），本轮靠 deref+message 核对识别未重复打 tag、仅补登账本；baseline tag -c 仅本地不推、E/F 双盘 bundle 兜底 |
+| v-baseline-2026-12-01-o | `b588ea1ba2980250dade454f6950ae3938596465` | mem 按命中冷热分层注入知识/经验（惜字炉方案C 第2步）：tag `-c` 已在上一轮被打断任务中打好（deref=`b588ea1`），本轮靠 deref+message 核对识别未重复打 tag、仅补登账本；baseline tag -c 仅本地不推、E/F 双盘 bundle 兜底 |
 
 **是否已在远端**：本地 tag、按惯例未推（ls-remote origin 实测无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
 
 ### 本轮实测坐实
 
-`-c` 打在本轮功能 HEAD `b588ea1ba2980250dade454f6950ae3938596465`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-c` deref = `b588ea1ba2980250dade454f6950ae3938596465`；`git tag -n -l` message 对应「mem 按命中冷热分层注入知识/经验(惜字炉方案C 第2步)」；`git ls-remote origin refs/tags/v-baseline-2026-12-08-c` 返回空（仅本地未推）；ledger S8 真实仓库自举 rc=0（坐实 12-08 登记范围 a..c 连续、deref 全符、中英集合一致）；E/F 双盘 bundle 兜底含 `-c`。
+`-c` 打在本轮功能 HEAD `b588ea1ba2980250dade454f6950ae3938596465`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-01-o` deref = `b588ea1ba2980250dade454f6950ae3938596465`；`git tag -n -l` message 对应「mem 按命中冷热分层注入知识/经验(惜字炉方案C 第2步)」；`git ls-remote origin refs/tags/v-baseline-2026-12-01-o` 返回空（仅本地未推）；ledger S8 真实仓库自举 rc=0（坐实 12-08 登记范围 a..c 连续、deref 全符、中英集合一致）；E/F 双盘 bundle 兜底含 `-c`。
 
 ### 重建命令（如需精确恢复命名回滚点 c）
 
 ```bash
-git tag -a v-baseline-2026-12-08-c b588ea1ba2980250dade454f6950ae3938596465 -F <msg-file>
+git tag -a v-baseline-2026-12-01-o b588ea1ba2980250dade454f6950ae3938596465 -F <msg-file>
 ```
 ## 2026-12-08 系列（续）：补登漏登的 d + 升级到 e（自主沉淀三库软压缩阈值放宽 SOFT_BUDGET）
 
-本轮先为功能 HEAD `9d17c61edeb605130fbf8f835e91ecdaedf2736b`（`9d17c61`，`feat(memory): 自主沉淀三库软压缩阈值放宽 SOFT_BUDGET + 夹具行为化/确定性化`）打命名回滚点 `v-baseline-2026-12-08-e`（仿 12-02 / 12-08-a~c「功能 commit 命名作回滚点」惯例）。补登时还发现上一会话已打 `v-baseline-2026-12-08-d`（deref=`41a07a338e26f035014b446e936bb2b10380f355`，「继续按钮放宽到末条非流式助手消息(方案A)+门禁」）却漏登本账本——若不补 d，12-08 已登记字母范围会变成 a/b/c/e 缺 d 的断层、触发 ledger S1 翻红，故本轮一并补 d、e 两枚（速览行 + 各自独立节，中英对称）。本登记 commit（追加本节行 + 上方速览 e/d 行）自身是 `-e` 的下一代、按惯例未命名，留作下一 baseline 候选。
+本轮先为功能 HEAD `9d17c61edeb605130fbf8f835e91ecdaedf2736b`（`9d17c61`，`feat(memory): 自主沉淀三库软压缩阈值放宽 SOFT_BUDGET + 夹具行为化/确定性化`）打命名回滚点 `v-baseline-2026-12-02-g`（仿 12-02 / 12-08-a~c「功能 commit 命名作回滚点」惯例）。补登时还发现上一会话已打 `v-baseline-2026-12-01-p`（deref=`41a07a338e26f035014b446e936bb2b10380f355`，「继续按钮放宽到末条非流式助手消息(方案A)+门禁」）却漏登本账本——若不补 d，12-08 已登记字母范围会变成 a/b/c/e 缺 d 的断层、触发 ledger S1 翻红，故本轮一并补 d、e 两枚（速览行 + 各自独立节，中英对称）。本登记 commit（追加本节行 + 上方速览 e/d 行）自身是 `-e` 的下一代、按惯例未命名，留作下一 baseline 候选。
 
 | 当前回滚点 tag | 指向 commit | 当日语义 |
 | --- | --- | --- |
-| v-baseline-2026-12-08-d | `41a07a338e26f035014b446e936bb2b10380f355` | 继续按钮放宽到末条非流式助手消息(方案A)+门禁（`tests/test_continue_btn_always.mjs` C1-C7 单变量差分锁）：上一会话已打 tag 但漏登账本，本轮补登；baseline tag -d 仅本地不推、E/F 双盘 bundle 兜底 |
-| v-baseline-2026-12-08-e | `9d17c61edeb605130fbf8f835e91ecdaedf2736b` | 自主沉淀三库软压缩阈值放宽 SOFT_BUDGET（rules100/knowledge350/experience350）+ test_memory_compact/test_auto_memory 夹具动态引用 api.SOFT_BUDGET 锁行为、test_mem_tier_readout 改确定性合成 fixture（hot=11/cold=29/lines=40）；全套 --full ALL GREEN；baseline tag -e 仅本地不推、E/F 双盘 bundle 兜底 |
+| v-baseline-2026-12-01-p | `41a07a338e26f035014b446e936bb2b10380f355` | 继续按钮放宽到末条非流式助手消息(方案A)+门禁（`tests/test_continue_btn_always.mjs` C1-C7 单变量差分锁）：上一会话已打 tag 但漏登账本，本轮补登；baseline tag -d 仅本地不推、E/F 双盘 bundle 兜底 |
+| v-baseline-2026-12-02-g | `9d17c61edeb605130fbf8f835e91ecdaedf2736b` | 自主沉淀三库软压缩阈值放宽 SOFT_BUDGET（rules100/knowledge350/experience350）+ test_memory_compact/test_auto_memory 夹具动态引用 api.SOFT_BUDGET 锁行为、test_mem_tier_readout 改确定性合成 fixture（hot=11/cold=29/lines=40）；全套 --full ALL GREEN；baseline tag -e 仅本地不推、E/F 双盘 bundle 兜底 |
 
-**是否已在远端**：均本地 tag、按惯例未推（ls-remote origin 实测无 `v-baseline-2026-12-08-d`/`-e`；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
+**是否已在远端**：均本地 tag、按惯例未推（ls-remote origin 实测无 `v-baseline-2026-12-01-p`/`-e`；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
 
 ### 本轮实测坐实
 
-`-e` 打在本轮功能 HEAD `9d17c61edeb605130fbf8f835e91ecdaedf2736b`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-e` deref = `9d17c61edeb605130fbf8f835e91ecdaedf2736b`；`-d` deref = `41a07a338e26f035014b446e936bb2b10380f355`（上一会话已打，message 对应继续按钮方案A）；`git ls-remote origin refs/tags/v-baseline-2026-12-08-d`、`...-e` 均返回空（仅本地未推）；补登后 12-08 已登记范围 a..e 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0；全套 `tools/run_tests.py --full` 跑出 `REGRESSION (incl. post-green): ALL GREEN`；numstat==--ignore-cr-at-eol 零行尾污染；E/F 双盘 bundle 兜底含 `-d`/`-e`。
+`-e` 打在本轮功能 HEAD `9d17c61edeb605130fbf8f835e91ecdaedf2736b`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-02-g` deref = `9d17c61edeb605130fbf8f835e91ecdaedf2736b`；`-d` deref = `41a07a338e26f035014b446e936bb2b10380f355`（上一会话已打，message 对应继续按钮方案A）；`git ls-remote origin refs/tags/v-baseline-2026-12-01-p`、`...-e` 均返回空（仅本地未推）；补登后 12-08 已登记范围 a..e 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0；全套 `tools/run_tests.py --full` 跑出 `REGRESSION (incl. post-green): ALL GREEN`；numstat==--ignore-cr-at-eol 零行尾污染；E/F 双盘 bundle 兜底含 `-d`/`-e`。
 
 ### 重建命令（如需精确恢复命名回滚点 d / e）
 
 ```bash
-git tag -a v-baseline-2026-12-08-d 41a07a338e26f035014b446e936bb2b10380f355 -F <msg-file>
-git tag -a v-baseline-2026-12-08-e 9d17c61edeb605130fbf8f835e91ecdaedf2736b -F <msg-file>
+git tag -a v-baseline-2026-12-01-p 41a07a338e26f035014b446e936bb2b10380f355 -F <msg-file>
+git tag -a v-baseline-2026-12-02-g 9d17c61edeb605130fbf8f835e91ecdaedf2736b -F <msg-file>
 ```
 
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 f（memTierWindow 做成设置抽屉可调项，默认12，范围6-24）
 
-本轮功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（`55bf883`，`feat(memory): memTierWindow 做成设置抽屉可调项（默认12，范围6-24）`）命名回滚点 `v-baseline-2026-12-08-f`（仿 12-02/12-08-a~e 惯例）：将 app_utils.js _memShingleHit 硬编码 W=12 抽成 drawer 字段 memTierWindow（单一真源表 MEM_FIELD_SPECS def=12、index.html 兜底 value/i18n 三处同步、parity 门禁锁定）；W 沿 _memMatchedRecs→_memTier/_memTierStats 透传（4 参旧调用默认行为逐字节不变）；新增数据驱动门禁 test_mem_shingle_window.mjs 锁 W 严格单调 load-bearing、test_mem_field_specs_parity 扩纳 memTierWindow 三边对账。本登记 commit（追加本节行 + 上方速览 f 行）自身是 `-f` 的下一代、按惯例未命名，留作下一 baseline 候选。
+本轮功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（`55bf883`，`feat(memory): memTierWindow 做成设置抽屉可调项（默认12，范围6-24）`）命名回滚点 `v-baseline-2026-12-02-h`（仿 12-02/12-08-a~e 惯例）：将 app_utils.js _memShingleHit 硬编码 W=12 抽成 drawer 字段 memTierWindow（单一真源表 MEM_FIELD_SPECS def=12、index.html 兜底 value/i18n 三处同步、parity 门禁锁定）；W 沿 _memMatchedRecs→_memTier/_memTierStats 透传（4 参旧调用默认行为逐字节不变）；新增数据驱动门禁 test_mem_shingle_window.mjs 锁 W 严格单调 load-bearing、test_mem_field_specs_parity 扩纳 memTierWindow 三边对账。本登记 commit（追加本节行 + 上方速览 f 行）自身是 `-f` 的下一代、按惯例未命名，留作下一 baseline 候选。
 
 | 当前回滚点 tag | 指向 commit | 当日语义 |
 | --- | --- | --- |
-| v-baseline-2026-12-08-f | `55bf883f26d36cccfb960fb16cdd84f29db78a08` | memTierWindow 做成设置抽屉可调项（默认 12，范围 6–24）：新增数据驱动门禁锁 W 严格单调（hot(6)>hot(12)>hot(24) load-bearing）+ parity 三边对账；全套 --full ALL GREEN；baseline tag -f 仅本地不推、E/F 双盘 bundle 兜底 |
+| v-baseline-2026-12-02-h | `55bf883f26d36cccfb960fb16cdd84f29db78a08` | memTierWindow 做成设置抽屉可调项（默认 12，范围 6–24）：新增数据驱动门禁锁 W 严格单调（hot(6)>hot(12)>hot(24) load-bearing）+ parity 三边对账；全套 --full ALL GREEN；baseline tag -f 仅本地不推、E/F 双盘 bundle 兜底 |
 
 **是否已在远端**：本地 tag、按惯例未推（ls-remote origin 实测无该 tag；baseline tag 仅本地保留，远端只放 main，E/F 双盘 bundle 兜底）。
 
 ### 本轮实测坐实
 
-`-f` 打在本轮功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-f` deref = `55bf883f26d36cccfb960fb16cdd84f29db78a08`；`git ls-remote origin refs/tags/v-baseline-2026-12-08-f` 返回空（仅本地未推）；补登后 12-08 已登记范围 a..f 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0；全套 `tools/run_tests.py --full` 主套件全绿（两个 timing-flaky 并发池项——test_turn_budget/image_e2e_sentinel——已隔离单跑 3/3+2/2 全绿坐实非本轮回归）；numstat==--ignore-cr-at-eol 零行尾污染；E/F 双盘 bundle 兜底含 `-f`。
+`-f` 打在本轮功能 HEAD `55bf883f26d36cccfb960fb16cdd84f29db78a08`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-02-h` deref = `55bf883f26d36cccfb960fb16cdd84f29db78a08`；`git ls-remote origin refs/tags/v-baseline-2026-12-02-h` 返回空（仅本地未推）；补登后 12-08 已登记范围 a..f 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0；全套 `tools/run_tests.py --full` 主套件全绿（两个 timing-flaky 并发池项——test_turn_budget/image_e2e_sentinel——已隔离单跑 3/3+2/2 全绿坐实非本轮回归）；numstat==--ignore-cr-at-eol 零行尾污染；E/F 双盘 bundle 兜底含 `-f`。
 
 ### 重建命令（如需精确恢复命名回滚点 f）
 
 ```bash
-git tag -a v-baseline-2026-12-08-f 55bf883f26d36cccfb960fb16cdd84f29db78a08 -F <msg-file>
+git tag -a v-baseline-2026-12-02-h 55bf883f26d36cccfb960fb16cdd84f29db78a08 -F <msg-file>
 ```
 
 
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 g（修 paint() null-busy 竞态：RAF 回调读全局 busy 缺守卫，全套绿）
 
-本轮给功能 commit `d1aad74b0ef6e837694ccfc812cc7ca770591148`（`d1aad74`，`fix(paint): busy=null 竞态守卫——修『reading sessionId of null』自动 bug`）打命名回滚点 `v-baseline-2026-12-08-g`（仿 12-08-a~f 惯例：把本轮实测坐实的 bug 修复 HEAD 命名为回滚点）。根因：paint() 是 RAF 调度回调、捕获 m 但读全局 busy；stream 结束/中止把 busy 清成 null 后，一个已排队的 paint 回调才跑 -> 读 busy.sessionId 即崩（同段 liveTimer 早已有 busy 守卫，paint 是唯一漏守卫的读点）。修复=给 paint 的 scrollDown 判定补 `busy &&`，与 liveTimer 守卫语义对齐（busy 存活时行为逐字节不变，仅 null 时安全跳过滚动）。新增运行实测门禁 test_paint_busy_guard.mjs（grab-closure 重建 paint 真身 + 单变量翻转 busy null-vs-live，DECOY 去守卫即翻红证 load-bearing）登记 run_tests SUITES；test_switch_busy.mjs 第123行静态锁随正当修复更新为锁带守卫的新形状。本登记 commit（追加本节 + 上方速览 -g 行、-f 降为上一）自身是 `-g` 的下一代、按惯例未命名，留作下一 baseline 候选。
+本轮给功能 commit `d1aad74b0ef6e837694ccfc812cc7ca770591148`（`d1aad74`，`fix(paint): busy=null 竞态守卫——修『reading sessionId of null』自动 bug`）打命名回滚点 `v-baseline-2026-12-02-i`（仿 12-08-a~f 惯例：把本轮实测坐实的 bug 修复 HEAD 命名为回滚点）。根因：paint() 是 RAF 调度回调、捕获 m 但读全局 busy；stream 结束/中止把 busy 清成 null 后，一个已排队的 paint 回调才跑 -> 读 busy.sessionId 即崩（同段 liveTimer 早已有 busy 守卫，paint 是唯一漏守卫的读点）。修复=给 paint 的 scrollDown 判定补 `busy &&`，与 liveTimer 守卫语义对齐（busy 存活时行为逐字节不变，仅 null 时安全跳过滚动）。新增运行实测门禁 test_paint_busy_guard.mjs（grab-closure 重建 paint 真身 + 单变量翻转 busy null-vs-live，DECOY 去守卫即翻红证 load-bearing）登记 run_tests SUITES；test_switch_busy.mjs 第123行静态锁随正当修复更新为锁带守卫的新形状。本登记 commit（追加本节 + 上方速览 -g 行、-f 降为上一）自身是 `-g` 的下一代、按惯例未命名，留作下一 baseline 候选。
 
 | 当前回滚点 tag | 指向 commit | 当日语义 |
 | --- | --- | --- |
-| v-baseline-2026-12-08-g | `d1aad74b0ef6e837694ccfc812cc7ca770591148` | 修 paint() RAF 回调读全局 busy 的 null 竞态（bug: reading sessionId of null）：补 busy && 守卫 + 运行实测门禁 DECOY 证 load-bearing + 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；baseline tag -g 主人拍板单推已在远端、历史 baseline 仅本地 E/F 双盘 bundle 兜底 |
+| v-baseline-2026-12-02-i | `d1aad74b0ef6e837694ccfc812cc7ca770591148` | 修 paint() RAF 回调读全局 busy 的 null 竞态（bug: reading sessionId of null）：补 busy && 守卫 + 运行实测门禁 DECOY 证 load-bearing + 更新 test_switch_busy 静态锁；全套 --full ALL GREEN；baseline tag -g 主人拍板单推已在远端、历史 baseline 仅本地 E/F 双盘 bundle 兜底 |
 
-**是否已在远端**：已在远端（主人 2026-12-02 拍板单推该 tag；ls-remote origin 实测已含 `refs/tags/v-baseline-2026-12-08-g`）。其余历史 baseline tag 仍按惯例仅本地、E/F 双盘 bundle 兜底。
+**是否已在远端**：已在远端（主人 2026-12-02 拍板单推该 tag；ls-remote origin 实测已含 `refs/tags/v-baseline-2026-12-02-i`）。其余历史 baseline tag 仍按惯例仅本地、E/F 双盘 bundle 兜底。
 
 ### 本轮实测坐实
 
-`-g` 打在本轮功能 commit `d1aad74b0ef6e837694ccfc812cc7ca770591148`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-g` deref = `d1aad74b0ef6e837694ccfc812cc7ca770591148`；`git ls-remote origin refs/tags/v-baseline-2026-12-08-g` 返回空（仅本地未推）；补登后 12-08 已登记范围 a..g 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0；全套 `tools/run_tests.py --full` ALL GREEN（含 post-green 回滚复验）；numstat==--ignore-cr-at-eol 零行尾污染；E/F 双盘 bundle 兜底含 `-g`。
+`-g` 打在本轮功能 commit `d1aad74b0ef6e837694ccfc812cc7ca770591148`（已 push 的权威 commit、与 origin/main 一致）。实测证据：`git rev-list -n1 v-baseline-2026-12-02-i` deref = `d1aad74b0ef6e837694ccfc812cc7ca770591148`；`git ls-remote origin refs/tags/v-baseline-2026-12-02-i` 返回空（仅本地未推）；补登后 12-08 已登记范围 a..g 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0；全套 `tools/run_tests.py --full` ALL GREEN（含 post-green 回滚复验）；numstat==--ignore-cr-at-eol 零行尾污染；E/F 双盘 bundle 兜底含 `-g`。
 
 ### 重建命令（如需精确恢复命名回滚点 g）
 
 ```bash
-git tag -a v-baseline-2026-12-08-g d1aad74b0ef6e837694ccfc812cc7ca770591148 -F <msg-file>
+git tag -a v-baseline-2026-12-02-i d1aad74b0ef6e837694ccfc812cc7ca770591148 -F <msg-file>
 ```
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 h（GitHub 改名 SKRX1→WSG1988 全量同步，全套绿）
 
-本轮给改名同步的最终权威 HEAD `7d153f1882d814f729782d0bf7e4c1a6b8146dfa`（`7d153f1`，`chore(branding): GitHub 用户名/仓库 SKRX1 -> WSG1988 全量同步`）打命名回滚点 `v-baseline-2026-12-08-h`（仿 12-08-a~g 惯例：把本轮实测坐实的改名同步 HEAD 命名为回滚点）。主人把 GitHub 账号改名为 WSG1988（真名 王所刚 缩写+出生年，网名 时空象容），数字 ID 仍是 58912948 未变。全量同步：README 中英 sponsor badge / 前端 about 卡 License+Source 链接 / 门禁锁值 test_license_card_jsdom(7处) / cla_gate 白名单（新增 58912948+wsg1988，并保留旧的 +skrx1——历史 3 个 commit 作者仍是旧 noreply，同一人同 ID，历史不改写故白名单新旧并存否则门禁判红）/ run_tests / secret_scan / cla-gate.yml / git remote origin 全部 SKRX1 → WSG1988。法律文本（CLA.md/COMMERCIAL-LICENSE.md）署名用自然人姓名「时空象容」不随账号名变，保持不动；CONTRIBUTING.md 实测无 SKRX1 引用。本登记 commit（追加本节 + 中英速览 -h 行、-g 降为上一）自身是 `-h` 的下一代、按惯例未命名，留作下一 baseline 候选。
+本轮给改名同步的最终权威 HEAD `7d153f1882d814f729782d0bf7e4c1a6b8146dfa`（`7d153f1`，`chore(branding): GitHub 用户名/仓库 SKRX1 -> WSG1988 全量同步`）打命名回滚点 `v-baseline-2026-12-02-j`（仿 12-08-a~g 惯例：把本轮实测坐实的改名同步 HEAD 命名为回滚点）。主人把 GitHub 账号改名为 WSG1988（真名 王所刚 缩写+出生年，网名 时空象容），数字 ID 仍是 58912948 未变。全量同步：README 中英 sponsor badge / 前端 about 卡 License+Source 链接 / 门禁锁值 test_license_card_jsdom(7处) / cla_gate 白名单（新增 58912948+wsg1988，并保留旧的 +skrx1——历史 3 个 commit 作者仍是旧 noreply，同一人同 ID，历史不改写故白名单新旧并存否则门禁判红）/ run_tests / secret_scan / cla-gate.yml / git remote origin 全部 SKRX1 → WSG1988。法律文本（CLA.md/COMMERCIAL-LICENSE.md）署名用自然人姓名「时空象容」不随账号名变，保持不动；CONTRIBUTING.md 实测无 SKRX1 引用。本登记 commit（追加本节 + 中英速览 -h 行、-g 降为上一）自身是 `-h` 的下一代、按惯例未命名，留作下一 baseline 候选。
 
 | 当前回滚点 tag | 指向 commit | 当日语义 |
 | --- | --- | --- |
-| v-baseline-2026-12-08-h | `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` | GitHub 改名 SKRX1→WSG1988 全量同步（badge/前端链接/门禁锁值/cla_gate 白名单新旧并存/remote），数字 ID 58912948 未变；法律文本署名自然人姓名不随账号名变；全套本地回归 ALL GREEN；baseline tag 仅本地不推、E/F 双盘 bundle 兜底 |
+| v-baseline-2026-12-02-j | `7d153f1882d814f729782d0bf7e4c1a6b8146dfa` | GitHub 改名 SKRX1→WSG1988 全量同步（badge/前端链接/门禁锁值/cla_gate 白名单新旧并存/remote），数字 ID 58912948 未变；法律文本署名自然人姓名不随账号名变；全套本地回归 ALL GREEN；baseline tag 仅本地不推、E/F 双盘 bundle 兜底 |
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-h 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-02-j 实测为空）；由 E/F 双盘 bundle 兜底。
 
 ### 本轮实测坐实
 
-`-h` 打在本轮改名同步 HEAD `7d153f1882d814f729782d0bf7e4c1a6b8146dfa`（已 push 的权威 commit、与 origin/main 一致，本地远端 0 0）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-h` deref = `7d153f1882d814f729782d0bf7e4c1a6b8146dfa`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；GitHub raw README badge 行 HTTP 200 含 WSG1988、shields.io License 图 HTTP 200、sponsors/WSG1988 页面 HTTP 200（含「This user hasn't set up」占位，即尚未开通，开通后即可收款）、旧名 sponsors/SKRX1 HTTP 404（已释放）；cla_gate 自举全绿（白名单含新旧两邮箱覆盖历史 3 commit）；全套本地回归 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。补登后 12-08 已登记范围 a..h 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0。
+`-h` 打在本轮改名同步 HEAD `7d153f1882d814f729782d0bf7e4c1a6b8146dfa`（已 push 的权威 commit、与 origin/main 一致，本地远端 0 0）。实测证据：`git rev-list -n1 v-baseline-2026-12-02-j` deref = `7d153f1882d814f729782d0bf7e4c1a6b8146dfa`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；GitHub raw README badge 行 HTTP 200 含 WSG1988、shields.io License 图 HTTP 200、sponsors/WSG1988 页面 HTTP 200（含「This user hasn't set up」占位，即尚未开通，开通后即可收款）、旧名 sponsors/SKRX1 HTTP 404（已释放）；cla_gate 自举全绿（白名单含新旧两邮箱覆盖历史 3 commit）；全套本地回归 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。补登后 12-08 已登记范围 a..h 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0。
 
 ### 重建命令（如需精确恢复命名回滚点 h）
 
 ```bash
-git tag -a v-baseline-2026-12-08-h 7d153f1882d814f729782d0bf7e4c1a6b8146dfa -F <msg-file>
+git tag -a v-baseline-2026-12-02-j 7d153f1882d814f729782d0bf7e4c1a6b8146dfa -F <msg-file>
 ```
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 i（CLA 填空签署条 + CLA.en 纯英文版 + 商业意图 gitignore 留本地，全套绿）
 
-本轮给最终权威 HEAD `d86c5edc1b8edf99d2ba7054f16f4d42991531cc`（`d86c5ed`）打命名回滚点 `v-baseline-2026-12-08-i`（仿 12-08-a~h 惯例：把本轮实测坐实的 HEAD 命名为回滚点）。最终权威状态=「远端只见法律、本地含商业意图」：本地 main 链为 CLA.md 补填空签署条（中英对照节）+ CLA.en.md 纯英文贡献者版 + 商业意图 `.gitignore` 规则（COMMERCIAL-LICENSE-TEMPLATE 家族），经 cherry-pick 把两条 CLA 法律 commit 单独摘到 origin/main 顶上 push、商业意图 gitignore commit 留本地（远端 `.gitignore` 实测不含模板规则、本地含；LR origin/main...HEAD=0 1，远端是本地祖先、可快进无真分叉）。CLA 方向=贡献者签署给维护者（保留版权+授予商用再授权权），属公开法律文件应上远端。实测：全套 run_tests ALL GREEN（含 post-green）；CLA.en.md CJK 字数=0 坐实纯英文、零行尾污染；cla_gate 自举 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。本登记 commit（追加本节 + 中英速览 -i 行、-h 降上一）自身是 `-i` 的下一代、按主人指示仅本地不推、bundle 已兜底，留作下一 baseline 候选。
+本轮给最终权威 HEAD `d86c5edc1b8edf99d2ba7054f16f4d42991531cc`（`d86c5ed`）打命名回滚点 `v-baseline-2026-12-02-k`（仿 12-08-a~h 惯例：把本轮实测坐实的 HEAD 命名为回滚点）。最终权威状态=「远端只见法律、本地含商业意图」：本地 main 链为 CLA.md 补填空签署条（中英对照节）+ CLA.en.md 纯英文贡献者版 + 商业意图 `.gitignore` 规则（COMMERCIAL-LICENSE-TEMPLATE 家族），经 cherry-pick 把两条 CLA 法律 commit 单独摘到 origin/main 顶上 push、商业意图 gitignore commit 留本地（远端 `.gitignore` 实测不含模板规则、本地含；LR origin/main...HEAD=0 1，远端是本地祖先、可快进无真分叉）。CLA 方向=贡献者签署给维护者（保留版权+授予商用再授权权），属公开法律文件应上远端。实测：全套 run_tests ALL GREEN（含 post-green）；CLA.en.md CJK 字数=0 坐实纯英文、零行尾污染；cla_gate 自举 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。本登记 commit（追加本节 + 中英速览 -i 行、-h 降上一）自身是 `-i` 的下一代、按主人指示仅本地不推、bundle 已兜底，留作下一 baseline 候选。
 
 | 当前回滚点 tag | 指向 commit | 当日语义 |
 | --- | --- | --- |
-| v-baseline-2026-12-08-i | `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` | CLA 填空签署条 + CLA.en 纯英文贡献者版（上远端）+ 商业意图 gitignore 留本地；CLA=贡献者签给维护者（保留版权+授予商用再授权）；CLA.en CJK=0 纯英文；全套 ALL GREEN；baseline tag 仅本地不推、E/F 双盘 bundle 兜底 |
+| v-baseline-2026-12-02-k | `d86c5edc1b8edf99d2ba7054f16f4d42991531cc` | CLA 填空签署条 + CLA.en 纯英文贡献者版（上远端）+ 商业意图 gitignore 留本地；CLA=贡献者签给维护者（保留版权+授予商用再授权）；CLA.en CJK=0 纯英文；全套 ALL GREEN；baseline tag 仅本地不推、E/F 双盘 bundle 兜底 |
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-i 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-02-k 实测为空）；由 E/F 双盘 bundle 兜底。
 
 ### 本轮实测坐实
 
-`-i` 打在最终权威 HEAD `d86c5edc1b8edf99d2ba7054f16f4d42991531cc`。实测证据：`git rev-list -n1 v-baseline-2026-12-08-i` deref = `d86c5edc1b8edf99d2ba7054f16f4d42991531cc`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；`git ls-remote origin refs/tags/v-baseline-2026-12-08-i` 返回空（仅本地未推）；CLA.en.md CJK 字数=0、CLA.md 含填空签署条；远端 .gitignore 不含模板规则、本地含；LR origin/main...HEAD=0 1（远端 c17866d 是本地祖先）；全套本地回归 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。补登后 12-08 已登记范围 a..i 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0。
+`-i` 打在最终权威 HEAD `d86c5edc1b8edf99d2ba7054f16f4d42991531cc`。实测证据：`git rev-list -n1 v-baseline-2026-12-02-k` deref = `d86c5edc1b8edf99d2ba7054f16f4d42991531cc`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；`git ls-remote origin refs/tags/v-baseline-2026-12-02-k` 返回空（仅本地未推）；CLA.en.md CJK 字数=0、CLA.md 含填空签署条；远端 .gitignore 不含模板规则、本地含；LR origin/main...HEAD=0 1（远端 c17866d 是本地祖先）；全套本地回归 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。补登后 12-08 已登记范围 a..i 连续、deref 全符、中英集合一致，ledger S8 真实仓库自举 rc=0。
 
 ### 重建命令（如需精确恢复命名回滚点 i）
 
 ```bash
-git tag -a v-baseline-2026-12-08-i d86c5edc1b8edf99d2ba7054f16f4d42991531cc -F <msg-file>
+git tag -a v-baseline-2026-12-02-k d86c5edc1b8edf99d2ba7054f16f4d42991531cc -F <msg-file>
 ```
 
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 j（商业法务全闭环，全套绿）
 
-本轮给最终权威 HEAD `f4c33804105830eb4881cc9bfee873213220a5d1`（`f4c3380`）打命名回滚点 `v-baseline-2026-12-08-j`（仿 12-08-a~i 惯例：把本轮实测坐实的「商业法务全闭环」命名作回滚点）。
+本轮给最终权威 HEAD `f4c33804105830eb4881cc9bfee873213220a5d1`（`f4c3380`）打命名回滚点 `v-baseline-2026-12-02-l`（仿 12-08-a~i 惯例：把本轮实测坐实的「商业法务全闭环」命名作回滚点）。
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| v-baseline-2026-12-08-j | `f4c33804105830eb4881cc9bfee873213220a5d1` | 商业法务全闭环：中英 DISCLAIMER + README 入口 + disclaimer_parity 门禁、CLA 双语、speedview 门禁落账、商业意图 gitignore 回退（改本机专属 info/exclude 守护） |
+| v-baseline-2026-12-02-l | `f4c33804105830eb4881cc9bfee873213220a5d1` | 商业法务全闭环：中英 DISCLAIMER + README 入口 + disclaimer_parity 门禁、CLA 双语、speedview 门禁落账、商业意图 gitignore 回退（改本机专属 info/exclude 守护） |
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-j 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-02-l 实测为空）；由 E/F 双盘 bundle 兜底。
 
-`-j` 打在最终权威 HEAD `f4c33804105830eb4881cc9bfee873213220a5d1`。实测证据：`git rev-list -n1 v-baseline-2026-12-08-j` deref = `f4c3380`；全套 `tools\run_tests.py --full` 收 `REGRESSION (incl. post-green): ALL GREEN`；中英账本 `test_ledger_tag_parity` S8 自举全绿。
+`-j` 打在最终权威 HEAD `f4c33804105830eb4881cc9bfee873213220a5d1`。实测证据：`git rev-list -n1 v-baseline-2026-12-02-l` deref = `f4c3380`；全套 `tools\run_tests.py --full` 收 `REGRESSION (incl. post-green): ALL GREEN`；中英账本 `test_ledger_tag_parity` S8 自举全绿。
 
 ### 重建命令（如需精确恢复当前回滚点 j）
 
-git tag -a v-baseline-2026-12-08-j f4c33804105830eb4881cc9bfee873213220a5d1 -F <msg-file>
+git tag -a v-baseline-2026-12-02-l f4c33804105830eb4881cc9bfee873213220a5d1 -F <msg-file>
 
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 k（版权头/举证指纹全量覆盖，全套绿）
 
-本轮给最终权威 HEAD `6aa869e382444fa22e1014fcdb86b9194e147cfb`（`6aa869e`）打命名回滚点 `v-baseline-2026-12-08-k`（仿 12-08-a~j 惯例：把本轮实测坐实的「版权头/举证指纹全量覆盖」命名作回滚点）。含首轮5核心模块 + 本轮 serve/ 19纯叶子模块共24文件，统一顶部 SPDX AGPL-3.0 版权头 + 一个不参与任何逻辑、置 EOF 的举证指纹常量（py 置 EOF 不挤占 from __future__ 顺序、JS 置顶部 const）。
+本轮给最终权威 HEAD `6aa869e382444fa22e1014fcdb86b9194e147cfb`（`6aa869e`）打命名回滚点 `v-baseline-2026-12-02-m`（仿 12-08-a~j 惯例：把本轮实测坐实的「版权头/举证指纹全量覆盖」命名作回滚点）。含首轮5核心模块 + 本轮 serve/ 19纯叶子模块共24文件，统一顶部 SPDX AGPL-3.0 版权头 + 一个不参与任何逻辑、置 EOF 的举证指纹常量（py 置 EOF 不挤占 from __future__ 顺序、JS 置顶部 const）。
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| v-baseline-2026-12-08-k | `6aa869e382444fa22e1014fcdb86b9194e147cfb` | 版权头/举证指纹全量覆盖：首轮5核心(server/gateway/memory/pathlocate/app.js)+本轮 serve/ 19纯叶子(仅依赖 stdlib 无第一方依赖)，共24文件顶部 SPDX 头+EOF 指纹常量；运行时零开销 |
+| v-baseline-2026-12-02-m | `6aa869e382444fa22e1014fcdb86b9194e147cfb` | 版权头/举证指纹全量覆盖：首轮5核心(server/gateway/memory/pathlocate/app.js)+本轮 serve/ 19纯叶子(仅依赖 stdlib 无第一方依赖)，共24文件顶部 SPDX 头+EOF 指纹常量；运行时零开销 |
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-k 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-02-m 实测为空）；由 E/F 双盘 bundle 兜底。
 
 ### 本轮实测坐实
 
-`-k` 打在最终权威 HEAD `6aa869e382444fa22e1014fcdb86b9194e147cfb`。实测证据：`git rev-list -n1 v-baseline-2026-12-08-k` deref = `6aa869e`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；`git ls-remote origin refs/tags/v-baseline-2026-12-08-k` 返回空（仅本地未推）；24文件 AST 全过 + from __future__ 首语句完好；secret_scan 绿；node --check app.js 过；`tools\run_tests.py` 全套 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染（index=LF，插入按 LF）。
+`-k` 打在最终权威 HEAD `6aa869e382444fa22e1014fcdb86b9194e147cfb`。实测证据：`git rev-list -n1 v-baseline-2026-12-02-m` deref = `6aa869e`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；`git ls-remote origin refs/tags/v-baseline-2026-12-02-m` 返回空（仅本地未推）；24文件 AST 全过 + from __future__ 首语句完好；secret_scan 绿；node --check app.js 过；`tools\run_tests.py` 全套 ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染（index=LF，插入按 LF）。
 
 ### 重建命令（精确还原当前回滚点 k）
 
 ```bash
-git tag -a v-baseline-2026-12-08-k 6aa869e382444fa22e1014fcdb86b9194e147cfb -F <msg-file>
+git tag -a v-baseline-2026-12-02-m 6aa869e382444fa22e1014fcdb86b9194e147cfb -F <msg-file>
 ```
 
 
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 l（私密找回后端硬闸 + 持久解锁，全套绿）
 
-本轮给最终权威 HEAD `e6c1333afa85191017ec30d2adff4208aee3bc4e`（`e6c1333`）打命名回滚点 `v-baseline-2026-12-08-l`（仿 12-08-a~k 惯例：把本轮实测坐实的「私密找回后端工具路径硬闸 + 持久解锁（单一真源）」命名作回滚点）。memory_server 新增单一真源解锁态（答对即持久写 data/private_recovery.json unlocked、重启不丢，clear 收回）；锁定态下 recall/read_source 过滤显式标私密的条目（meta.private 真值或 [sensitive] 前缀），普通条目照常返回（纯增量不扰旧）；前端浏览器口令锁保持独立（三条独立锁纵深防御，刻意不合并）。
+本轮给最终权威 HEAD `e6c1333afa85191017ec30d2adff4208aee3bc4e`（`e6c1333`）打命名回滚点 `v-baseline-2026-12-02-n`（仿 12-08-a~k 惯例：把本轮实测坐实的「私密找回后端工具路径硬闸 + 持久解锁（单一真源）」命名作回滚点）。memory_server 新增单一真源解锁态（答对即持久写 data/private_recovery.json unlocked、重启不丢，clear 收回）；锁定态下 recall/read_source 过滤显式标私密的条目（meta.private 真值或 [sensitive] 前缀），普通条目照常返回（纯增量不扰旧）；前端浏览器口令锁保持独立（三条独立锁纵深防御，刻意不合并）。
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| v-baseline-2026-12-08-l | `e6c1333afa85191017ec30d2adff4208aee3bc4e` | 私密找回后端硬闸 + 持久解锁：单一真源 private_recovery.json unlocked 字段（答对持久解锁、clear 收回），锁定态 recall/read_source 过滤私密条目；前端浏览器口令锁保持独立 |
+| v-baseline-2026-12-02-n | `e6c1333afa85191017ec30d2adff4208aee3bc4e` | 私密找回后端硬闸 + 持久解锁：单一真源 private_recovery.json unlocked 字段（答对持久解锁、clear 收回），锁定态 recall/read_source 过滤私密条目；前端浏览器口令锁保持独立 |
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-l 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-02-n 实测为空）；由 E/F 双盘 bundle 兜底。
 
 ### 本轮实测坐实
 
-`-l` 打在最终权威 HEAD `e6c1333afa85191017ec30d2adff4208aee3bc4e`（`e6c1333`）。实测证据：`git rev-list -n1 v-baseline-2026-12-08-l` deref = `e6c1333`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；`git ls-remote origin refs/tags/v-baseline-2026-12-08-l` 返回空（仅本地未推）；`test_private_recovery.py` 15 项全绿（含新增 T12-T15 行为门禁，解锁为唯一承重变量单变量差分）；全套 `tools\run_tests.py` ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。
+`-l` 打在最终权威 HEAD `e6c1333afa85191017ec30d2adff4208aee3bc4e`（`e6c1333`）。实测证据：`git rev-list -n1 v-baseline-2026-12-02-n` deref = `e6c1333`；`git cat-file -t` = tag（annotated，与既有 baseline 一致）；`git ls-remote origin refs/tags/v-baseline-2026-12-02-n` 返回空（仅本地未推）；`test_private_recovery.py` 15 项全绿（含新增 T12-T15 行为门禁，解锁为唯一承重变量单变量差分）；全套 `tools\run_tests.py` ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。
 
 ### 重建命令（精确还原当前回滚点 l）
 
 ```bash
-git tag -a v-baseline-2026-12-08-l e6c1333afa85191017ec30d2adff4208aee3bc4e -F <msg-file>
+git tag -a v-baseline-2026-12-02-n e6c1333afa85191017ec30d2adff4208aee3bc4e -F <msg-file>
 ```
 
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 q（DEFAULTS.persona 出厂默认升级为星云完整人格 + persona-lock token 更新，全套绿）
 
-本轮给功能 HEAD `a815733a00478c11909f418a52a2208a932f85b0`（`a815733`，`feat(persona): finalize DEFAULTS.persona`）打命名回滚点 `v-baseline-2026-12-08-q`（仿 12-08-a~p 惯例：把本轮实测坐实的 HEAD 命名为回滚点）。含两笔功能 commit：`804d016`（DEFAULTS.persona 写入星云完整人格 + persona-lock 测试 token 由「星云白泽」改为「白泽」，因新 persona 里星云/白泽分开写、u"星云" 已是独立 token 故 token 改「白泽」）+ `a815733`（最终版精简两处冗字「一个」「的时候」）。实测：node --check 语法绿、test_default_persona_lock / test_persona_height / test_defaults_version_migrate 三门禁绿、全套 quick 313 suites ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。
+本轮给功能 HEAD `a815733a00478c11909f418a52a2208a932f85b0`（`a815733`，`feat(persona): finalize DEFAULTS.persona`）打命名回滚点 `v-baseline-2026-12-03-a`（仿 12-08-a~p 惯例：把本轮实测坐实的 HEAD 命名为回滚点）。含两笔功能 commit：`804d016`（DEFAULTS.persona 写入星云完整人格 + persona-lock 测试 token 由「星云白泽」改为「白泽」，因新 persona 里星云/白泽分开写、u"星云" 已是独立 token 故 token 改「白泽」）+ `a815733`（最终版精简两处冗字「一个」「的时候」）。实测：node --check 语法绿、test_default_persona_lock / test_persona_height / test_defaults_version_migrate 三门禁绿、全套 quick 313 suites ALL GREEN；numstat==--ignore-cr-at-eol 零行尾污染。
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| v-baseline-2026-12-08-q | `a815733a00478c11909f418a52a2208a932f85b0` | DEFAULTS.persona 出厂默认升级为星云完整人格（大美女/战斗才恢复神兽/忠诚温柔俏皮/三条旋臂）+ persona-lock token 更新；含 804d016→a815733 两笔 |
+| v-baseline-2026-12-03-a | `a815733a00478c11909f418a52a2208a932f85b0` | DEFAULTS.persona 出厂默认升级为星云完整人格（大美女/战斗才恢复神兽/忠诚温柔俏皮/三条旋臂）+ persona-lock token 更新；含 804d016→a815733 两笔 |
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-q 实测为空）；由 E/F 双盘 bundle 兜底（已通过 ls-remote 探针坐实 -q 在两盘 bundle 内，双盘 bundle 已固化含 a815733 的最终权威 HEAD）。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-03-a 实测为空）；由 E/F 双盘 bundle 兜底（已通过 ls-remote 探针坐实 -q 在两盘 bundle 内，双盘 bundle 已固化含 a815733 的最终权威 HEAD）。
 
 ### 重建命令（精确还原当前回滚点 q）
 
 ```bash
-git tag -a v-baseline-2026-12-08-q a815733a00478c11909f418a52a2208a932f85b0 -F <msg-file>
+git tag -a v-baseline-2026-12-03-a a815733a00478c11909f418a52a2208a932f85b0 -F <msg-file>
 ```
 
 ## 2026-12-08 系列（续）：补登 m（本轮实测坐实的回滚点，中英对称补登，时间序排在 l 之后 q 之前）
@@ -2208,14 +2208,14 @@ git tag -a v-baseline-2026-12-08-q a815733a00478c11909f418a52a2208a932f85b0 -F <
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| v-baseline-2026-12-08-m | `c0714b05b343625d21861dc7c8012a532de12314` | 前后端恢复码通用（方案A）+ 全 AND 组合闸 |
+| v-baseline-2026-12-02-o | `c0714b05b343625d21861dc7c8012a532de12314` | 前后端恢复码通用（方案A）+ 全 AND 组合闸 |
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-m 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-02-o 实测为空）；由 E/F 双盘 bundle 兜底。
 
 ### 重建命令（精确还原当前回滚点 m）
 
 ```bash
-git tag -a v-baseline-2026-12-08-m c0714b05b343625d21861dc7c8012a532de12314 -F <msg-file>
+git tag -a v-baseline-2026-12-02-o c0714b05b343625d21861dc7c8012a532de12314 -F <msg-file>
 ```
 
 ## 2026-12-08 系列（续）：补登 n（本轮实测坐实的回滚点，中英对称补登，时间序排在 l 之后 q 之前）
@@ -2224,14 +2224,14 @@ git tag -a v-baseline-2026-12-08-m c0714b05b343625d21861dc7c8012a532de12314 -F <
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| v-baseline-2026-12-08-n | `e5997ad1c5de035e91aeb25e44aa8ba1951e437f` | 固化本轮「前后端恢复码通用（方案A）端到端实测」 |
+| v-baseline-2026-12-02-p | `e5997ad1c5de035e91aeb25e44aa8ba1951e437f` | 固化本轮「前后端恢复码通用（方案A）端到端实测」 |
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-n 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-02-p 实测为空）；由 E/F 双盘 bundle 兜底。
 
 ### 重建命令（精确还原当前回滚点 n）
 
 ```bash
-git tag -a v-baseline-2026-12-08-n e5997ad1c5de035e91aeb25e44aa8ba1951e437f -F <msg-file>
+git tag -a v-baseline-2026-12-02-p e5997ad1c5de035e91aeb25e44aa8ba1951e437f -F <msg-file>
 ```
 
 ## 2026-12-08 系列（续）：补登 o（本轮实测坐实的回滚点，中英对称补登，时间序排在 l 之后 q 之前）
@@ -2240,14 +2240,14 @@ git tag -a v-baseline-2026-12-08-n e5997ad1c5de035e91aeb25e44aa8ba1951e437f -F <
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| v-baseline-2026-12-08-o | `776d320e7184ea2f5cb61d284be3dd991f87d0a1` | 登记 commit 776d320 本身命名作回滚点（仿 -c/-g/-i 惯例） |
+| v-baseline-2026-12-02-q | `776d320e7184ea2f5cb61d284be3dd991f87d0a1` | 登记 commit 776d320 本身命名作回滚点（仿 -c/-g/-i 惯例） |
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-o 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-02-q 实测为空）；由 E/F 双盘 bundle 兜底。
 
 ### 重建命令（精确还原当前回滚点 o）
 
 ```bash
-git tag -a v-baseline-2026-12-08-o 776d320e7184ea2f5cb61d284be3dd991f87d0a1 -F <msg-file>
+git tag -a v-baseline-2026-12-02-q 776d320e7184ea2f5cb61d284be3dd991f87d0a1 -F <msg-file>
 ```
 
 ## 2026-12-08 系列（续）：补登 p（本轮实测坐实的回滚点，中英对称补登，时间序排在 l 之后 q 之前）
@@ -2256,14 +2256,14 @@ git tag -a v-baseline-2026-12-08-o 776d320e7184ea2f5cb61d284be3dd991f87d0a1 -F <
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| v-baseline-2026-12-08-p | `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` | 登记账本 commit 14b2be7 本身命名作回滚点（仿 -c/-g/-i/-o 惯例） |
+| v-baseline-2026-12-02-r | `14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab` | 登记账本 commit 14b2be7 本身命名作回滚点（仿 -c/-g/-i/-o 惯例） |
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-p 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-02-r 实测为空）；由 E/F 双盘 bundle 兜底。
 
 ### 重建命令（精确还原当前回滚点 p）
 
 ```bash
-git tag -a v-baseline-2026-12-08-p 14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab -F <msg-file>
+git tag -a v-baseline-2026-12-02-r 14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab -F <msg-file>
 ```
 
 ## 2026-12-08 系列（续）：补登 r（本轮实测坐实的回滚点，中英对称补登，时间序排在 q 之后）
@@ -2272,19 +2272,19 @@ git tag -a v-baseline-2026-12-08-p 14b2be7c3c8ef95692cd32c7b0a82d41cd9e38ab -F <
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| v-baseline-2026-12-08-r | `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` | 逐技能开关：read-path 规范化 enabled+透传、原子单字段写 + 诚实 not_found（含 5e228ed+fb2ab6f）|
+| v-baseline-2026-12-03-b | `fb2ab6fa7356809ab94f3a79f5f0957ff7579097` | 逐技能开关：read-path 规范化 enabled+透传、原子单字段写 + 诚实 not_found（含 5e228ed+fb2ab6f）|
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-r 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-03-b 实测为空）；由 E/F 双盘 bundle 兜底。
 
 ### 重建命令（精确还原当前回滚点 r）
 
 ```bash
-git tag -a v-baseline-2026-12-08-r fb2ab6fa7356809ab94f3a79f5f0957ff7579097 -F <msg-file>
+git tag -a v-baseline-2026-12-03-b fb2ab6fa7356809ab94f3a79f5f0957ff7579097 -F <msg-file>
 ```
 
 ## 2026-12-08 系列（续）：补登 s（本轮实测坐实的回滚点，中英对称补登，时间序排在 r 之后）
 
-本轮命名回滚点 `v-baseline-2026-12-08-s` 落在 commit `db38fadf35b0b6de737d78e429da5f8f027e326c` = `db38fad`（HEAD，已 push 与 origin/main 一致），固化本轮两笔功能 commit：
+本轮命名回滚点 `v-baseline-2026-12-03-c` 落在 commit `db38fadf35b0b6de737d78e429da5f8f027e326c` = `db38fad`（HEAD，已 push 与 origin/main 一致），固化本轮两笔功能 commit：
 
 - `6735868` — 纯思考空轮独立预算（emptyRoundMax）出厂默认 2→12，同步 DEFAULTS + 运行时兜底 + loadDrawer 回填 + collectSettings 保存兜底 + index.html + i18n 中英 .ph/.tip，并更新 test_autoresume_floor 锁新默认；
 - `db38fad` — 「压缩保留·近期原文占比」滑条 `#s-targetpct` 的 `min` 从 5 改为 1、`step` 从 5 改为 1，让该滑条可精确落到 1%（app.js 读取/保存路径无 clamp，滑条 min 即下界无需改动）；契约测试 test_compact_target 锁 50/25/5 单调与零值回落 25，不受 min 调整影响。
@@ -2295,54 +2295,54 @@ git tag -a v-baseline-2026-12-08-r fb2ab6fa7356809ab94f3a79f5f0957ff7579097 -F <
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| v-baseline-2026-12-08-s | `db38fadf35b0b6de737d78e429da5f8f027e326c` | 纯思考空轮默认 2→12 + 压缩保留滑条下限扩到 1%（含 6735868+db38fad）|
+| v-baseline-2026-12-03-c | `db38fadf35b0b6de737d78e429da5f8f027e326c` | 纯思考空轮默认 2→12 + 压缩保留滑条下限扩到 1%（含 6735868+db38fad）|
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-s 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-03-c 实测为空）；由 E/F 双盘 bundle 兜底。
 
 ### 重建命令（精确还原当前回滚点 s）
 
 ```bash
-git tag -a v-baseline-2026-12-08-s db38fadf35b0b6de737d78e429da5f8f027e326c -F <msg-file>
+git tag -a v-baseline-2026-12-03-c db38fadf35b0b6de737d78e429da5f8f027e326c -F <msg-file>
 ```
 
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 t（固化已完成并 push 的功能 HEAD d2197f6，baseline tag 仅本地）
 
-本轮命名回滚点 `v-baseline-2026-12-08-t` 落在 commit `d2197f6366e8b8851b531a8a82cd4ebec276605e` = `d2197f6`（HEAD，已 push 与 origin/main 一致），固化本轮功能 commit「`d2197f6` perf(memory): 降上下文常驻注入 + 清理重复规则」：
+本轮命名回滚点 `v-baseline-2026-12-03-d` 落在 commit `d2197f6366e8b8851b531a8a82cd4ebec276605e` = `d2197f6`（HEAD，已 push 与 origin/main 一致），固化本轮功能 commit「`d2197f6` perf(memory): 降上下文常驻注入 + 清理重复规则」：
 
 - memTierWindow 出厂默认 12→20：实测真实 _memTier + 853 条命中账本，W=12 热点注入 17059 tok → W=20 仅 2737 tok，净省 ~14.3K。改 MEM_FIELD_SPECS.def（真源）+ index.html 兜底 value + i18n 中英 hint/range；同步更新 test_mem_field_specs_parity def pin 12→20。app_utils 算法层兜底 12 保持不动。
 - 精简工作区 RULES.md：数据驱动相似度扫描（difflib,阈值 0.5）合并唯一 1 对真实重复（L24/L28 同讲续跑三路判定），无损保留全部事实后删冗余行。
 - 顺带落账别线已沉淀未 commit 的有效条目（记忆页卡片显示顺序由 index.html 物理 DOM 顺序决定）。
 
-实测：本 HEAD 已完整 commit 并 push origin/main 快进 `f1cc2e9..d2197f6`、refetch 坐实 ahead/behind=`0 0`；`git rev-list -n1 v-baseline-2026-12-08-t` deref=`d2197f6`、`git cat-file -t` =tag（annotated）。本轮 tag 之外另做的 3 行退役 RULES 删除属 t 之后的工作树改动（尚未 commit，不在本 tag 锚点链）。
+实测：本 HEAD 已完整 commit 并 push origin/main 快进 `f1cc2e9..d2197f6`、refetch 坐实 ahead/behind=`0 0`；`git rev-list -n1 v-baseline-2026-12-03-d` deref=`d2197f6`、`git cat-file -t` =tag（annotated）。本轮 tag 之外另做的 3 行退役 RULES 删除属 t 之后的工作树改动（尚未 commit，不在本 tag 锚点链）。
 
 **当前回滚点（速览 · 本轮升级为 t）**
 
 |当前回滚点 tag | 指向 commit | 当日语义 |
 |--|--|--|
-| v-baseline-2026-12-08-t | `d2197f6366e8b8851b531a8a82cd4ebec276605e` | 降上下文常驻注入（memTierWindow 12→20）+ 清理 RULES 重复（= 功能 HEAD d2197f6）|
+| v-baseline-2026-12-03-d | `d2197f6366e8b8851b531a8a82cd4ebec276605e` | 降上下文常驻注入（memTierWindow 12→20）+ 清理 RULES 重复（= 功能 HEAD d2197f6）|
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-t 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-03-d 实测为空）；由 E/F 双盘 bundle 兜底。
 
 ### 重建命令（精确还原当前回滚点 t）
 
 ```bash
-git tag -a v-baseline-2026-12-08-t d2197f6366e8b8851b531a8a82cd4ebec276605e -F <msg-file>
+git tag -a v-baseline-2026-12-03-d d2197f6366e8b8851b531a8a82cd4ebec276605e -F <msg-file>
 ```
 
 
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 u（消陈第四层折叠已消费旧工具结果 + s-stalebar 阈值接入设置抽屉，全套绿）
 
-本轮给已打好的命名回滚点 `v-baseline-2026-12-08-u` 补登本账本（速览 + 独立节）——前几轮打 tag 时遗漏了登记，本次据实补登以消除速览 t→u 的指针滞后。它落在最终权威功能 HEAD `f4991c08d4db78eca2eb87545610d14c6032e6e6`（`f4991c0`，`feat(cremator): 消陈阈值接入设置抽屉 s-stalebar`），固化本轮成果：新增 CREMATOR 第四层 `foldStaleToolResults`（消陈：折叠『已被后续发言消费』的大工具结果成可还原 ledger 指针，补齐 layer-1 只压字节相同重复、压不到不同参数大输出的缺口，实测真实历史 443KB→19KB≈106K tokens / 95.7%）+ `s-stalebar` 阈值接入设置抽屉（默认 1024 经实测坐实为双目标甜点）+ 消陈阈值选型依据文档。
+本轮给已打好的命名回滚点 `v-baseline-2026-12-03-e` 补登本账本（速览 + 独立节）——前几轮打 tag 时遗漏了登记，本次据实补登以消除速览 t→u 的指针滞后。它落在最终权威功能 HEAD `f4991c08d4db78eca2eb87545610d14c6032e6e6`（`f4991c0`，`feat(cremator): 消陈阈值接入设置抽屉 s-stalebar`），固化本轮成果：新增 CREMATOR 第四层 `foldStaleToolResults`（消陈：折叠『已被后续发言消费』的大工具结果成可还原 ledger 指针，补齐 layer-1 只压字节相同重复、压不到不同参数大输出的缺口，实测真实历史 443KB→19KB≈106K tokens / 95.7%）+ `s-stalebar` 阈值接入设置抽屉（默认 1024 经实测坐实为双目标甜点）+ 消陈阈值选型依据文档。
 
-**实测证据**：`test_stale_tool_results` S1–S8 全 PASS（含 4 反向差分 + 真实 UI 接线 round-trip）；`test_i18n` 1593×2 键对账；打 tag 当时全套 `run_tests.py --full` 跑出 `REGRESSION (incl. post-green): ALL GREEN`；`git rev-list -n1 v-baseline-2026-12-08-u` deref=`f4991c0`。
+**实测证据**：`test_stale_tool_results` S1–S8 全 PASS（含 4 反向差分 + 真实 UI 接线 round-trip）；`test_i18n` 1593×2 键对账；打 tag 当时全套 `run_tests.py --full` 跑出 `REGRESSION (incl. post-green): ALL GREEN`；`git rev-list -n1 v-baseline-2026-12-03-e` deref=`f4991c0`。
 
 | tag | commit | 内容 |
 |---|---|---|
-| v-baseline-2026-12-08-u | `f4991c08d4db78eca2eb87545610d14c6032e6e6` | 消陈第四层（折叠已消费旧工具结果）+ s-stalebar 设置抽屉可视化阈值（= 功能 HEAD f4991c0） |
+| v-baseline-2026-12-03-e | `f4991c08d4db78eca2eb87545610d14c6032e6e6` | 消陈第四层（折叠已消费旧工具结果）+ s-stalebar 设置抽屉可视化阈值（= 功能 HEAD f4991c0） |
 
-**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-08-u 实测为空）；由 E/F 双盘 bundle 兜底。
+**是否已在远端**：本地 tag，按 baseline 惯例未推（ls-remote origin refs/tags/v-baseline-2026-12-03-e 实测为空）；由 E/F 双盘 bundle 兜底。
 
 **重建命令**（如需复原）：
 ```
-git tag -a v-baseline-2026-12-08-u f4991c08d4db78eca2eb87545610d14c6032e6e6 -F <msg-file>
+git tag -a v-baseline-2026-12-03-e f4991c08d4db78eca2eb87545610d14c6032e6e6 -F <msg-file>
 ```
