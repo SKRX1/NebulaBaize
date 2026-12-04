@@ -86,7 +86,8 @@ from registry import RegistryError
 import executor as _executor          # module-level tunables (DEFAULTS / SERVER_TIMEOUT_S)
 from executor import is_error, error_code
 
-from config_loader import project_root as _project_root, find_web_dir as _find_web_dir
+from config_loader import (project_root as _project_root, find_web_dir as _find_web_dir,
+                          find_git as _find_git)   # _find_git: shared git discovery (see config_loader)
 ROOT = _project_root(__file__)   # one definition, both layouts; see runtime/gateway.py
 # A release build carries the frontend as web/ (the Nuitka data-dir target name); a source
 # checkout has serve/web/. find_web_dir() takes whichever one exists. An explicit WEB_DIR
@@ -2241,33 +2242,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
             except Exception:
                 ver = None   # VERSION unreadable -> keep the static badge text
             sha = date = tag = None
-            git = shutil.which("git")
-            if git is None:
-                # A detached gateway worker can inherit a PATH that omits the
-                # Git-for-Windows bin dir, so PATH lookup alone silently drops the
-                # commit/tag info. Fall back to the install path the Git installer
-                # always registers (HKLM/HKCU Software\GitForWindows InstallPath) --
-                # read, never hardcoded, so it works regardless of which drive Git
-                # sits on (git here lives on E:, ProgramFiles points at C:).
-                try:
-                    import winreg
-                    for _hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
-                        try:
-                            with winreg.OpenKey(_hive, r"Software\GitForWindows") as _k:
-                                _ip, _ = winreg.QueryValueEx(_k, "InstallPath")
-                        except OSError:
-                            _ip = None   # this hive registers no Git install key; try the next
-                            continue
-                        for _sub in (os.path.join("cmd", "git.exe"),
-                                     os.path.join("bin", "git.exe")):
-                            _cand = os.path.join(_ip, _sub)
-                            if os.path.isfile(_cand):
-                                git = _cand
-                                break
-                        if git:
-                            break
-                except ImportError:
-                    git = None   # non-Windows: PATH lookup is the only available path
+            git = _find_git()   # shared discovery: PATH lookup + Git-for-Windows registry fallback
             if git:
                 try:
                     out = subprocess.run([git, "log", "-1", "--format=%h|%ci"],

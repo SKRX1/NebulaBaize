@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 
 
@@ -83,6 +84,43 @@ def find_web_dir(root: str) -> str:
         if os.path.isfile(os.path.join(cand, "index.html")):
             return cand
     return os.path.join(root, "serve", "web")   # source-shaped default when neither exists
+
+
+def find_git() -> "str | None":
+    """Absolute path to a usable git executable, or None. Shared by every backend
+    path that shells out to git (e.g. /api/version's commit/tag).
+
+    A detached gateway worker inherits a PATH that may omit the Git-for-Windows bin
+    dir, so a plain shutil.which("git") silently returns None there -- which once left
+    the version tooltip showing only the bare version (commit/tag stayed null). Before
+    giving up, fall back to the install location the Git installer always registers
+    under Software\\GitForWindows (HKLM then HKCU). We READ that path rather than
+    hardcode an install root/drive, so it works regardless of which volume Git sits
+    on (git here lives on E:, while ProgramFiles points at C:). On non-Windows the
+    registry branch is skipped and PATH lookup is the only available path.
+
+    Pure standard library, like the rest of this module. Returns None only when no
+    git can be found by either route; callers should degrade, never crash.
+    """
+    git = shutil.which("git")
+    if git:
+        return git
+    try:
+        import winreg
+    except ImportError:
+        return None   # non-Windows: PATH lookup is the only available route
+    for _hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+        try:
+            with winreg.OpenKey(_hive, r"Software\GitForWindows") as _k:
+                _ip, _ = winreg.QueryValueEx(_k, "InstallPath")
+        except OSError:
+            _ip = None   # this hive registers no Git install key; try the next
+            continue
+        for _sub in (os.path.join("cmd", "git.exe"), os.path.join("bin", "git.exe")):
+            _cand = os.path.join(_ip, _sub)
+            if os.path.isfile(_cand):
+                return _cand
+    return None
 
 
 def _scalar(tok: str):
