@@ -30,6 +30,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "runtime"))  # config_loader.find_git (shared git discovery)
 PRECHECK = os.path.join(ROOT, "tools", "backup_precheck.py")
 
 fails = []
@@ -97,7 +98,11 @@ def run_precheck_and_stub(work, stub_path, marker_path):
 
 
 def main() -> int:
-    git_path = shutil.which("git")
+    try:
+        from config_loader import find_git
+    except ImportError:
+        find_git = lambda: shutil.which("git")   # config_loader unavailable: PATH-only fallback
+    git_path = find_git()   # PATH + Git-for-Windows registry; finds git even when only profile-PATH has it
     if not git_path:
         print("BACKUP-PRECHECK-E2E: SKIP (git not available)")
         sys.exit(0)

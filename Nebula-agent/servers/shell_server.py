@@ -10,6 +10,7 @@ import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "runtime"))  # config_loader.find_git
 from _mcp_base import McpServerBase, smart_decode
 
 DENY = ["rm -rf", "del /s /q", "rmdir /s", "shutil.rmtree", ":(){ :|:& };:"]
@@ -238,29 +239,24 @@ def _workspace_cwd() -> str | None:
 
 
 def _detect_git_cmd_dir() -> str:
-    """Windows: resolve Git's \\cmd directory from the install registry, so subprocesses
-    this server spawns (gate scripts that shell out to `git`) can find git even when the
+    """Windows: resolve a directory containing a usable git.exe, so the subprocesses this
+    server spawns (gate scripts that shell out to `git`) can find git even when the
     daemon's PATH lacks it -- the root cause of the orphan-chain/skillhub PATH-type false
-    red. Returns "" when not resolvable (non-Windows, or registry key missing).
+    red. Delegates discovery to the shared config_loader.find_git() (PATH lookup + the
+    Git-for-Windows install registry, read not hardcoded), then returns that git.exe's
+    containing directory -- on Windows that is the Git install\\cmd dir, which is what
+    gets injected into a child PATH so `git` resolves. Returns "" when not resolvable
+    (git nowhere found, or config_loader import failed; non-Windows with no git).
     """
     try:
-        import winreg
+        from config_loader import find_git as _find_git
     except ImportError:
-        return ""
-    for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
-        if hive is None:
-            continue
-        try:
-            with winreg.OpenKey(hive, r"SOFTWARE\GitForWindows") as k:
-                val, _t = winreg.QueryValueEx(k, "InstallPath")
-        except OSError:
-            val = None          # key/value absent under this hive -> keep scanning
-        if not val:
-            continue
-        cand = os.path.join(val, "cmd")
-        if os.path.isdir(cand):
-            return cand
-    return ""
+        return ""   # config_loader not importable (no runtime/ on path): leave PATH untouched
+    git = _find_git()
+    if not git:
+        return ""   # nothing found: leave PATH untouched (no-op), never crash
+    d = os.path.dirname(git)
+    return d if os.path.isdir(d) else ""
 
 
 _GIT_CMD_DIR = _detect_git_cmd_dir()

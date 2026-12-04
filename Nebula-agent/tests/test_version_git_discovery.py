@@ -80,3 +80,17 @@ def test_find_git_finds_real_git_under_clean_path():
     assert isfile == "True", "find_git returned a non-existent path: %r" % g_str
     # DECOY：同环境 plain which 必为 None，find_git 却拿到真实文件 —— 兜底 load-bearing
     assert w_str == "None" and isfile == "True"
+
+
+def test_serve_version_uses_shared_helper_not_inline():
+    # 第三个真实复用点：serve/server.py 的 /api/version 也曾各自内联 shutil.which("git")（无
+    # 注册表兜底，detached worker 干净 PATH 下静默 miss）。本轮收敛到共享 find_git()：必须
+    # 从 config_loader 导入并调用 _find_git()，且补了 runtime/ 的 sys.path 接入口（它原只接
+    # ROOT 与 ROOT/tools）。这锁住"已收敛"这一事实，防有人重新内联复制。
+    s = _read(os.path.join(ROOT, "serve", "server.py"))
+    assert "from config_loader import find_git as _find_git" in s
+    assert "git = _find_git()" in s
+    assert 'sys.path.insert(0, str(ROOT / "runtime"))' in s
+    # DECOY：主路径不再是裸 which —— shutil.which("git") 只允许作为 ImportError 兜底出现，
+    # 不得作为 /api/version 主赋值（"git = shutil.which" 应仅 1 次，即在 except 里）。
+    assert s.count('git = shutil.which("git")') <= 1

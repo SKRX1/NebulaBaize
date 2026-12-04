@@ -61,6 +61,7 @@ from email.utils import formatdate, parsedate_to_datetime
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT))   # run as a script (run-<model>.bat) as well as a module
+sys.path.insert(0, str(ROOT / "runtime"))   # config_loader.find_git (shared git discovery)
 
 # The sidebar's "打开文件夹" folder-resolution / OS-open helpers. Kept in their own
 # module so they can be unit-tested without importing the model engine + MCP stack.
@@ -4979,7 +4980,11 @@ def make_handler(svc: Service):
                     except Exception:
                         pass
                     sha = date = None
-                    git = shutil.which("git")
+                    try:
+                        from config_loader import find_git as _find_git
+                        git = _find_git()
+                    except ImportError:
+                        git = shutil.which("git")   # config_loader unavailable (no runtime/)
                     if git:
                         try:
                             out = subprocess.run([git, "log", "-1", "--format=%h|%ci"],
