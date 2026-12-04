@@ -5982,26 +5982,54 @@ async function archiveAutoEntry(store, scope, text, base, group) {
 // never writes the group or global scope directly. Moves both the live line and the audit trace so
 // the memory panel (which lists from audit files) stays consistent across scopes.
 async function moveMemoryEntry(store, text, fromScope, toScope, base, group) {
-  const src = (await fsRead(storePath(store, fromScope, base, group))) || "";
-  const srcKept = src.split("\n").map((l) => l.trim()).filter((l) => l && l !== text);
-  await fsWrite(storePath(store, fromScope, base, group), srcKept.length ? srcKept.join("\n") + "\n" : "");
-  const srcAudit = (await fsRead(auditPath(store, fromScope, base, group))) || "";
-  const srcAuditKept = srcAudit.split("\n").filter((l) => l.replace(/^-\s*\[[^\]]*\]\s*/, "") !== text);
-  await fsWrite(auditPath(store, fromScope, base, group), srcAuditKept.join("\n"));
-  const dst = (await fsRead(storePath(store, toScope, base, group))) || "";
+  // Robust two-phase move: write the destination FIRST, then remove the source. A mid-flight
+  // failure can never strand the line. The core contract (the store line survives the move) is
+  // guarded by try/catch with a destination rollback; the audit mirror is best-effort and must
+  // never block or undo a successful store move.
+  const srcPath = storePath(store, fromScope, base, group);
+  const dstPath = storePath(store, toScope, base, group);
+  const dst = (await fsRead(dstPath)) || "";
   const dstLines = dst.split("\n").map((l) => l.trim()).filter(Boolean);
-  if (!dstLines.includes(text)) {
-    await fsWrite(storePath(store, toScope, base, group), dstLines.concat(text).join("\n") + "\n");
+  const needWrite = !dstLines.includes(text);
+  if (needWrite) await fsWrite(dstPath, dstLines.concat(text).join("\n") + "\n");
+  let removed = true;
+  try {
+    const src = (await fsRead(srcPath)) || "";
+    const srcKept = src.split("\n").map((l) => l.trim()).filter((l) => l && l !== text);
+    await fsWrite(srcPath, srcKept.length ? srcKept.join("\n") + "\n" : "");
+  } catch (removeErr) {
+    removed = false;
+    // Source removal failed -> the line still lives in the source. Roll the just-written
+    // destination back so we never end up with a duplicate of an unmoved line.
+    if (needWrite) {
+      try {
+        const back = (await fsRead(dstPath)) || "";
+        const backKept = back.split("\n").map((l) => l.trim()).filter((l) => l && l !== text);
+        await fsWrite(dstPath, backKept.length ? backKept.join("\n") + "\n" : "");
+      } catch (rollbackErr) {
+        console.warn("moveMemoryEntry destination rollback failed", rollbackErr);
+      }
+    }
   }
-  const dstAudit = (await fsRead(auditPath(store, toScope, base, group))) || "";
-  if (!dstAudit.split("\n").some((l) => l.replace(/^-\s*\[[^\]]*\]\s*/, "") === text)) {
-    const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
-    await fsWrite(auditPath(store, toScope, base, group), (dstAudit.trim() ? dstAudit.trimEnd() + "\n" : "") + `- [${stamp}] ${text}\n`);
+  try {
+    // Audit mirror is best-effort; a failure here must not undo the store move done above.
+    const srcAudit = (await fsRead(auditPath(store, fromScope, base, group))) || "";
+    const srcAuditKept = srcAudit.split("\n").filter((l) => l.replace(/^-\s*\[[^\]]*\]\s*/, "") !== text);
+    await fsWrite(auditPath(store, fromScope, base, group), srcAuditKept.join("\n"));
+    if (removed) {
+      const dstAudit = (await fsRead(auditPath(store, toScope, base, group))) || "";
+      if (!dstAudit.split("\n").some((l) => l.replace(/^-\s*\[[^\]]*\]\s*/, "") === text)) {
+        const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+        await fsWrite(auditPath(store, toScope, base, group), (dstAudit.trim() ? dstAudit.trimEnd() + "\n" : "") + `- [${stamp}] ${text}\n`);
+      }
+    }
+  } catch (auditErr) {
+    console.warn("moveMemoryEntry audit mirror failed", auditErr);
   }
   // Keep the in-memory rules model consistent immediately (the panel reloads via loadMemoryState too).
   if (store === "rules") {
-    setRulesVar(fromScope, (await fsRead(storePath(store, fromScope, base, group)) || "").split("\n").map((l) => l.trim()).filter(Boolean).join("\n"));
-    setRulesVar(toScope, (await fsRead(storePath(store, toScope, base, group)) || "").split("\n").map((l) => l.trim()).filter(Boolean).join("\n"));
+    setRulesVar(fromScope, (await fsRead(srcPath) || "").split("\n").map((l) => l.trim()).filter(Boolean).join("\n"));
+    setRulesVar(toScope, (await fsRead(dstPath) || "").split("\n").map((l) => l.trim()).filter(Boolean).join("\n"));
   }
 }
 async function promoteEntry(store, fromScope, text, base, group) {
