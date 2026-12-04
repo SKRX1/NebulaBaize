@@ -369,3 +369,4 @@ jsdom 里 new Function 求值"含外层局部变量(如 inject/hist)的生产赋
 排查"某 UI 文字/元素不显示"：先读它的显示守卫(if used>0 && lastPromptTokens>0 这类)，确认是否处于"设计性隐藏的数据态"(如 0% 无 usage)——这常是真因，先于怀疑渲染/配色 bug；并分清"代码有渲染路径"与"本次真走了该路径"。
 删除某文件里自己追加的 CSS/文本块时，禁用「全文 splitlines 重建 + 全局 (\\r?\\n){3,} 空行收敛」——会误伤别处合法的 3+ 连续空行、diff 虚高。稳妥法：从 HEAD checkout 恢复干净基线，再用精确正则只删目标块(r'^注释\\n规则')，或定位 HEAD 最后内容行锚点后截断其后的追加尾部；改完必 git diff 逐 hunk 确认只删了目标行。
 新增"视觉决策"(某元素用某 token 色)时，配套契约锁写成 D 系列：D1 锁该选择器指向目标 token、D2 锁它未被被否决的备选 token 染、D3 用"把 token 换成被否决值后 D1 的匹配正则即翻红"的 DECOY 证该锁 load-bearing(防只写装饰性断言)。用裸 id 选择器覆盖带 class 的默认样式靠 id 特异性，绝不为此建全局类。
+改 baseline tag 名（含日期纠正）是不可分割链：删旧建新(保留 deref 与 annotated 类型)→两本账本速览行精确改名并连同句末裸「-x」措辞一并改→跑 ledger_tag_parity 自举绿→commit/push→重做 bundle 固化含改名的最终 HEAD→双盘 ls-remote 探针坐实含新名不含旧名。
