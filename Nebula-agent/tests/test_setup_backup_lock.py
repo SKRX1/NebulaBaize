@@ -18,6 +18,14 @@ allowlist onto this machine's live roots (+install root) and honours --keep.
         load-bearing: keep=True must NOT rewrite; if the guard dropped it would add root and the
         file would change -> RED.
 
+  T4  the gh/git credential-helper persistence pure helpers: discover_git_cmd_dir resolves
+      the git cmd dir from a PATH probe then a candidate list (None when nothing exists ->
+      the step skips setup-git); gh_helper_already_set is True only on a real gh helper line
+      (so re-runs never churn it); build_setup_git_env PREPENDS the git dir to a COPY of the
+      env PATH (case-insensitively) so gh auth setup-git finds git WITHOUT the user prepending
+      PATH -- the exact fix for the 'unable to find git executable in PATH' failure.
+        load-bearing: no prepend -> child PATH == base and gh fails to find git -> RED.
+
 Run standalone: python tests/test_setup_backup_lock.py   (also registered in tools/run_tests.py)
 """
 import sys, os, json, tempfile, shutil, importlib.util
@@ -145,6 +153,60 @@ m.reset_fs_allowed_roots(faf2, root3, keep=False)
 lines2 = [l.strip() for l in open(faf2, encoding="utf-8") if l.strip()]
 check("T3 on a truly fresh box (no old dirs exist) allowlist collapses to just [root]",
       lines2 == [root3])
+
+# ---------------- T4: gh/git PATH-discovery + helper-persistence helpers ----------------
+print("\nT4: discover_git_cmd_dir / gh_helper_already_set / build_setup_git_env")
+import os as _os
+
+# T4a discover_git_cmd_dir: PATH-probe hit wins; falls back to candidates; None when nothing exists
+hit = m.discover_git_cmd_dir(
+    "E:\\some\\git\\cmd\\git.exe", [], lambda p: p.lower().endswith("git.exe"))
+check("T4a where-probe resolves to its cmd dir",
+      hit == _os.path.dirname("E:\\some\\git\\cmd\\git.exe"))
+# load-bearing: an empty probe + candidates where only the SECOND exists -> picks the 2nd's dir
+def only_second(p):
+    return p == r"C:\Program Files\Git\cmd\git.exe"
+hit2 = m.discover_git_cmd_dir(
+    "", [r"E:\missing\git.exe", r"C:\Program Files\Git\cmd\git.exe"], only_second)
+check("T4a empty probe + candidates falls back to the one that exists (proves candidate loop load-bearing)",
+      hit2 == _os.path.dirname(r"C:\Program Files\Git\cmd\git.exe"))
+hit3 = m.discover_git_cmd_dir(r"E:\gone\git.exe", ["X:\\nope\\git.exe"], lambda p: False)
+check("T4a nothing exists -> None (caller then SKIPS setup-git)", hit3 is None)
+# non-git lines in the probe must be ignored (load-bearing: would otherwise prepend a bogus dir)
+hit4 = m.discover_git_cmd_dir("C:\\foo\\bar.txt\r\nD:\\Git\\cmd\\git.exe", [],
+                              lambda p: p.lower().endswith("git.exe"))
+check("T4a non-git probe lines ignored, only the git.exe line resolves",
+      hit4 == _os.path.dirname("D:\\Git\\cmd\\git.exe"))
+
+# T4b gh_helper_already_set: gh line -> True (skip); empty -> False (run setup-git)
+check("T4b empty helper output -> False (helper missing, run setup-git)",
+      m.gh_helper_already_set("") is False)
+check("T4b a gh git-credential helper line -> True (already set, skip)",
+      m.gh_helper_already_set("!'E:\\Program Files\\GitHub CLI\\gh.exe' auth git-credential") is True)
+check("T4b whitespace-only -> False", m.gh_helper_already_set("   \n  \n") is False)
+
+# T4c build_setup_git_env: PREPENDS git dir to PATH (case-insensitive key), never mutates base
+base = {"SystemRoot": "C:\\Windows", "PATH": "C:\\Windows"}
+env = m.build_setup_git_env(base, r"E:\Program Files\Git\cmd")
+check("T4c git dir becomes the FIRST PATH entry",
+      env["PATH"].split(_os.pathsep)[0] == r"E:\Program Files\Git\cmd")
+check("T4c original PATH preserved after the prepended dir",
+      env["PATH"].split(_os.pathsep)[-1] == "C:\\Windows")
+check("T4c base env NOT mutated (load-bearing: pure)",
+      base["PATH"] == "C:\\Windows")
+# load-bearing: with no prepend the child PATH would equal base and gh could not find git ->
+# that is exactly the regression the step is built to avoid; assert they DIFFER.
+check("T4c child env PATH DIFFERS from base by the prepended git dir (load-bearing)",
+      env["PATH"] != base["PATH"])
+# case-insensitive PATH key: a lower-case "path" key must be the one prepended, not a dup
+base_lower = {"path": "C:\\A"}
+env_lower = m.build_setup_git_env(base_lower, "G:\\Git")
+check("T4c lower-case 'path' key is the one updated (no duplicate PATH key shadowing)",
+      env_lower.get("path", "").split(_os.pathsep)[0] == "G:\\Git" and
+      sum(1 for k in env_lower if k.upper() == "PATH") == 1)
+# empty git dir -> env unchanged (caller skips)
+check("T4c empty git_cmd_dir returns an unchanged copy",
+      m.build_setup_git_env({"PATH": "C:\\A"}, "") == {"PATH": "C:\\A"})
 
 # cleanup
 for d in (tmp, tmp2, tmp3):

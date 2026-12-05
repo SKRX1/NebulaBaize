@@ -187,6 +187,78 @@ def reset_fs_allowed_roots(path, root, keep=False):
     return True
 
 
+def discover_git_cmd_dir(where_out, candidates, exists):
+    r"""Pick the first git install `cmd` directory that exists on THIS machine.
+
+    gh auth setup-git errors with "unable to find git executable in PATH" and silently
+    writes NO credential helper when git is not resolvable on PATH. On a fresh box git
+    IS installed but may live only at a known location that is not yet on this process'
+    PATH, so we locate it ourselves and prepend it to the child env. `exists` is injected
+    (os.path.isdir on the box, a fake predicate in tests) so this is a pure function.
+
+      * where_out  -> the text of `where git.exe` / `git --where` (each line a path), may be "".
+      * candidates -> ordered list of absolute git.exe candidate paths to fall back to.
+      * returns the DIRECTORY to prepend (the parent of the resolved git.exe), or None.
+
+    load-bearing: if no git.exe is found anywhere -> None, and the caller skips setup-git.
+    """
+    paths = []
+    for line in where_out.splitlines():
+        line = line.strip()
+        if line.lower().endswith("git.exe"):
+            paths.append(line)
+    for c in candidates:
+        if c and c.lower().endswith("git.exe"):
+            paths.append(c)
+    for p in paths:
+        if exists(p):
+            return os.path.dirname(p)
+    return None
+
+
+def gh_helper_already_set(helper_output):
+    r"""True when the host-level credential helper is ALREADY present.
+
+    Feeds the text of `git config --get-all credential.https://github.com.helper`. The
+    persistence step is a no-op (skip setup-git) when any line mentions "gh" / "git-credential",
+    so re-running setup never churns a working helper. Pure: takes the captured text, returns bool.
+
+    load-bearing: empty output -> False (helper missing -> run setup-git); a gh line -> True (skip).
+    """
+    for line in helper_output.splitlines():
+        low = line.strip().lower()
+        if not low:
+            continue
+        if "git-credential" in low or "gh.exe" in low or "gh auth" in low:
+            return True
+    return False
+
+
+def build_setup_git_env(base_env, git_cmd_dir):
+    r"""Return a COPY of base_env with git_cmd_dir PREPENDED to PATH (cross-platform sep).
+
+    This is what makes `gh auth setup-git` find git without the user ever having to prepend
+    PATH by hand: we hand the child process an env whose PATH starts with git's own directory.
+    Pure: never mutates base_env; keys matched case-insensitively because Windows env is
+    case-insensitive (a lower-case `path` must not be shadowed by a duplicate `Path`).
+
+    load-bearing: git_cmd_dir absent from PATH -> it MUST become the first PATH entry;
+    if this prepending were dropped the child env would equal base_env and gh would not find git.
+    """
+    env = dict(base_env)
+    if not git_cmd_dir:
+        return env
+    path_key = "PATH"
+    for k in env:
+        if k.upper() == "PATH":
+            path_key = k
+            break
+    cur = env.get(path_key, "")
+    parts = [git_cmd_dir] + ([cur] if cur else [])
+    env[path_key] = os.pathsep.join(parts)
+    return env
+
+
 def main():
     # 1) create venv if missing
     if not os.path.exists(VENV_PY):
@@ -307,6 +379,63 @@ def main():
             log("[setup] WARN: app.js not utf-8, skipped memory-path rewrite")
     else:
         log("[setup] WARN: " + appjs + " not found, skipped memory-path rewrite")
+
+    # 3.7) persist the GitHub credential helper via gh, WITHOUT requiring the user to
+    #      prepend PATH by hand. On a fresh box gh is logged in but git often lives at a
+    #      known directory that is not yet on this process' PATH, so `gh auth setup-git`
+    #      fails ("unable to find git executable in PATH") and writes NO host-level helper.
+    #      We locate git.exe ourselves (PATH probe + common install dirs), then hand setup-git
+    #      a child env whose PATH starts with git's own directory. Best-effort: if gh is
+    #      absent, not logged in, or already has a helper, we skip silently. The three helpers
+    #      (discover_git_cmd_dir / gh_helper_already_set / build_setup_git_env) are pure and
+    #      unit-tested in tests/test_setup_backup_lock.py so the PATH-discovery contract is
+    #      locked without ever needing gh/git on the test box.
+    def _find_tool(name):
+        r = subprocess.run(["where", name], capture_output=True, text=True)
+        for line in (r.stdout or "").splitlines():
+            line = line.strip()
+            if line and os.path.isfile(line):
+                return line
+        return None
+
+    gh = _find_tool("gh.exe")
+    if not gh:
+        for c in [os.path.join(ROOT, "Nebula-agent"), "E:\\Program Files\\GitHub CLI",
+                  r"C:\Program Files\GitHub CLI",
+                  os.path.expandvars(r"%LOCALAPPDATA%\Programs\GitHub CLI")]:
+            cand = os.path.join(c, "gh.exe") if c.endswith("CLI") else os.path.join(c, "gh.exe")
+            if os.path.isfile(os.path.join(os.path.dirname(cand), "gh.exe")):
+                gh = os.path.join(os.path.dirname(cand), "gh.exe")
+                break
+    if not gh:
+        log("[setup] gh CLI not found, skipping git credential-helper persistence (push may need a manual token)")
+    else:
+        st = subprocess.run([gh, "auth", "status"], capture_output=True, text=True)
+        if "Logged in" not in (st.stdout or "") and "logged in" not in (st.stdout or ""):
+            log("[setup] gh is installed but NOT logged in -- run `gh auth login` (token via stdin), then re-run setup to persist the git helper")
+        else:
+            # is a host-level helper already present? (gh writes credential.https://github.com.helper)
+            cfg_r = subprocess.run(["git", "config", "--get-all",
+                                    "credential.https://github.com.helper"],
+                                   capture_output=True, text=True)
+            helper_txt = (cfg_r.stdout or "")
+            git_where = subprocess.run(["where", "git.exe"], capture_output=True, text=True)
+            git_dir = discover_git_cmd_dir(git_where.stdout or "",
+                                           [os.path.join("E:\\Program Files\\Git\\cmd", "git.exe"),
+                                            r"C:\Program Files\Git\cmd\git.exe",
+                                            os.path.expandvars(r"%LOCALAPPDATA%\Programs\Git\cmd\git.exe")],
+                                           os.path.isfile)
+            if git_dir is None:
+                log("[setup] git.exe not found on this machine -- install Git for Windows then re-run setup to persist the helper")
+            elif gh_helper_already_set(helper_txt):
+                log("[setup] git credential helper already set for github.com, skipping")
+            else:
+                child_env = build_setup_git_env(dict(os.environ), git_dir)
+                sr = subprocess.run([gh, "auth", "setup-git"], capture_output=True, text=True, env=child_env)
+                if sr.returncode == 0:
+                    log("[setup] gh auth setup-git OK -- host-level github.com credential helper persisted (push needs no token)")
+                else:
+                    log("[setup] WARN: gh auth setup-git failed (rc=%s): %s" % (sr.returncode, (sr.stderr or sr.stdout)[:200]))
 
     # 5) verify venv python can import everything
     log("[setup] verifying venv python loads all components ...")
