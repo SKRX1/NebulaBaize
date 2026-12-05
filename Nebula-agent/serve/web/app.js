@@ -3387,7 +3387,7 @@ const ILOG_MIRROR_MAX = 200;           // mirror is a safety net, not an archive
 // Persistence helpers for expand/collapse state (survives hard refresh + restart):
 // localStorage-backed Sets, one per list. JSON array in storage, Set in memory.
 function expandSetLoad(key){ let s = new Set(); try { const a = JSON.parse(localStorage.getItem(key) || "[]"); if (Array.isArray(a)) s = new Set(a); } catch (e) {} return s; }
-function expandSetSave(key, set){ try { localStorage.setItem(key, JSON.stringify([...set])); } catch (e) {} }
+// expandSetSave moved to app_data.js (B-tier 阶段一-2: the 2nd runtime-only leaf -- its 7 call sites are ALL indented/runtime (memory-kb/notes + bugbox toggle), COL-0-EXEC=0, and its body reads ONLY its params key/set + builtin localStorage (zero app.js top-level deps, so NO param injection needed, it moves byte-identical like galleryCategory). expandSetLoad stays in app.js (boot col-0 const init L3394/L6703); loaded earlier, same global realm, call sites unchanged).
 const BUGBOX_KEY = 'bugBox';            // localStorage key: bug collection box (off-turn exceptions)
 const BUGBOX_MAX = 500;                 // bug box is larger: dev bugs accumulate across a session
 let BUGBOX_SHOW_LIMIT = 50;           // perf (aligns KB_SHOW_LIMIT): rows shown before load-more

@@ -21,3 +21,10 @@
 // galleryCategory: which gallery bucket an item belongs to. Explicit category wins; legacy data with no
 // category migrates from the `saved` boolean (lazy, no store rewrite). Pure over the item argument.
 function galleryCategory(x){ return x.category || (x.saved ? "saved" : "session"); }   // [分类归属·方案A 2026-11-15] explicit category wins; legacy data migrates from the saved boolean (lazy, no store rewrite)
+
+// expandSetSave: persist an expand/collapse Set (bugbox + memory kb/notes toggles) to localStorage
+// under the given key. Its body reads ONLY its (key, set) params + builtin localStorage -- zero app.js
+// top-level deps, so it moves byte-identical with NO param injection (unlike a function that captured
+// a top-level Set const, which would need one). expandSetLoad (its reader) is BOOT-reached (called in
+// a col-0 const init L3394/L6702) and therefore STAYS in app.js.
+function expandSetSave(key, set){ try { localStorage.setItem(key, JSON.stringify([...set])); } catch (e) {} }

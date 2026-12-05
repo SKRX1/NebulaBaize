@@ -25,8 +25,8 @@ const CALC  = join(WEB, "app_calc.js");
 const DATA  = join(WEB, "app_data.js");
 const APPJS = join(WEB, "app.js");
 
-const MOVED = ["galleryCategory"];
-const STAY  = ["expandSetLoad", "expandSetSave", "seedbookLoad", "seedbookSave"];
+const MOVED = ["galleryCategory", "expandSetSave"];
+const STAY  = ["expandSetLoad", "seedbookLoad", "seedbookSave"];
 
 let fails = 0;
 function ok(cond, label) { if (cond) console.log("PASS " + label); else { console.log("FAIL " + label); fails++; } }
@@ -78,6 +78,11 @@ ok(!/function\s+expandSetLoad\s*\(/.test(stayDecoy2),
 const gcallBootLine = appjs.split("\n").some(l =>
   /^[A-Za-z]/.test(l) && /^(const|let|var)\b/.test(l) && /\bgalleryCategory\s*\(/.test(l));  // col-0 only = true top-level boot
 ok(!gcallBootLine, "L4 galleryCategory is NOT called from a top-level const/let init line (runtime-only)");
+// expandSetSave (阶段一-2 moved) is likewise runtime-only: never called from a COL-0 top-level
+// const/let/assignment init (its 7 real calls are all indented inside render/toggle bodies).
+const esBootLine = appjs.split("\n").some(l =>
+  /^[A-Za-z]/.test(l) && /^(const|let|var)\b/.test(l) && /\bexpandSetSave\s*\(/.test(l));
+ok(!esBootLine, "L4b expandSetSave is NOT called from a col-0 top-level init line (runtime-only)");
 
 // ---- L5 classic script ----
 ok(/<script[^>]+src=["'][^"']*app_data\.js["'][^>]*>/.test(index) &&

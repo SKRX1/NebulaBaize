@@ -26,6 +26,9 @@ const check = (label, cond, extra = "") => {
 };
 
 const src = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
+// expandSetSave moved to app_data.js (B-tier phase2); grabFn must also read it there so the
+// runtime round-trip (R1-R3) still eval's the real helper. Static wiring locks keep using src (call sites stay in app.js).
+const dataSrc = fs.readFileSync(path.join(WEB, "app_data.js"), "utf8");
 
 // ---------- static wiring locks ----------
 const count = (needle) => src.split(needle).length - 1;
@@ -42,7 +45,7 @@ check("S9 memExpandAll body stays pure (no new symbols inside)", /^function memE
 // ---------- runtime: round-trip + corrupt fallback, via eval'd real helpers ----------
 // grab supports single-line fns too (the storage helpers are written on one line).
 const grabFn = (name) => {
-  const lines = src.split(/\r?\n/);
+  const lines = (src + "\n" + dataSrc).split(/\r?\n/);
   const di = lines.findIndex((l) => l.trim().startsWith(`function ${name}(`));
   if (di < 0) return null;
   if (lines[di].trim().endsWith("}")) return lines[di].trim();   // single-line function
