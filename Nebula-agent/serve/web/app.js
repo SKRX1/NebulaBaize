@@ -4091,7 +4091,16 @@ function precondenseCap() { const v = +settings.precondenseMax; return v >= 1 ? 
 // single-shot compact request overflowed and re-entered precondense forever. A measured floor
 // shrinks the budget so the compact request actually fits -- fewer chats fall into that loop.
 function measuredInjectTokens() {
-  if (!(maxCtx > 0) || !lastPromptTokens) return 0;
+  // The inspector's outer split guard tests `ctx = maxCtx || currentModel().context_window`
+  // (a DECLARED window that exists even before the first status poll backfills maxCtx), but this
+  // function historically bailed on `!(maxCtx > 0)`. That disagreed: maxCtx=0 + a model that DOES
+  // declare context_window + real usage -> the panel called us expecting a number, we returned 0,
+  // so 固定开销 showed ~0 while 对话历史 = used - 0 showed the WHOLE 80k. Use the SAME effective
+  // window as the panel so the two guards can never disagree. (msgTok uses `messages`, not the
+  // window, so only the bail/no-bail decision changes -- the computed number is unchanged when
+  // maxCtx IS already set.)
+  const _win = maxCtx > 0 ? maxCtx : ((currentModel() && (+currentModel().context_window || +currentModel().native_ctx || 0)) || 0);
+  if (!(_win > 0) || !lastPromptTokens) return 0;
   let chars = 0;
   for (const m of messages) chars += estMsgChars(m);
   const msgTok = Math.floor(chars / 1.8);
