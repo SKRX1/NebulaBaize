@@ -1890,6 +1890,7 @@ This round names rollback point `v-baseline-2026-12-02-i` on this round's fix co
 ### Rebuild command (to precisely restore named rollback point g)
 
 ```bash
+> **Clarification (2026-12-05)**: commit `d1aad74b0ef6e837694ccfc812cc7ca770591148` (`d1aad74`) was historically tagged with **two deref-identical tags** -- the ledger's authoritative name `v-baseline-2026-12-02-i`, plus a **duplicate alias** `v-baseline-2026-12-08-g` (which merely happened to read '12-08+g', was never registered in this ledger, had been pushed to origin, and was in truth a redundant second tag on the SAME commit rather than an independent rollback point). The owner decided on 2026-12-05 to **delete that alias** (both `git tag -d` locally and `git push origin --delete`); after deletion `12-02-i` is the sole tag on `d1aad74`. `git grep 2026-12-08-g` returns real exit code rc=1 (zero residual references repo-wide) and ledger S8 stays rc=0. So wherever this section and the overview show `12-02-i`, that IS the authoritative rollback-point name for that commit -- do not mistake it for a rollback point separate from `12-08-g`.
 git tag -a v-baseline-2026-12-02-i d1aad74b0ef6e837694ccfc812cc7ca770591148 -F <msg-file>
 ```
 ## 2026-12-08 series (cont.): current latest rollback point upgraded to h (GitHub rename SKRX1 -> WSG1988, full sync, all green)

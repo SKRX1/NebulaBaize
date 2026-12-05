@@ -2090,6 +2090,7 @@ git tag -a v-baseline-2026-12-02-h 55bf883f26d36cccfb960fb16cdd84f29db78a08 -F <
 ### 重建命令（如需精确恢复命名回滚点 g）
 
 ```bash
+> **澄清（2026-12-05）**：commit `d1aad74b0ef6e837694ccfc812cc7ca770591148`（`d1aad74`）历史上曾被打了**两枚 deref 相同的 tag**——账本登记的权威名 `v-baseline-2026-12-02-i`，以及一枚**重复别名** `v-baseline-2026-12-08-g`（字面撞上「12-08+g」、账本从未登记、曾推 origin，实为同一 commit 的多余别名而非独立回滚点）。主人 2026-12-05 拍板**已删该别名**（本地 `git tag -d` + `git push origin --delete` 两步），删后 `12-02-i` 是 `d1aad74` 的唯一 tag；`git grep 2026-12-08-g` 真退出码 rc=1 坐实全仓零残留引用、ledger S8 仍 rc=0。故本节及速览里出现的 `12-02-i` 即该 commit 的权威回滚点名，后人勿再把它当作与 `12-08-g` 不同的两个回滚点。
 git tag -a v-baseline-2026-12-02-i d1aad74b0ef6e837694ccfc812cc7ca770591148 -F <msg-file>
 ```
 ## 2026-12-08 系列（续）：当前最新回滚点升级到 h（GitHub 改名 SKRX1→WSG1988 全量同步，全套绿）
