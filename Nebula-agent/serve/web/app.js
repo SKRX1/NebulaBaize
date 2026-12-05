@@ -12104,7 +12104,7 @@ async function galleryBoot(){
   if (gallerySel >= galleryMem.length) gallerySel = -1;
   renderGallery();
 }
-function galleryCategory(x){ return x.category || (x.saved ? "saved" : "session"); }   // [分类归属·方案A 2026-11-15] explicit category wins; legacy data migrates from the saved boolean (lazy, no store rewrite)
+// galleryCategory moved to app_data.js (B-tier 方案一 safe-start: the ONE runtime-only leaf -- unlike expandSetLoad/Save (boot top-level calls L3393/L6702) and seedbookLoad/Save (boot init chain), galleryCategory is only called from renderGallery at RUN time, so it moves with ZERO boot-test rewiring; loaded earlier, same global realm, call sites unchanged).
 function galleryAdd(e){
   if (!e || !e.url) return;
   if (galleryMem.some((x) => x.url === e.url)) return;   // 去重
