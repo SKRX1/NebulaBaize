@@ -2,29 +2,11 @@
   "selected": "qwen3.8-flash-next-iq3_s",
   "models": [
     {
-      "id": "unsloth-ud-q4_k_xl",
-      "name": "unsloth-ud-q4_k_xl",
-      "kind": "custom",
-      "base_url": "http://127.0.0.1:47831/v1",
-      "model": "unsloth-ud-q4_k_xl",
-      "tools": true,
-      "vision": true,
-      "think_modes": [
-        "off",
-        "low",
-        "medium",
-        "high"
-      ],
-      "think_default": "auto",
-      "ctx_in": 131072,
-      "context_window": 131072
-    },
-    {
-      "id": "iq3-xxs",
-      "name": "swift-1.5-iq3_xxs",
+      "id": "qwen3.8-flash-next-iq3_s",
+      "name": "qwen3.8-flash-next-iq3_s",
       "kind": "local",
       "base_url": "",
-      "model": "swift-1.5-iq3_xxs",
+      "model": "qwen3.8-flash-next-iq3_s",
       "tools": true,
       "vision": true,
       "think_modes": [
@@ -34,69 +16,15 @@
         "high"
       ],
       "think_default": "auto",
-      "ctx_in": 131072,
-      "context_window": 131072
+      "ctx_in": 172032,
+      "context_window": 172032
     },
     {
-      "id": "swift-iq3_s",
-      "name": "swift-iq3_s界面",
-      "kind": "custom",
-      "base_url": "http://127.0.0.1:47831/v1",
-      "model": "swift-iq3_s",
-      "tools": true,
-      "vision": true,
-      "think_modes": [
-        "off",
-        "low",
-        "medium",
-        "high"
-      ],
-      "think_default": "auto",
-      "ctx_in": 131072,
-      "context_window": 131072
-    },
-    {
-      "id": "swift-iq3_xxs",
-      "name": "swift-iq3_xxs界面",
-      "kind": "custom",
-      "base_url": "http://127.0.0.1:47831/v1",
-      "model": "swift-iq3_xxs",
-      "tools": true,
-      "vision": true,
-      "think_modes": [
-        "off",
-        "low",
-        "medium",
-        "high"
-      ],
-      "think_default": "auto",
-      "ctx_in": 131072,
-      "context_window": 131072
-    },
-    {
-      "id": "inkling-2-mini-abliterated-fit",
-      "name": "inkling-2-mini-ud-q3_k_xl",
-      "kind": "custom",
-      "base_url": "http://127.0.0.1:47831/v1",
-      "model": "inkling-2-mini-ud-q3_k_xl",
-      "tools": true,
-      "vision": true,
-      "think_modes": [
-        "off",
-        "low",
-        "medium",
-        "high"
-      ],
-      "think_default": "auto",
-      "ctx_in": 131072,
-      "context_window": 131072
-    },
-    {
-      "id": "inkling-2-mini-sq-20.strata",
-      "name": "Inkling-2-Mini-SQ-15-abliterated",
+      "id": "iq3-s",
+      "name": "qwen3.8-flash-next-iq3_xxs",
       "kind": "local",
       "base_url": "",
-      "model": "Inkling-2-Mini-SQ-15-abliterated",
+      "model": "qwen3.8-flash-next-iq3_xxs",
       "tools": true,
       "vision": true,
       "think_modes": [
@@ -105,9 +33,9 @@
         "medium",
         "high"
       ],
-      "think_default": "auto",
-      "ctx_in": 131072,
-      "context_window": 131072
+      "think_default": "low",
+      "ctx_in": 172032,
+      "context_window": 172032
     },
     {
       "id": "deepseek-flash",
@@ -125,44 +53,8 @@
         "high"
       ],
       "think_default": "auto",
-      "ctx_in": 131072,
+      "ctx_in": 172032,
       "context_window": 1024000
-    },
-    {
-      "id": "iq3-s",
-      "name": "swift-1.5-iq3_s",
-      "kind": "local",
-      "base_url": "",
-      "model": "swift-1.5-iq3_s",
-      "tools": true,
-      "vision": true,
-      "think_modes": [
-        "off",
-        "low",
-        "medium",
-        "high"
-      ],
-      "think_default": "low",
-      "ctx_in": 163840,
-      "context_window": 163840
-    },
-    {
-      "id": "qwen3.8-flash-next-iq3_s",
-      "name": "qwen3.8-flash-next-iq3_s",
-      "kind": "local",
-      "base_url": "",
-      "model": "qwen3.8-flash-next-iq3_s",
-      "tools": true,
-      "vision": true,
-      "think_modes": [
-        "off",
-        "low",
-        "medium",
-        "high"
-      ],
-      "think_default": "auto",
-      "ctx_in": 163840,
-      "context_window": 163840
     }
   ]
 }
