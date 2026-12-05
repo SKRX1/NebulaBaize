@@ -4048,6 +4048,30 @@ function syncCtxFromSession() {
 // Estimate how many context characters a message actually costs (mirrors the backend
 // SessionMemory._msg_chars): tool-call payloads live in tool_calls[].function.arguments,
 // not content, so a verbatim tail of agent turns can be far heavier than its text.
+// Measure a folded WIRE message (the apiMessages output shape: role + content as string OR
+// OpenAI content-parts array [{type:"text",text},{type:"image_url",...}] + assistant tool_calls).
+// Caliber twin of estMsgChars but for the folded wire so the panel's history estimate matches the
+// bytes the engine actually receives (folded), not the local unfolded text.
+function estWireChars(w) {
+  if (!w) return 0;
+  let n = 0;
+  const c = w.content;
+  if (typeof c === "string") n += c.length;
+  else if (Array.isArray(c)) {
+    for (const b of c) {
+      if (!b) continue;
+      if (typeof b.text === "string") n += b.text.length;
+      else if (b.type === "image_url") n += 64;   // image part: fixed small token proxy
+    }
+  }
+  const tcs = w.tool_calls || [];
+  for (const tc of tcs) {
+    const fn = (tc.function || tc) || {};
+    n += (fn.name || "").length + ((typeof fn.arguments === "string") ? fn.arguments.length : 0) + 32;
+  }
+  return n;
+}
+
 function estMsgChars(m) {
   if (!m) return 0;
   let n = (m.text || m.content || "").length;
@@ -4101,9 +4125,31 @@ function measuredInjectTokens() {
   // maxCtx IS already set.)
   const _win = maxCtx > 0 ? maxCtx : ((currentModel() && (+currentModel().context_window || +currentModel().native_ctx || 0)) || 0);
   if (!(_win > 0) || !lastPromptTokens) return 0;
-  let chars = 0;
-  for (const m of messages) chars += estMsgChars(m);
-  const msgTok = Math.floor(chars / 1.8);
+  // Caliber alignment (FIX A): lastPromptTokens is the engine's REAL prompt, whose history segment
+  // has ALREADY been CREMATOR-folded on the wire (省墨/哑火折/回春账). The old estimate summed the full
+  // local messages (estMsgChars counts every tool result's unfolded text), so 折叠后真实历史 < 全量估算
+  //  -> lastPromptTokens - 全量估算 was negative -> clamped to 0 -> 固定开销 恒显 0 and 对话历史 ate the
+  // whole 占用. Estimate the SAME folded history the engine will actually send, by reusing apiMessages
+  // (which runs the identical fold pipeline in place) but with {nopark} so this render-frequent call
+  // does NOT spam the fold ledger over fetch. We subtract only the CONVERSATION-HISTORY portion (wire
+  // entries after the injected system preamble); the injected system preamble + backend tool schemas
+  // then fall out as 固定开销 = lastPromptTokens - foldedHistory.
+  let wire = null;
+  try { wire = apiMessages(null, {nopark: true}); } catch (e) { wire = null; }
+  let histChars = 0;
+  if (Array.isArray(wire)) {
+    let pastPreamble = false;   // wire leading role:"system" entries are the injected preamble
+    for (const w of wire) {
+      if (!pastPreamble) {
+        if (w && w.role === "system") continue;
+        pastPreamble = true;
+      }
+      histChars += estWireChars(w);
+    }
+  } else {
+    for (const m of messages) histChars += estMsgChars(m);   // fallback: apiMessages threw
+  }
+  const msgTok = Math.floor(histChars / 1.8);
   return Math.max(0, lastPromptTokens - msgTok);
 }
 
@@ -5196,7 +5242,7 @@ function syncCtxRefLabel() {
   if (ref) { lab.hidden = false; lab.textContent = t("chat.ctxref.on", {name: sessionTitle(ref) || ref.id}); }
   else { lab.hidden = true; lab.textContent = ""; }
 }
-function apiMessages(targetSession = null) {
+function apiMessages(targetSession = null, opts = {}) {
   // Owner-binding: the caller's snapshot wins over the global view for persona/workspace lines and
   // the message list, so a cross-session auto-resume prompt is built from ITS task's context.
   const _sess = targetSession || activeSession();
@@ -5242,7 +5288,7 @@ function apiMessages(targetSession = null) {
   const folds = [];
   sealFruitlessSearches(dedupeIdenticalToolResults(out, folds), folds);
   foldStaleToolResults(out, folds);
-  parkFoldLedger(folds);
+  if (!(opts && opts.nopark)) parkFoldLedger(folds);
   return out;
 }
 // F3-enh (G2): build a recall query that survives short follow-up turns. A bare "继续" / "为什么" /

@@ -42,7 +42,7 @@ function check(name, cond, extra) {
 check("SIG send gained targetSession", /async function send\(human = true, targetSession = null\)/.test(SRC_APP));
 check("SIG streamAssistant gained targetSession", /async function streamAssistant\(targetSession = null\)/.test(SRC_APP));
 check("SIG sendSelectedSteps gained targetSession", /function sendSelectedSteps\(mm, human = true, targetSession = null\)/.test(SRC_APP));
-check("SIG apiMessages gained targetSession", /function apiMessages\(targetSession = null\)/.test(SRC_APP));
+check("SIG apiMessages gained targetSession", /function apiMessages\(targetSession = null(, *opts = \{\})?\)/.test(SRC_APP)); // 2026-12-08: opts={} is now a legal OPTIONAL 2nd param (fold-caliber reuse w/ nopark); the lock still REQUIRES targetSession (drift-proof) and accepts either the old single-arg or new 2-arg form.
 check("FORWARD send -> streamAssistant(snapshot)", /await streamAssistant\(targetSession\)/.test(SRC_APP));
 check("FORWARD sendSelectedSteps -> send(human, targetSession)", /send\(human, targetSession\)/.test(SRC_APP));
 check("CHAIN auto-resume: trigger-time snapshot declared", SRC_APP.includes("const _ownerSnap = targetSession || activeSession();"));
