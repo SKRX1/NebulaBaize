@@ -4125,32 +4125,30 @@ function measuredInjectTokens() {
   // maxCtx IS already set.)
   const _win = maxCtx > 0 ? maxCtx : ((currentModel() && (+currentModel().context_window || +currentModel().native_ctx || 0)) || 0);
   if (!(_win > 0) || !lastPromptTokens) return 0;
-  // Caliber alignment (FIX A): lastPromptTokens is the engine's REAL prompt, whose history segment
-  // has ALREADY been CREMATOR-folded on the wire (省墨/哑火折/回春账). The old estimate summed the full
-  // local messages (estMsgChars counts every tool result's unfolded text), so 折叠后真实历史 < 全量估算
-  //  -> lastPromptTokens - 全量估算 was negative -> clamped to 0 -> 固定开销 恒显 0 and 对话历史 ate the
-  // whole 占用. Estimate the SAME folded history the engine will actually send, by reusing apiMessages
-  // (which runs the identical fold pipeline in place) but with {nopark} so this render-frequent call
-  // does NOT spam the fold ledger over fetch. We subtract only the CONVERSATION-HISTORY portion (wire
-  // entries after the injected system preamble); the injected system preamble + backend tool schemas
-  // then fall out as 固定开销 = lastPromptTokens - foldedHistory.
+  // 固定开销 = the injected SYSTEM PREAMBLE the engine actually receives, measured FORWARD (positive
+  // accumulation), NOT a backward lastPromptTokens-minus-history diff (which ranged system-preamble +
+  // backend tool-schemas + history -- far bigger than the owner's definition -- and clamped to 0 in
+  // real sessions because the local unfolded estimate exceeded the folded history in lastPromptTokens).
+  // The preamble is exactly the LEADING consecutive role:"system" entries of apiMessages' folded wire:
+  // they carry BASE + persona + workspaceSystem[注入的规则 + 注入的热层知识库 + 注入的热层经验] + 已检索经验 +
+  // 参考会话摘要 (app.js workspaceSystem ~5145-5159, apiMessages ~5253-5265). The frontend HOLDS these
+  // byte-for-byte, so we sum them directly -> no reverse-derivation, never clamps to 0. This preamble is
+  // provably <= lastPromptTokens (engine prompt = preamble + backend tool schemas + history), so
+  // 对话历史 = lastPromptTokens - 固定开销 stays >= 0. Math.min guards the edge case where the frontend's
+  // byte-per-char ratio under-counts relative to the engine so the preamble estimate could otherwise
+  // exceed the reported usage. Backend tool schemas live in the gateway (apiMessages body has only
+  // model/messages/stream) so they are NOT part of 固定开销; they land in 对话历史's residual.
   let wire = null;
   try { wire = apiMessages(null, {nopark: true}); } catch (e) { wire = null; }
-  let histChars = 0;
+  let injectChars = 0;
   if (Array.isArray(wire)) {
-    let pastPreamble = false;   // wire leading role:"system" entries are the injected preamble
     for (const w of wire) {
-      if (!pastPreamble) {
-        if (w && w.role === "system") continue;
-        pastPreamble = true;
-      }
-      histChars += estWireChars(w);
+      if (!w || w.role !== "system") break;   // leading consecutive system entries = the injected preamble
+      injectChars += estWireChars(w);
     }
-  } else {
-    for (const m of messages) histChars += estMsgChars(m);   // fallback: apiMessages threw
   }
-  const msgTok = Math.floor(histChars / 1.8);
-  return Math.max(0, lastPromptTokens - msgTok);
+  const fixedTok = Math.floor(injectChars / 1.8);
+  return Math.max(0, Math.min(fixedTok, lastPromptTokens));
 }
 
 function compactReqBudgetChars() {

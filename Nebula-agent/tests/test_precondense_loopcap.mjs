@@ -77,6 +77,9 @@ async function makeScope(seedMessages, opts = {}) {
     settings: { autocompact: true, compactTarget: 25, precondenseMax: opts.precondenseMax },
     maxCtx: opts.maxCtx != null ? opts.maxCtx : 0,
     activeId: "s1",
+    __wire: (opts.preambleBytes > 0)
+      ? [{ role: "system", content: "S".repeat(opts.preambleBytes) }, { role: "user", content: "short" }]
+      : [],
     lastPromptTokens: opts.lastPromptTokens || 0,
     messages: seedMessages, busy: null, chunkedCompacting: false,
     pendingCompact: false, resumeSnapshot: null,
@@ -96,6 +99,12 @@ async function makeScope(seedMessages, opts = {}) {
     const PRECONDENSE_MAX = 2;
     const calls = env.calls;
     const t = env.t;
+    // 2026-12-10: measuredInjectTokens is now a FORWARD accumulation of the injected system
+    // preamble; it reuses apiMessages(null,{nopark:true}) + estWireChars. Stand them in here so the
+    // grabbed body runs the forward path end-to-end (a missing apiMessages would silently fall back
+    // to 0 via the catch and make the Q4 injection term vanish).
+    const estWireChars = (w) => (!w ? 0 : (typeof w.content === "string" ? w.content.length : (Array.isArray(w.content) ? w.content.reduce((a, b) => a + (b && b.text ? b.text.length : 0), 0) : 0)));
+    const apiMessages = () => env.__wire || [];
     const _compactInjectTok = () => { const b = maxCtx > 0 ? maxCtx : 16384; return Math.max(8000, Math.floor(b * 0.10), measuredInjectTokens()); };
     const $ = (id) => env.$(id);
     const confirm = () => { calls.confirmed++; return env.confirmYes; };
@@ -180,7 +189,7 @@ const main = async () => {
   console.log("\n=== Q4 B-calibrate: a big measured injection shrinks the compact budget ===");
   {
     // Same window; big injection (lastPromptTokens far above the message-token estimate) vs a tiny one.
-    const withInject = await makeScope(seed(), { maxCtx: 131072, lastPromptTokens: 60000 }); // messages ~30k tok -> injection ~30k
+    const withInject = await makeScope(seed(), { maxCtx: 131072, lastPromptTokens: 60000, preambleBytes: 60000 }); // forward: injected preamble 60000 bytes -> 固定开销 ~33333 tok
     const noInject = await makeScope(seed(), { maxCtx: 131072, lastPromptTokens: 0 });          // injection 0
     const bInject = withInject.api.budget();
     const bNone = noInject.api.budget();
