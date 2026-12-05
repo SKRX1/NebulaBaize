@@ -33,7 +33,7 @@ const check = (label, cond, extra) => {
   if (!cond) FAILURES.push(label);
 };
 
-const appSrc = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
+const appSrc = fs.readFileSync(path.join(WEB, "app.js"), "utf8") + "\n" + fs.readFileSync(path.join(WEB, "app_calc.js"), "utf8");  // modelCompareKey/modelSameWeights now live in app_calc.js
 // extract the FOUR real fns from the shipped source (anti-drift anchors)
 const keyM   = /function modelCompareKey\(s\) \{[\s\S]*?\r?\n\}/.exec(appSrc);
 const sameM  = /function modelSameWeights\(a, b\) \{[\s\S]*?\r?\n\}/.exec(appSrc);

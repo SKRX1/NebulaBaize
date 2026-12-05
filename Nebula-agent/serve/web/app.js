@@ -4072,20 +4072,7 @@ function estWireChars(w) {
   return n;
 }
 
-function estMsgChars(m) {
-  if (!m) return 0;
-  let n = (m.text || m.content || "").length;
-  const tcs = m.tool_calls || m.tools || [];
-  for (const tc of tcs) {
-    const fn = (tc.function || tc) || {};
-    n += (fn.name || "").length + ((typeof fn.arguments === "string") ? fn.arguments.length : 0) + 32;
-    // tool RESULTS ride the wire too (apiMessages sends them as role:"tool") -- a single
-    // read/grep back can dwarf every chat bubble. Ignoring them under-counts the estimate,
-    // an over-window chat looks like it fits, the single-shot compact gets 400ed, deadlock.
-    if (tc.result != null) n += String(tc.result).length;
-  }
-  return n;
-}
+// estMsgChars moved to app_calc.js (A-tier pure leaf; loaded earlier, same global realm, call sites unchanged).
 
 // ── Chunked pre-compaction (2026-10-20) ────────────────────────────────────────
 // The classic compact sent the WHOLE history + "summarise this" in one request. When the history
@@ -8660,25 +8647,7 @@ function modelOnline(m) {
 // weights the engine holds. Compare BOTH sides through this so m.model and e.loaded are held to the
 // same standard. Only the KNOWN decoration suffixes are stripped -- a real model id may legitimately
 // contain dots (qwen3.8-flash, swift-1.5-iq3_xxs), so we never strip an arbitrary after-dot segment.
-function modelCompareKey(s) {
-  const DECOR = [".strata"];
-  let k = String(s || "").trim().toLowerCase();
-  for (const suf of DECOR) { if (k.endsWith(suf)) { k = k.slice(0, -suf.length); break; } }
-  return k;
-}
-// "same weights" test, used by modelDot. Exact match is rare in the wild: llama.cpp reports a
-// TRUNCATED served name (inkling-2-mini-sq-15-abl) while the config carries the full word
-// (...-abliterated), and the local model name may legitimately differ from the served id by a
-// prefix. So we call them the SAME weights when one name is a prefix of the other (after
-// normalisation), guarded by a minimum length so a stub "" or "q" cannot match everything. A
-// genuinely different sibling (swift-1.5-iq3_s vs swift-1.5-iq3_xxs) is NOT a prefix and stays amber.
-function modelSameWeights(a, b) {
-  const ka = modelCompareKey(a), kb = modelCompareKey(b);
-  if (!ka || !kb) return false;
-  if (ka === kb) return true;
-  if (ka.length < 4 || kb.length < 4) return false;        // too short to imply the same weights
-  return ka.startsWith(kb) || kb.startsWith(ka);
-}
+// modelCompareKey + modelSameWeights moved to app_calc.js (A-tier pure leaves; loaded earlier, same global realm, call sites in modelDot/modelOnline unchanged).
 function modelDot(m) {
   const on = modelOnline(m);
   if (on === null) return "na";

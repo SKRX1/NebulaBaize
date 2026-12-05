@@ -20,6 +20,7 @@ const inject = (file, marker) => {
 };
 inject("i18n.js", '<script src="web/i18n.js"></script>');
 inject("app.js", '<script src="web/app.js"></script>');
+inject("app_calc.js", '<script src="web/app_calc.js"></script>');
 inject("admin.js", '<script src="web/admin.js"></script>');
 
 // Robust fetch mock: app.js calls it at load (pollModels/status) and on send().

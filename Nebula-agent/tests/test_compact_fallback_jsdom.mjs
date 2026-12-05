@@ -49,6 +49,7 @@ win.fetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
 
 const appCode = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
 win.eval(fs.readFileSync(path.join(WEB, "i18n.js"), "utf8"));
+win.eval(fs.readFileSync(path.join(WEB, "app_calc.js"), "utf8").replace(/"use strict";?/, ""));
 win.eval(appCode + `
 ;window.__api = {
   getMessages: () => messages,
