@@ -5101,7 +5101,34 @@ async function unlockPrivate(pass) {
   return privateUnlocked;
 }
 
+// workspaceSystem memo (perf 2026-12): the inspector's 500ms renderInspector -> measuredInjectTokens
+// -> apiMessages -> workspaceSystem -> _memTier path recomputed the WHOLE-memory shingle tiering every
+// tick during streaming (the streaming-profile hot spot: _memShingleHit self-time). workspaceSystem is
+// PURE over an input set that is byte-stable while a turn streams (only m.text grows; the memory text,
+// settings scalars, group and ledger objects do not change mid-turn), so a reference-identity memo
+// returns the cached string with ZERO shingling on the hot ticks. Any real change -- a memory edit,
+// a workspace/group switch, a settings toggle, or a mem-usage reload -- reassigns one of these refs (JS
+// strings are immutable, so appends rebind them) and the memo misses -> it recomputes. The scalars
+// (settings.autoMemory / designLang, gate state, window) are compared by value; memUsage by object ref
+// (loadMemUsage always assigns a fresh object). No staleness is possible: every input is in the key.
+let _wsSysCache = { key: null, out: "" };
 function workspaceSystem(ws) {
+  const grp = currentGroup;
+  const autoM = settings.autoMemory;
+  const dlang = settings.designLang || "auto";
+  const gate = privateGateClosed();
+  const win = memTierWin();
+  const key = [ws, grp, autoM, dlang, gate, win,
+               globalRules, groupRules, workspaceRules,
+               globalKnowledge, groupKnowledge, workspaceKnowledge,
+               globalExperience, groupExperience, workspaceExperience,
+               privateMemory, memUsage].join("\u0000");
+  if (_wsSysCache.key === key) return _wsSysCache.out;
+  const out = _computeWorkspaceSystem(ws);
+  _wsSysCache = { key: key, out: out };
+  return out;
+}
+function _computeWorkspaceSystem(ws) {
   let txt = `Working directory: ${ws}\nThe agent reads, writes, and runs commands in this folder. Use it as the default target for file and shell operations.\n\n【plan 防幻觉硬约束】下面的计划清单必须用 markdown 三个反引号围起来的 \`\`\`plan 围栏书写，它【不是】工具调用——绝不要把它写成 <function=plan>、<parameter>、\`tool_call\` 这类 XML 工具调用语法（把 markdown 围栏幻觉成工具语法会让本动作被解析器丢弃、整轮空转并中断任务）。
 任务若包含多个步骤，请在执行过程中用下面的「计划清单」格式跟踪进度：每完成一项就把对应的 [ ] 改成 [x]。清单放在回答开头附近（不要放进代码块以外的地方造成歧义），右侧面板会把它渲染成进度条。若任务很简单（一步完成），可以不输出：\n\`\`\`plan\n- [ ] 第一步\n- [x] 第二步（已完成）\n- [ ] 第三步\n\`\`\`\n\n执行命令或写文件后，务必确认结果符合预期（读回文件内容、查看命令输出）；若出现报错，先修复再继续，不要在未验证时就宣布任务完成。\n\n当你判断一项任务已经彻底完成（不再需要调用任何工具）时，在回答的末尾用下面格式给出 2-5 条「下一步建议」，每条一句话、可作为按钮直接点击执行。用行首符号标注优劣（前端据此分色、并据此决定是否自动续跑——颜色即决定）：\n- 行首 \`*\`：你真正推荐、净收益高且风险低的（置顶、绿色、标「推荐」，自动续跑会跑它）；\n- 行首无符号的 \`-\`：可选、中性、值得顺手做的（排中间、黄色，自动续跑会跑它）；\n- 行首 \`!\`：你不推荐、坏处多或风险高的（排最后、红色、标「不推荐」，自动续跑绝不自动跑它，仅由用户决定）；\n- 行首 \`?\`：你已列出但在**等用户真实回复/需要用户拍板或自定义**的（蓝色、标「等你确认」，自动续跑绝不自动跑它——这是防止自我复读的停等信号）。\n重要：当你这一轮其实是在等用户拍板（需要决策、或该等用户真实回复/自定义）时，照旧输出 next-steps 块（含决策卡的轮次前端整轮不自动跑——绿/黄条照出、可点、但不会被自动跑掉），别给自己塞一个会被自动跑的建议而推进自我复读。\n若任务尚未完成，不要输出这个代码块：\n\`\`\`next-steps\n* 推荐项\n- 可选项\n! 不推荐项\n\`\`\``;
   // H2.5: decision proposals should also use the 推荐 / 不推荐 verdict so the UI can tier them.
